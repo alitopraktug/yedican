@@ -1,0 +1,302 @@
+"""Rules of the state machine, checked on a real database without running workers."""
+
+import threading
+from datetime import datetime, timedelta
+
+import pytest
+
+from yedican import store
+
+from .helpers import approval, claim, events, expire_lease, run_row, step, step_rows, types
+
+ERROR = {"code": "Boom", "message": "boom"}
+
+
+# --- lease and fencing ---
+
+def test_a_live_lease_cannot_be_claimed(conn):
+    store.create_run(conn, "r", [step()])
+    claim(conn)
+    assert store.claim_run(conn, "w2", 60) is None
+
+
+def test_another_worker_resumes_from_the_last_recorded_step(conn):
+    run_id = store.create_run(conn, "r", [step(), step()])
+    first = claim(conn, "w1")
+    store.complete_step(conn, first, store.begin_next_step(conn, first), "one")
+    store.begin_next_step(conn, first)
+    expire_lease(conn, run_id)
+
+    second = claim(conn, "w2")
+    resumed = store.begin_next_step(conn, second)
+
+    assert (resumed["index"], resumed["attempt"]) == (1, 2)
+    assert types(conn, run_id)[-3:] == ["worker_lost", "run_resumed", "step_started"]
+    assert events(conn, run_id)[-2]["data"] == {"worker_id": "w2", "attempt": 2, "from_index": 1}
+
+
+@pytest.mark.parametrize("taken_over", [True, False], ids=["taken over", "only expired"])
+def test_a_stale_worker_cannot_write(conn, taken_over):
+    run_id = store.create_run(conn, "r", [step()])
+    old = claim(conn, "w1")
+    s = store.begin_next_step(conn, old)
+    expire_lease(conn, run_id)
+    if taken_over:
+        claim(conn, "w2")
+    before = (run_row(conn, run_id), step_rows(conn, run_id), events(conn, run_id))
+
+    for write in (
+        lambda: store.renew_lease(conn, old, 60),
+        lambda: store.begin_next_step(conn, old),
+        lambda: store.complete_step(conn, old, s, "stale"),
+        lambda: store.fail_step(conn, old, s, ERROR, 3),
+    ):
+        with pytest.raises(store.LeaseLost):
+            write()
+
+    assert (run_row(conn, run_id), step_rows(conn, run_id), events(conn, run_id)) == before
+
+
+def test_concurrent_workers_never_claim_the_same_run(conn, dsn):
+    ids = {store.create_run(conn, f"r{i}", [step()]) for i in range(40)}
+    claimed, start = [], threading.Barrier(8)
+
+    def work(n):
+        with store.connect(dsn) as own:
+            start.wait()
+            while c := store.claim_run(own, f"w{n}", 60):
+                claimed.append(c.run_id)
+
+    threads = [threading.Thread(target=work, args=(n,)) for n in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert sorted(claimed) == sorted(ids)
+
+
+# --- approval ---
+
+def waiting(conn, **fields):
+    run_id = store.create_run(conn, "r", [step(approval=approval(**fields)), step()])
+    assert store.begin_next_step(conn, claim(conn)) is None
+    return run_id, step_rows(conn, run_id)[0]["id"]
+
+
+def test_waiting_for_approval_holds_no_lease(conn):
+    run_id, _ = waiting(conn)
+    run = run_row(conn, run_id)
+    assert (run["status"], run["worker_id"], run["lease_expires_at"]) == ("waiting_approval", None, None)
+    assert store.claim_run(conn, "w2", 60) is None
+
+
+def test_an_approved_step_runs_and_is_not_asked_again(conn):
+    run_id, step_id = waiting(conn)
+    assert store.resolve_approval(conn, step_id, "approve", "ali")
+    c = claim(conn, "w2")
+    s = store.begin_next_step(conn, c)
+    assert s["index"] == 0
+    assert store.fail_step(conn, c, s, ERROR, 3)
+    assert store.begin_next_step(conn, c)["index"] == 0
+    assert types(conn, run_id).count("approval_requested") == 1
+
+
+def test_a_rejected_run_fails(conn):
+    run_id, step_id = waiting(conn)
+    assert store.resolve_approval(conn, step_id, "reject", "ali", "too risky")
+    run = run_row(conn, run_id)
+    assert (run["status"], run["error"]) == ("failed", {"code": "approval_rejected", "message": "too risky"})
+    assert [s["status"] for s in step_rows(conn, run_id)] == ["cancelled", "cancelled"]
+    assert types(conn, run_id)[-2:] == ["approval_resolved", "run_finished"]
+
+
+def test_an_approval_is_decided_once(conn):
+    run_id, step_id = waiting(conn)
+    assert store.resolve_approval(conn, step_id, "approve", "ali")
+    assert not store.resolve_approval(conn, step_id, "reject", "ali", "changed my mind")
+    assert run_row(conn, run_id)["status"] == "queued"
+
+
+@pytest.mark.parametrize("late_answer", [True, False])
+def test_an_expired_approval_fails_the_run(conn, late_answer):
+    run_id, step_id = waiting(conn)
+    conn.execute("""UPDATE steps SET approval = approval || '{"expires_at": "2000-01-01T00:00:00+00:00"}'
+                    WHERE id = %s""", (step_id,))
+    if late_answer:
+        assert not store.resolve_approval(conn, step_id, "approve", "ali")
+    else:
+        assert store.expire_approvals(conn) == 1
+    assert run_row(conn, run_id)["error"]["code"] == "approval_expired"
+    assert step_rows(conn, run_id)[0]["approval"]["decision"] == "expired"
+
+
+def test_an_approval_is_not_expired_early(conn):
+    run_id, _ = waiting(conn)
+    assert store.expire_approvals(conn) == 0
+    assert run_row(conn, run_id)["status"] == "waiting_approval"
+
+
+def test_approval_has_exactly_the_contract_fields_in_utc(conn):
+    keys = {"risk", "summary", "requested_at", "expires_at", "decision", "decided_by", "decided_at", "reason"}
+    run_id = store.create_run(conn, "r", [step(approval=approval())])
+    before = step_rows(conn, run_id)[0]["approval"]
+    assert before == dict.fromkeys(keys) | {"risk": "high", "summary": "delete a file"}
+
+    store.begin_next_step(conn, claim(conn))
+    asked = events(conn, run_id)[-1]["data"]["approval"]
+    assert set(asked) == keys
+    times = [datetime.fromisoformat(asked[k]) for k in ("requested_at", "expires_at")]
+    assert [t.utcoffset() for t in times] == [timedelta(0)] * 2
+    assert timedelta(seconds=59) < times[1] - times[0] < timedelta(seconds=61)
+
+
+# --- cancellation ---
+
+@pytest.mark.parametrize("state", ["queued", "waiting_approval"])
+def test_a_run_nobody_holds_is_cancelled_at_once(conn, state):
+    run_id = store.create_run(conn, "r", [step()]) if state == "queued" else waiting(conn)[0]
+    assert run_row(conn, run_id)["status"] == state
+    store.cancel_run(conn, run_id)
+    assert run_row(conn, run_id)["status"] == "cancelled"
+    assert store.claim_run(conn, "w2", 60) is None
+
+
+def test_a_running_run_is_cancelled_between_steps(conn):
+    run_id = store.create_run(conn, "r", [step(), step()])
+    c = claim(conn)
+    s = store.begin_next_step(conn, c)
+    store.cancel_run(conn, run_id)
+    assert run_row(conn, run_id)["status"] == "running"
+    store.complete_step(conn, c, s, None)
+    assert store.begin_next_step(conn, c) is None
+    assert run_row(conn, run_id)["status"] == "cancelled"
+    assert [s["status"] for s in step_rows(conn, run_id)] == ["succeeded", "cancelled"]
+
+
+def test_cancelling_survives_the_death_of_the_worker(conn):
+    run_id = store.create_run(conn, "r", [step()])
+    store.begin_next_step(conn, claim(conn))
+    store.cancel_run(conn, run_id)
+    expire_lease(conn, run_id)
+    assert store.begin_next_step(conn, claim(conn, "w2")) is None
+    assert run_row(conn, run_id)["status"] == "cancelled"
+
+
+def test_cancelling_during_the_last_step_is_too_late(conn):
+    run_id = store.create_run(conn, "r", [step()])
+    c = claim(conn)
+    s = store.begin_next_step(conn, c)
+    store.cancel_run(conn, run_id)
+    store.complete_step(conn, c, s, None)
+    assert store.begin_next_step(conn, c) is None
+    assert run_row(conn, run_id)["status"] == "succeeded"
+
+
+def test_cancelling_a_finished_run_changes_nothing(conn):
+    run_id = store.create_run(conn, "r", [step()])
+    store.cancel_run(conn, run_id)
+    before = types(conn, run_id)
+    store.cancel_run(conn, run_id)
+    assert types(conn, run_id) == before
+
+
+# --- budget ---
+
+def drive(conn, run_id):
+    c = claim(conn)
+    while s := store.begin_next_step(conn, c):
+        store.complete_step(conn, c, s, None)
+    return run_row(conn, run_id)
+
+
+def test_a_budget_can_be_used_up_exactly(conn):
+    run_id = store.create_run(conn, "r", [step(cost=0.1)] * 3, cost_limit=0.3)
+    run = drive(conn, run_id)
+    assert (run["status"], float(run["cost_used"])) == ("succeeded", 0.3)
+    costs = [e["data"] for e in events(conn, run_id) if e["type"] == "step_succeeded"]
+    assert costs[-1] == {"cost": 0.1, "cost_used": 0.3}
+
+
+def test_a_step_over_the_budget_never_starts(conn):
+    run_id = store.create_run(conn, "r", [step(cost=2), step(cost=2)], cost_limit=3)
+    run = drive(conn, run_id)
+    assert (run["status"], run["error"]["code"], run["cost_used"]) == ("failed", "budget_exceeded", 2)
+    assert types(conn, run_id).count("step_started") == 1
+
+
+def test_an_unaffordable_step_does_not_ask_for_approval(conn):
+    run_id = store.create_run(conn, "r", [step(cost=2, approval=approval())], cost_limit=1)
+    assert drive(conn, run_id)["error"]["code"] == "budget_exceeded"
+    assert "approval_requested" not in types(conn, run_id)
+
+
+def test_every_attempt_is_charged(conn):
+    run_id = store.create_run(conn, "r", [step(cost=5)], cost_limit=10)
+    c = claim(conn)
+    store.fail_step(conn, c, store.begin_next_step(conn, c), ERROR, 9)  # a failed attempt
+    store.begin_next_step(conn, c)
+    expire_lease(conn, run_id)  # an attempt whose worker died
+    assert run_row(conn, run_id)["cost_used"] == 10
+    assert store.begin_next_step(conn, claim(conn, "w2")) is None
+    assert run_row(conn, run_id)["error"]["code"] == "budget_exceeded"
+
+
+# --- failures and crashes ---
+
+def test_a_failed_step_is_tried_again_until_the_limit(conn):
+    run_id = store.create_run(conn, "r", [step(), step()])
+    c = claim(conn)
+    assert store.fail_step(conn, c, store.begin_next_step(conn, c), ERROR, 2) is True
+    assert store.fail_step(conn, c, store.begin_next_step(conn, c), ERROR, 2) is False
+    run = run_row(conn, run_id)
+    assert (run["status"], run["error"]) == ("failed", ERROR)
+    assert [s["status"] for s in step_rows(conn, run_id)] == ["failed", "cancelled"]
+    failed = [e["data"] for e in events(conn, run_id) if e["type"] == "step_failed"]
+    assert [d["will_retry"] for d in failed] == [True, False]
+
+
+def crash(conn, run_id, max_crashes):
+    s = store.begin_next_step(conn, claim(conn), max_crashes)
+    if s:
+        expire_lease(conn, run_id)
+    return s
+
+
+def test_a_step_that_keeps_killing_workers_fails_the_run(conn):
+    run_id = store.create_run(conn, "r", [step()])
+    assert [bool(crash(conn, run_id, 3)) for _ in range(4)] == [True, True, True, False]
+    assert run_row(conn, run_id)["error"]["code"] == "worker_crash_limit"
+    assert step_rows(conn, run_id)[0]["status"] == "failed"
+    assert types(conn, run_id)[-4:] == ["worker_lost", "run_resumed", "step_failed", "run_finished"]
+
+
+def test_only_crashes_in_a_row_count(conn):
+    run_id = store.create_run(conn, "r", [step()])
+    crash(conn, run_id, 2)
+    c = claim(conn)
+    store.fail_step(conn, c, store.begin_next_step(conn, c, 2), ERROR, 9)
+    store.begin_next_step(conn, c, 2)
+    expire_lease(conn, run_id)
+    assert crash(conn, run_id, 2)
+
+
+# --- input checks ---
+
+@pytest.mark.parametrize("bad", [
+    {"steps": []},
+    {"steps": [step(approval=approval(timeout_s=None))]},
+    {"steps": [step(approval=approval(timeout_s=0))]},
+    {"steps": [step(approval=approval(timeout_s=1e300))]},
+    {"steps": [step(approval={"risk": "high", "summary": "no timeout"})]},
+    {"steps": [step(approval=approval(risk="extreme"))]},
+    {"steps": [step(approval=approval(summary=None))]},
+    {"steps": [step(cost=-1)]},
+    {"steps": [step(cost=float("nan"))]},
+    {"steps": [step(cost=10**400)]},
+    {"steps": [step()], "cost_limit": float("nan")},
+    {"steps": [step()], "cost_limit": -1},
+])
+def test_a_bad_run_is_refused_whole(conn, bad):
+    with pytest.raises(ValueError):
+        store.create_run(conn, "r", **bad)
+    assert conn.execute("SELECT count(*) AS n FROM runs").fetchone()["n"] == 0

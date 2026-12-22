@@ -6,7 +6,7 @@ Which model did what, and who caught which mistake. Only things that really happ
 
 The user supplied a draft that had never been run. Claude read it and ran throwaway probes against the
 unmodified code on PostgreSQL 16 (Linux, Python 3.13). A plain two-step run succeeded with a gapless event log.
-The probes confirmed the problems below. None is fixed yet.
+The probes confirmed the problems below. Fixes: see the next section.
 
 | # | Problem | Observed |
 |---|---|---|
@@ -26,3 +26,17 @@ Found by reading only, not reproduced:
 - A step that kills its process (out of memory, for example) is retried forever, because `failures` counts only
   exceptions.
 - A handler that hangs keeps its lease forever, and cancelling has no effect.
+
+## 2026-12-22: phase 1, engine fixes
+
+- The user approved two rules proposed by Claude: charge every attempt, and fail a run after 5 crashes in a row
+  on one step.
+- Claude wrote the tests first and ran the state machine tests on the draft: 16 of 37 failed, 21 passed. The lease
+  and fencing tests were among those that passed.
+- Claude then fixed problems 1 to 10 and the endless crash loop. A handler that hangs is still not limited; that
+  belongs to the sandbox phase.
+- Claude's first database launcher failed on Windows: PostgreSQL refuses to run for an administrator. CI caught it.
+- While rereading its own fix, Claude found that a huge `timeout_s` still reached PostgreSQL and would crash workers.
+  Amounts and timeouts now have an upper bound.
+- Claude removed 12 guards one at a time in a copy of the engine (fencing token, lease expiry, row lock, budget and
+  others). The tests failed for all 12.

@@ -10,8 +10,8 @@ CREATE TABLE IF NOT EXISTS runs (
     attempt          integer NOT NULL DEFAULT 0,   -- also the fencing token
     lease_expires_at timestamptz,
     cancel_requested boolean NOT NULL DEFAULT false,
-    cost_used        double precision NOT NULL DEFAULT 0,
-    cost_limit       double precision,
+    cost_used        numeric NOT NULL DEFAULT 0,   -- numeric: with floats, 0.1 + 0.1 + 0.1 > 0.3
+    cost_limit       numeric CHECK (cost_limit >= 0),
     last_seq         integer NOT NULL DEFAULT 0,
     error            jsonb,
     CHECK ((status = 'running') = (lease_expires_at IS NOT NULL))
@@ -27,16 +27,19 @@ CREATE TABLE IF NOT EXISTS steps (
     status          text NOT NULL DEFAULT 'pending' CHECK (status IN
                       ('pending','running','waiting_approval','succeeded','failed','cancelled')),
     attempt         integer NOT NULL DEFAULT 0,
-    failures        integer NOT NULL DEFAULT 0,
+    failures        integer NOT NULL DEFAULT 0,   -- errors raised by the handler
+    crashes         integer NOT NULL DEFAULT 0,   -- workers lost in a row while running this step
     worker_id       text,
     started_at      timestamptz,
     finished_at     timestamptz,
     input           jsonb NOT NULL DEFAULT 'null',
     output          jsonb,
     error           jsonb,
-    cost            double precision NOT NULL DEFAULT 0 CHECK (cost >= 0),
+    cost            numeric NOT NULL DEFAULT 0 CHECK (cost >= 0),   -- charged for every attempt
     idempotency_key text NOT NULL UNIQUE,
     approval        jsonb,
+    approval_timeout_s double precision,
+    CHECK ((approval IS NULL) = (approval_timeout_s IS NULL)),
     UNIQUE (run_id, index)
 );
 CREATE INDEX IF NOT EXISTS steps_waiting ON steps (run_id) WHERE status = 'waiting_approval';
