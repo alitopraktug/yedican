@@ -16,7 +16,7 @@ import psycopg
 from fastapi import WebSocket, WebSocketDisconnect
 from psycopg_pool import ConnectionPool
 
-from . import views
+from . import metrics, views
 
 log = logging.getLogger("yedican.live")
 
@@ -69,7 +69,8 @@ class Live:
         sending = asyncio.create_task(self._send(socket, run_id, after, news))
         leaving = asyncio.create_task(_until_client_leaves(socket))
         try:
-            await asyncio.wait({sending, leaving}, return_when=asyncio.FIRST_COMPLETED)
+            with metrics.STREAMS.track_inprogress():
+                await asyncio.wait({sending, leaving}, return_when=asyncio.FIRST_COMPLETED)
         finally:
             self._watchers[run_id].discard(news)
             if not self._watchers[run_id]:

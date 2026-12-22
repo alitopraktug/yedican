@@ -1,0 +1,27 @@
+# kubectl apply -k deploy/kubernetes
+# The secret "database" is not here: deploy/local.py creates it with a random password.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: yedican
+resources:
+  - namespace.yaml
+  - database.yaml
+  - api.yaml
+  - worker.yaml
+  - panel.yaml
+  - network.yaml
+  - monitoring/prometheus.yaml
+  - monitoring/grafana.yaml
+# A changed file gives its ConfigMap a new name, and so restarts the pods that use it.
+configMapGenerator:
+  - name: prometheus
+    files:
+      - monitoring/prometheus.yml
+      - monitoring/alerts.yml
+  - name: grafana
+    files:
+      - monitoring/datasource.yml
+      - monitoring/dashboards.yml
+  - name: grafana-dashboards
+    files:
+      - monitoring/yedican.json

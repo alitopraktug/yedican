@@ -74,6 +74,11 @@ def resumed(conn, r):
     work(conn, r, "worker-b")
 
 
+def handed_over(conn, r):
+    store.hand_over(conn, work(conn, r, stop_after=1))
+    work(conn, r, "worker-b")
+
+
 def approved(conn, r):
     work(conn, r)
     store.resolve_approval(conn, waiting_step(conn, r), "approve", "ali", "checked")
@@ -167,6 +172,7 @@ SCENARIOS = {
     "retry_after_failure": (PLAN, 10, retry),
     "failed": (PLAN, 10, failed),
     "worker_lost_and_resumed": (PLAN, 10, resumed),
+    "handed_over": (PLAN, 10, handed_over),
     "waiting_approval": (RISKY, None, success),
     "approved": (RISKY, None, approved),
     "rejected": (RISKY, None, rejected),

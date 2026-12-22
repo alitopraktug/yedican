@@ -71,8 +71,14 @@ export function buildMap(events: RunEvent[]): RunMap {
     for (const open of [holder, step] as (Segment | null)[]) if (open?.end === "open") open.to = seq;
 
     if (is(event, "run_started")) openHolder(seq, event.data.worker_id, 1);
-    else if (is(event, "run_resumed")) openHolder(seq, event.data.worker_id, event.data.attempt);
-    else if (is(event, "step_started")) {
+    else if (is(event, "run_resumed")) {
+      const before = holder as Segment | null;
+      if (before?.end === "open") { // that worker was asked to stop and handed the run over
+        before.to = seq - 1;
+        close(before, "succeeded");
+      }
+      openHolder(seq, event.data.worker_id, event.data.attempt);
+    } else if (is(event, "step_started")) {
       const { worker_id: worker, attempt } = event.data;
       openStep(event.step_id!, { from: seq, to: seq, worker, attempt, end: "open" });
     } else if (is(event, "step_succeeded")) close(step, "succeeded");

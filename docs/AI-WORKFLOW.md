@@ -145,3 +145,17 @@ Found by reading only, not reproduced:
 - In the end the real model from phase 3 got one goal while the panel followed it: add up 40 sales by region. The first
   worker was killed during its first decision, the second took over, Claude approved the file in the browser, and all four
   totals were right after 108 seconds.
+
+## 2026-12-22: phase 5, Kubernetes and monitoring
+
+- The crash test failed after Claude's first change: workers stalled for exactly 1, 2 or 3 seconds and lost their runs.
+  Claude's first guesses were wrong. Watching the database during the test showed the reason: each new worker created the
+  tables "if they do not exist", which locks them even if they do, and so ran into deadlocks with the others. The API had
+  done the same at every start since phase 3, and no test had noticed. A program now looks first, and a test holds a lock
+  while another one starts.
+- Claude committed that fix before looking at the panel's tests, and one of them was red: on the run map, a run that had
+  been handed over stayed with its first worker for ever.
+- The first cluster test lost no run, but showed two other things. The dashboard counted no hand-overs, because Prometheus
+  does not see what a new worker counts before the first visit. Lost workers are now counted in the database. And the rules
+  for the network did nothing on Claude's machine, whose kernel lacks a module. The test now says so, and CI requires them.
+- Alerts are tested with made-up series, not by waiting for them.

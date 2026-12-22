@@ -1,4 +1,4 @@
-"""Crash test: kill, freeze and disconnect real workers, then check that nothing was lost or repeated.
+"""Crash test: kill, stop, freeze and disconnect real workers, then check that nothing was lost or repeated.
 
 From the engine directory:  python -m tests.crash --kills 1000 [--seed N]
 
@@ -33,6 +33,8 @@ ENGINE = Path(__file__).resolve().parent.parent
 LEASE_S = 1.5
 # What the test does to its victims, over and over in this order. A freeze lasts longer than the lease.
 STRIKES = ["kill", "kill", "cut", "kill", "freeze"]
+if sys.platform != "win32":  # Windows cannot ask a process to stop, only end it
+    STRIKES.append("stop")
 
 
 @dataclass
@@ -41,6 +43,7 @@ class Report:
     kills: Counter = field(default_factory=Counter)
     freezes: int = 0
     cuts: int = 0               # database connections of a worker closed by the server
+    stops: int = 0              # workers asked to stop, that handed their run over
     lost_leases: int = 0        # times a worker noticed that its run was gone
     runs: int = 0
     steps: int = 0
@@ -64,6 +67,8 @@ class Process:
         self.id = f"w-{uuid.uuid4().hex[:8]}"
         self.log = logs / self.id
         self.killed = False
+        self.stopped = False
+        self.undisturbed = True  # until its connection is cut or it is frozen: then it may lose its run
         self.frozen_until: float | None = None
         python, env = sys.executable, env | {"PGAPPNAME": self.id}  # to find its connections
         if sys.platform == "win32" and sys.prefix != sys.base_prefix:
@@ -86,7 +91,7 @@ class Process:
         except psutil.Error:  # Windows reports a dying process as "access denied", not as gone
             self.popen.wait(timeout=5)  # raises if it is alive after all, because then the error is real
             return False
-        self.frozen_until = time.monotonic() + seconds
+        self.frozen_until, self.undisturbed = time.monotonic() + seconds, False
         return True
 
     def thaw(self) -> None:
@@ -110,6 +115,7 @@ class CrashTest:
         self.workers: list[Process] = []
         self.strikes = 0
         self.created: dict[str, list] = {}  # the steps each run started with
+        self.stopped: set[str] = set()  # workers that had every chance to hand their run over
 
     def execute(self, logs: Path) -> None:
         self.workers = [Process(self.env, logs) for _ in range(self.n_workers)]
@@ -165,7 +171,8 @@ class CrashTest:
         """Hit a worker that holds a run right now; killing idle ones would prove nothing."""
         rows = self.conn.execute("SELECT worker_id FROM runs WHERE status = 'running' ORDER BY created_at")
         busy = {r["worker_id"] for r in rows}
-        victims = [w for w in self.workers if w.id in busy and not w.frozen_until and w.popen.poll() is None]
+        victims = [w for w in self.workers
+                   if w.id in busy and not w.frozen_until and not w.stopped and w.popen.poll() is None]
         if not victims:
             return
         victim = self.rnd.choice(victims)
@@ -173,7 +180,11 @@ class CrashTest:
         self.strikes += 1
         if strike == "kill":
             victim.kill()
+        elif strike == "stop":
+            victim.stopped = True
+            victim.popen.terminate()
         elif strike == "cut":
+            victim.undisturbed = False
             # Both connections, main and heartbeat, possibly in the middle of a commit.
             self.report.cuts += self.conn.execute(
                 """SELECT count(pg_terminate_backend(pid)) AS n FROM pg_stat_activity
@@ -191,6 +202,10 @@ class CrashTest:
                 self.report.kills[log.split("SELF-KILL ")[1].split()[0]] += 1
             elif w.killed:
                 self.report.kills["any_moment"] += 1
+            elif w.stopped and w.popen.returncode == 0:
+                self.report.stops += 1
+                if w.undisturbed:
+                    self.stopped.add(w.id)
             else:
                 self.report.violations.append(f"worker crashed by itself: {log[-2000:]}")
             self.workers[i] = Process(self.env, logs)
@@ -203,7 +218,8 @@ class CrashTest:
         return log
 
 
-def check(engine: psycopg.Connection, target: psycopg.Connection, created: dict[str, list], report: Report) -> None:
+def check(engine: psycopg.Connection, target: psycopg.Connection, created: dict[str, list], report: Report,
+          stopped: set[str] = frozenset()) -> None:
     """Every promise of the engine, checked from the outside with plain queries."""
     bad = report.violations.append
     steps_of, events_of = {}, {}
@@ -224,6 +240,8 @@ def check(engine: psycopg.Connection, target: psycopg.Connection, created: dict[
             bad(f"{name}: seq has gaps or repeats")
         if [e["type"] for e in events].count("run_finished") != 1 or events[-1]["type"] != "run_finished":
             bad(f"{name}: run_finished is not the one last event")
+        for worker in {e["data"]["worker_id"] for e in events if e["type"] == "worker_lost"} & stopped:
+            bad(f"{name}: {worker} was asked to stop, but did not hand its run over")
         done = [e["step_id"] for e in events if e["type"] == "step_succeeded"]
         if done != [s["id"] for s in steps]:
             bad(f"{name}: steps were not each recorded as succeeded once, in order")
@@ -272,7 +290,7 @@ def run(*, kills: int, seed: int, workers: int = 8, target_honours_keys: bool = 
                 # Windows can keep the log of a killed process open for a moment, so cleaning up may fail.
                 with test.conn, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as logs:
                     test.execute(Path(logs))
-                check(engine, target, test.created, test.report)
+                check(engine, target, test.created, test.report, test.stopped)
         except BaseException:
             keep_on_failure = False
             raise
@@ -296,6 +314,8 @@ def proved_nothing(report: Report) -> str | None:
         return "no worker died while recording a decision"
     if not report.cuts:
         return "no database connection was cut"
+    if "stop" in STRIKES and not report.stops:
+        return "no worker was asked to stop"
     return None
 
 

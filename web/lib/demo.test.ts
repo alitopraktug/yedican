@@ -80,6 +80,12 @@ function follow(client: ReturnType<typeof createDemoClient>): Promise<RunEvent[]
   });
 }
 
+test("a run that was handed over shows where, without a lost worker", () => {
+  const map = buildMap(recording("handed_over").events);
+  assert.deepEqual(map.holders.map((h) => [h.worker, h.end]), [["worker-a", "succeeded"], ["worker-b", "succeeded"]]);
+  assert.equal(map.holders[1]!.from, map.holders[0]!.to + 1);
+});
+
 for (const [decision, scenario] of [["approve", "approved"], ["reject", "rejected"]] as const) {
   test(`after "${decision}" the demo goes on like the real engine, also across a lost connection`, async () => {
     const client = createDemoClient(4);
