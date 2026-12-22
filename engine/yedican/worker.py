@@ -95,9 +95,10 @@ class Worker:
                 if not self.run_once():
                     store.expire_approvals(self.conn)
                     time.sleep(idle_s)
-            except psycopg.OperationalError as e:
-                # The run we held, if any, is picked up again when its lease runs out.
-                log.warning("%s: database connection failed, reconnecting: %s", self.worker_id, e)
+            except (psycopg.OperationalError, psycopg.errors.UndefinedTable) as e:
+                # The run we held, if any, is picked up again when its lease runs out. No tables: the API, which creates
+                # them, has not started yet.
+                log.warning("%s: cannot use the database, trying again: %s", self.worker_id, e)
                 self._disconnect()
                 time.sleep(self.reconnect_delay_s)
         self._disconnect()
@@ -223,7 +224,6 @@ def main() -> None:
 
     if a.metrics:
         metrics.serve(a.metrics)
-    store.prepare(worker.dsn)
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     worker.run_forever()

@@ -3,7 +3,9 @@
 import threading
 from datetime import datetime, timedelta
 
+import psycopg
 import pytest
+from psycopg import sql
 
 from yedican import store
 
@@ -403,3 +405,65 @@ def test_a_bad_run_is_refused_whole(conn, bad):
     with pytest.raises(ValueError):
         store.create_run(conn, "r", **bad)
     assert conn.execute("SELECT count(*) AS n FROM runs").fetchone()["n"] == 0
+
+
+# --- start and hand-over ---
+
+def test_a_program_that_starts_does_not_wait_for_programs_that_write(conn, dsn):
+    """Creating an index that exists still locks its table, and two such locks in the wrong order are a deadlock."""
+    store.create_run(conn, "r", [step()])
+    with store.connect(dsn) as other, other.transaction():
+        other.execute("UPDATE runs SET name = name")
+        conn.execute("SET lock_timeout = '1s'")
+        store.create_schema(conn)
+
+
+@pytest.mark.parametrize("missing", ["TABLE events", "INDEX steps_waiting"])
+def test_what_is_missing_in_the_database_is_created(dsn, missing):
+    kind, name = missing.split()
+    with store.connect(dsn) as conn:
+        conn.execute(sql.SQL(f"DROP {kind} {{}}").format(sql.Identifier(name)))
+        store.create_schema(conn)
+        assert conn.execute("SELECT to_regclass(%s) AS found", (name,)).fetchone()["found"] == name
+
+
+def test_a_program_waits_for_a_database_that_starts_later(dsn, monkeypatch):
+    calls, connect = [], store.connect
+
+    def late(address):
+        calls.append(address)
+        if len(calls) < 3:
+            raise psycopg.OperationalError("the database is starting")
+        return connect(address)
+
+    monkeypatch.setattr(store, "connect", late)
+    monkeypatch.setattr(store.time, "sleep", lambda s: None)
+    store.prepare(dsn)
+    assert len(calls) == 3
+
+
+def test_a_run_that_is_handed_over_continues_at_once_and_nobody_was_lost(conn):
+    run_id = store.create_run(conn, "r", [step(), step()])
+    first = claim(conn, "w1")
+    store.complete_step(conn, first, store.begin_next_step(conn, first), "one")
+    store.hand_over(conn, first)
+
+    second = claim(conn, "w2")
+    resumed = store.begin_next_step(conn, second)
+
+    assert (second.reason, resumed["index"], resumed["attempt"], resumed["crashes"]) == ("handed_over", 1, 1, 0)
+    assert types(conn, run_id)[-2:] == ["run_resumed", "step_started"]
+    assert "worker_lost" not in types(conn, run_id)
+    with pytest.raises(store.LeaseLost):
+        store.hand_over(conn, first)
+
+
+def test_a_claim_says_what_happened_before(conn):
+    run_id = store.create_run(conn, "r", [step(approval=approval())])
+    first = claim(conn)
+    assert first.reason == "new"
+    assert store.begin_next_step(conn, first) is None
+    store.resolve_approval(conn, step_rows(conn, run_id)[0]["id"], "approve", "someone")
+    assert claim(conn).reason == "approved"
+    expire_lease(conn, run_id)
+    assert claim(conn, "w2").reason == "lost"

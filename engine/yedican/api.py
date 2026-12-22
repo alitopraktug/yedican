@@ -293,8 +293,9 @@ class Measured:
 def create_app(dsn: str, origins: tuple[str, ...] = ORIGINS, hosts: tuple[str, ...] = HOSTS) -> FastAPI:
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI):
-        pool = ConnectionPool(dsn, min_size=1, max_size=20, timeout=5, open=False, configure=store.configure,
-                              kwargs={"autocommit": True, **store.CONNECTION}, check=ConnectionPool.check_connection)
+        pool = ConnectionPool(store.address(dsn), min_size=1, max_size=20, timeout=5, open=False,
+                              configure=store.configure, kwargs={"autocommit": True},
+                              check=ConnectionPool.check_connection)
         app.state.pool, app.state.live = pool, Live(pool)
         await asyncio.to_thread(pool.open)
         watching = asyncio.create_task(app.state.live.watch())

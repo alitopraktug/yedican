@@ -2,14 +2,17 @@
 
 import threading
 import time
+import uuid
 from datetime import UTC, datetime
 
 import psycopg
 import pytest
+from psycopg.conninfo import make_conninfo
 
 from yedican import store
 from yedican.worker import Lease, Worker
 
+from .conftest import SERVER
 from .helpers import approval, run_row, step, step_rows, types
 
 
@@ -185,3 +188,33 @@ def test_a_stuck_step_is_given_up_and_ends_at_the_crash_limit(conn, dsn):
         for t in threads:
             t.join(10)
     assert run_row(conn, run_id)["error"]["code"] == "worker_crash_limit"
+
+
+def test_a_worker_that_is_stopped_finishes_its_step_and_hands_the_run_over(conn, dsn):
+    run_id = store.create_run(conn, "r", [step(), step()])
+    w = worker(dsn, lambda ctx: w.stop())
+    w.run_forever()
+    assert [s["status"] for s in step_rows(conn, run_id)] == ["succeeded", "pending"]
+    worker(dsn, lambda ctx: None).run_once()
+    assert run_row(conn, run_id)["status"] == "succeeded"
+    assert "worker_lost" not in types(conn, run_id)
+
+
+def test_a_worker_waits_until_the_tables_exist():
+    name = f"yedican_test_{uuid.uuid4().hex[:8]}"
+    with psycopg.connect(SERVER, autocommit=True) as admin:
+        admin.execute(f"CREATE DATABASE {name}")
+        try:
+            late = make_conninfo(SERVER, dbname=name)
+            w = worker(late, lambda ctx: None, reconnect_delay_s=0.05)
+            t = threading.Thread(target=w.run_forever, daemon=True)
+            t.start()
+            time.sleep(0.3)
+            with store.connect(late) as conn:
+                store.create_schema(conn)
+                run_id = store.create_run(conn, "r", [step()])
+                wait_until(lambda: run_row(conn, run_id)["status"] == "succeeded")
+            w.stop()
+            t.join(10)
+        finally:
+            admin.execute(f"DROP DATABASE {name} WITH (FORCE)")

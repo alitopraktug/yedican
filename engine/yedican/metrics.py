@@ -14,7 +14,7 @@ CLAIMS = Counter("yedican_claims", "Runs that a worker picked up, by what happen
 for _reason in ("new", "approved", "handed_over", "lost"):
     CLAIMS.labels(_reason)  # so that the first one is an increase from zero, not a new series
 LEASES_LOST = Counter("yedican_leases_lost", "Runs that a worker had to let go because its lease was over")
-STEP_SECONDS = Histogram("yedican_step_seconds", "Duration of an attempt that was recorded", ["name", "outcome"],
+STEP_SECONDS = Histogram("yedican_step_seconds", "Duration of an attempt that was recorded", ["step", "outcome"],
                          buckets=(0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100, 300, 1000))
 HTTP_SECONDS = Histogram("yedican_http_seconds", "Duration of an HTTP request", ["method", "route", "status"],
                          buckets=(0.003, 0.01, 0.03, 0.1, 0.3, 1, 3, 10))
@@ -64,6 +64,6 @@ class Runs(Collector):
                                 value=waiting["longest"])
 
 
-def serve(address: str) -> None:
+def serve(address: str):
     host, port = address.rsplit(":", 1)
-    start_http_server(int(port), host, REGISTRY)
+    return start_http_server(int(port), host, REGISTRY)

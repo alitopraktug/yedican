@@ -8,6 +8,7 @@ Two rules keep this safe:
 
 import json
 import logging
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,6 +16,7 @@ from typing import Any
 
 import psycopg
 from psycopg import errors
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
@@ -49,8 +51,13 @@ class Claim:
     reason: str = "new"  # or "approved", "handed_over", "lost"
 
 
+def address(dsn: str) -> str:
+    """`dsn` with our settings for the connection, unless it has its own."""
+    return make_conninfo(**CONNECTION | conninfo_to_dict(dsn))
+
+
 def connect(dsn: str) -> psycopg.Connection[Row]:
-    conn = psycopg.connect(dsn, autocommit=True, **CONNECTION)
+    conn = psycopg.connect(address(dsn), autocommit=True)
     configure(conn)
     return conn
 
@@ -61,13 +68,19 @@ def configure(conn: psycopg.Connection) -> None:
 
 
 def create_schema(conn: psycopg.Connection[Row]) -> None:
+    schema = (Path(__file__).parent / "schema.sql").read_text(encoding="utf-8")
+    names = re.findall(r"IF NOT EXISTS (\w+)", schema)
+    # Look first: even an index that exists locks its table, and that can end in a deadlock with a worker.
+    if conn.execute("SELECT bool_and(to_regclass(n) IS NOT NULL) AS ok FROM unnest(%s::text[]) n",
+                    (names,)).fetchone()["ok"]:
+        return
     with conn.transaction():
         conn.execute("SELECT pg_advisory_xact_lock(7007)")  # two processes may start at the same time
-        conn.execute((Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))
+        conn.execute(schema)
 
 
 def prepare(dsn: str) -> None:
-    """Wait until the database answers, then create what is missing in it. For programs that start with it."""
+    """Wait until the database answers, then create what is missing in it."""
     while True:
         try:
             with connect(dsn) as conn:

@@ -369,6 +369,12 @@ def test_the_api_recovers_after_all_its_connections_are_cut(server, conn, dsn):
     assert httpx.get(f"http://127.0.0.1:{server.port}/runs").status_code == 200
 
 
+def test_the_health_check_does_not_blame_the_api_for_the_database():
+    gone = create_app("postgresql://postgres@127.0.0.1:1/none?connect_timeout=1")
+    with TestClient(gone, base_url="http://localhost") as client:
+        assert client.get("/healthz").status_code == 200
+
+
 def test_a_missing_database_is_reported_as_such():
     gone = create_app("postgresql://postgres@127.0.0.1:1/none?connect_timeout=1")
     with TestClient(gone, base_url="http://localhost") as client:
