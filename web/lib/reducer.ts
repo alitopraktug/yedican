@@ -1,4 +1,4 @@
-import type { Approval, ErrorInfo, Run, RunEvent, Step } from "./types";
+import type { Approval, ErrorInfo, Run, RunEvent, Step } from "./types.ts";
 
 export interface HandoverRecord {
   seq: number;
@@ -112,8 +112,7 @@ function applySingleEvent(state: RunState, event: RunEvent): RunState {
       }
       for (const s of steps) {
         if (s.worker_id === data.worker_id && s.status === "running") {
-          s.status = "pending";
-          s.worker_id = null;
+          s.status = "pending"; // worker_id stays: it tells who tried last
         }
       }
       break;

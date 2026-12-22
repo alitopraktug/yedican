@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createInitialRunState, reduceEvent, reduceEvents } from "./reducer.ts";
-import type { RecordedRunScenario } from "./mock-data.ts";
+import type { Recording } from "./demo-client.ts";
 import type { Run, RunEvent, Step } from "./types.ts";
 
 function makeBase(): { run: Run; steps: Step[] } {
@@ -141,12 +141,12 @@ test("records worker lost (step_id null) and resumed handover", () => {
 
 test("replays every recorded scenario in runs.json and matches final", () => {
   const raw = readFileSync(new URL("./runs.json", import.meta.url), "utf8");
-  const scenarios = JSON.parse(raw) as RecordedRunScenario[];
+  const scenarios = JSON.parse(raw) as Recording[];
 
   assert.ok(scenarios.length > 0, "runs.json must contain at least one scenario");
 
   for (const scenario of scenarios) {
-    const label = scenario.name ?? scenario.initial.run.id;
+    const label = scenario.scenario;
     const initial = createInitialRunState(scenario.initial.run, scenario.initial.steps);
     const replayed = reduceEvents(initial, scenario.events);
 
@@ -164,6 +164,7 @@ test("replays every recorded scenario in runs.json and matches final", () => {
       const actual = replayed.steps[i]!;
       const expected = expectedSteps[i]!;
       assert.equal(actual.status, expected.status, `${label}: step[${i}].status`);
+      assert.equal(actual.worker_id, expected.worker_id, `${label}: step[${i}].worker_id`);
       assert.equal(actual.attempt, expected.attempt, `${label}: step[${i}].attempt`);
       assert.deepEqual(actual.error, expected.error, `${label}: step[${i}].error`);
     }

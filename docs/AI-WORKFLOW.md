@@ -83,3 +83,16 @@ Found by reading only, not reproduced:
   added for all three.
 - Claude added a time limit for steps outside the sandbox, the gap left open in phase 1.
 - Gemini's list of sandbox checks had not arrived yet.
+
+## 2026-12-22: the panel, second version and rewrite
+
+- Gemini's second version reached the engine's final state in all 11 recordings, and type checking passed. Its mock
+  finished a run right after an approval and skipped the remaining step, and it never reconnected after a lost connection.
+- The user then ended Gemini's part and asked Claude to do the project alone, with a very good interface.
+- Claude kept Gemini's reducer and types and rewrote the rest: the interface, the connection handling and the demo data,
+  which now continues with recorded events only.
+- Claude's own mistakes, found by running it: a timer in the demo client was never stopped and kept the tests from
+  ending. In the browser, later events were too pale to read in replay, and a step forgot its last worker when that worker was
+  lost, unlike the engine. The second one was in Gemini's reducer, and Claude had missed it because the comparison did
+  not look at that field.
+- The engine's error messages counted steps from 0 and the panel from 1. The messages now use the step's name.

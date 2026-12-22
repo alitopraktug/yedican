@@ -52,15 +52,29 @@ repeats the plan. If the long version finds a violation, it keeps its databases 
 - Steps run **at least once**. An effect happens once only if the target honours `idempotency_key`.
   Never claim "exactly-once execution".
 
+## The panel
+
+`web/` is a Next.js app. Until the API exists it plays back `docs/examples/runs.json` (`lib/demo-client.ts`); every
+other part only knows the calls in `lib/client.ts`, which are those of `docs/API.md`.
+
+```
+npm ci --prefix web
+npm run dev --prefix web                # http://localhost:3000
+npm run typecheck --prefix web
+npm test --prefix web                   # logic
+npm run build --prefix web
+npm run e2e --prefix web                # in a browser, after a build; once before: npx playwright install chromium
+```
+
+- `web/lib/runs.json` is a copy of `docs/examples/runs.json`. Copy it again after an export; a test compares them.
+- Colour means a worker or a state, nothing else. A state always has an icon and a word too.
+- Everything from a run is untrusted text. Never render it as HTML.
+
 ## Who does what
 
-- Claude: engine, database, API, sandbox, security, crash tests, Kubernetes, integration.
-- Gemini: `web/`, adversarial test ideas, README draft, review. It has no repository access; the user carries
-  the messages.
-- Claude directs Gemini: write the prompts for the user to paste, then review and run what comes back before
-  accepting it. Do not edit `web/`: if it needs a change, write a short message for Gemini.
+- Claude builds everything, the panel included. Gemini wrote the first two versions of the panel and is no longer used.
 - `docs/examples/runs.json` is recorded from the real engine. The panel must reach the same final states.
-- `docs/API.md` is the contract. Ask the user before changing it, then write the difference for Gemini.
+- `docs/API.md` is the contract. Ask the user before changing it.
 
 ## Workflow
 
