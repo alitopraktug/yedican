@@ -4,17 +4,38 @@ A durable execution engine for AI agents. If a worker dies mid-run, another one 
 recorded step.
 
 **Status:** early development. The engine, a [Docker sandbox](docs/adr/0005-sandbox.md) for untrusted code, an
-[HTTP and WebSocket API](docs/API.md) and a small [agent](docs/adr/0007-agent.md) exist. Do not use it yet. The panel
-still works on recorded runs.
+[HTTP and WebSocket API](docs/API.md), a small [agent](docs/adr/0007-agent.md) and a [panel](docs/adr/0008-panel.md)
+exist. Do not use it yet.
 
 ![The run map: worker-a is lost during delete_files, worker-b runs that step again and finishes](docs/images/run-map.png)
 
-The panel shows which worker held the run at every event, and replays it. To try it, with Node 24:
+The panel shows which worker held the run at every event, live or in replay.
+
+## Try it
+
+With Node 24, the panel alone shows runs that were recorded from the real engine, at http://localhost:3000/demo:
 
 ```
 npm ci --prefix web
 npm run dev --prefix web
 ```
+
+With Python 3.14 as well, everything runs for real, without Docker or a model. On Windows:
+
+```
+py -m venv .venv
+.venv\Scripts\python -m pip install -r engine/requirements-dev.txt
+npm ci --prefix dev
+cd engine
+node ../dev/postgres.mjs ..\.venv\Scripts\python -m tests.play
+```
+
+On Linux, use `python3.14 -m venv .venv` and `.venv/bin/python` instead. Then open http://localhost:3000. A worker kills
+itself in the middle of the sales report, another one takes over, and the run waits for your approval. The engine, the
+processes and the crash are real; only the decisions of the agent are prepared.
+
+To give the agent goals of your own, it needs Docker and [Ollama](https://ollama.com):
+[agent.py](engine/yedican/agent.py) says how.
 
 ## How it compares
 

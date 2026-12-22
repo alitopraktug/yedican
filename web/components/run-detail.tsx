@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import { demoClient as client } from "@/lib/demo-client";
-import { dateTime, duration } from "@/lib/format";
+import { dateTime, duration, howOften } from "@/lib/format";
 import { describeRun } from "@/lib/history";
 import { replayToSeq } from "@/lib/reducer";
 import type { StreamStatus } from "@/lib/stream";
 import { useRun } from "@/lib/use-run";
 import { ApprovalBox } from "./approval-box";
 import { EventLog } from "./event-log";
+import { usePanel } from "./panel";
 import { RunMap } from "./run-map";
 import { Cost, Status } from "./status";
 import { StepPanel } from "./step-panel";
@@ -22,7 +22,9 @@ const STREAM: Record<StreamStatus, string> = {
 };
 
 export function RunDetail({ runId }: { runId: string }) {
-  const { live, status, error, reload } = useRun(runId);
+  const { client, base } = usePanel();
+  const home = base || "/";
+  const { live, status, error, reload } = useRun(client, runId);
   const [replaySeq, setReplaySeq] = useState<number | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
 
@@ -38,7 +40,7 @@ export function RunDetail({ runId }: { runId: string }) {
       <div className="empty">
         <h1>This run cannot be shown</h1>
         <p role="alert">{error}</p>
-        <button type="button" onClick={reload}>Try again</button> <Link href="/">All runs</Link>
+        <button type="button" onClick={reload}>Try again</button> <Link href={home}>All runs</Link>
       </div>
     );
   }
@@ -56,7 +58,7 @@ export function RunDetail({ runId }: { runId: string }) {
 
   return (
     <>
-      <Link href="/" className="up">All runs</Link>
+      <Link href={home} className="up">All runs</Link>
       <div className="title-row">
         <h1>{run.name}</h1>
         <Status status={run.status} />
@@ -67,7 +69,7 @@ export function RunDetail({ runId }: { runId: string }) {
 
       <dl className="facts run-facts">
         <div><dt>Cost</dt><dd><Cost used={run.cost_used} limit={run.cost_limit} /></dd></div>
-        <div><dt>Picked up</dt><dd>{run.attempt === 1 ? "once" : `${run.attempt} times`}</dd></div>
+        <div><dt>Picked up</dt><dd>{howOften(run.attempt)}</dd></div>
         <div><dt>Held by</dt><dd>{run.worker_id ?? "nobody"}</dd></div>
         <div><dt>Created</dt><dd>{dateTime(run.created_at)}</dd></div>
         {run.started_at && run.finished_at && (
@@ -103,6 +105,7 @@ function answerOf(output: unknown): string | null {
 }
 
 function CancelButton({ runId }: { runId: string }) {
+  const { client } = usePanel();
   const [phase, setPhase] = useState<"idle" | "sure" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
 

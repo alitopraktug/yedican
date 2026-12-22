@@ -7,6 +7,7 @@ import { Icon, type IconName } from "./icon";
 
 const COLOURS = 8;
 const PLAY_MS = 650;
+const TOP_ROWS = 76; // px, the event numbers and "Held by"
 
 const ENDS: Record<SegmentEnd, { icon: IconName | null; text: string }> = {
   open: { icon: null, text: "still going" },
@@ -73,6 +74,16 @@ export function RunMap({ events, steps, known, seq, replaying, selected, onSeek,
     else if (x + columnWidth > element.scrollLeft + free) element.scrollLeft = x + columnWidth - free;
   }, [seq, columnWidth]);
 
+  useEffect(() => {
+    const element = box.current;
+    const row = element?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!element || !row) return;
+    const { top, bottom } = row.getBoundingClientRect();
+    const { top: edge } = element.getBoundingClientRect();
+    if (top < edge + TOP_ROWS) element.scrollTop -= edge + TOP_ROWS - top;
+    else if (bottom > edge + element.clientHeight) element.scrollTop += bottom - edge - element.clientHeight;
+  }, [selected]);
+
   const seek = (to: number) => {
     setPlaying(false);
     onSeek(to >= last ? null : Math.max(1, to));
@@ -115,6 +126,7 @@ export function RunMap({ events, steps, known, seq, replaying, selected, onSeek,
         <div className="map" style={{
           "--w": `${columnWidth}px`, gridTemplateColumns: `var(--labels) repeat(${last}, var(--w))`,
         } as CSSProperties}>
+          <span className="top-rows" />
           <span className="corner" style={{ gridRow: 1, gridColumn: 1 }}>Event</span>
           <div className="ruler" style={{ gridRow: 1, gridColumn: "2 / -1" }}>
             {events.map((e) => <span key={e.seq} aria-hidden="true">{e.seq}</span>)}
@@ -154,9 +166,13 @@ export function RunMap({ events, steps, known, seq, replaying, selected, onSeek,
           {steps.map((step, i) => (
             <span key={step.id} className="line" style={{ gridRow: i + 3, gridColumn: "1 / -1" }} />
           ))}
-          <span className="future" style={{ gridRow: "2 / -1", gridColumn: `${Math.min(seq + 2, last + 2)} / -1`,
-            gridRowEnd: steps.length + 3, display: seq >= last ? "none" : undefined }} />
-          <span className="playhead" style={{ gridRow: `1 / ${steps.length + 3}`, gridColumn: seq + 1 }} />
+          {/* Twice, because the first two rows stay on top while the others scroll below them. */}
+          {seq < last && ["2", `3 / ${steps.length + 3}`].map((rows, i) => (
+            <span key={rows} className={i === 0 ? "future fixed" : "future"}
+              style={{ gridRow: rows, gridColumn: `${seq + 2} / -1` }} />
+          ))}
+          <span className="playhead fixed" style={{ gridRow: "1 / 3", gridColumn: seq + 1 }} />
+          <span className="playhead" style={{ gridRow: `3 / ${steps.length + 3}`, gridColumn: seq + 1 }} />
         </div>
       </div>
 

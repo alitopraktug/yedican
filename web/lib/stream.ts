@@ -4,12 +4,15 @@ import type { RunEvent } from "./types.ts";
 export type StreamStatus = "connecting" | "live" | "reconnecting" | "finished";
 
 const PAGE = 500;
+const CHECK_MS = 20_000;
 
 /**
  * Delivers every event of a run once and in order, following "Rules for clients" in docs/API.md.
  *
  * It first reads the history, then listens. After a gap it reads the missing part from the server and ignores the
  * socket meanwhile: whatever arrives in that time is part of what it reads.
+ *
+ * A socket can also die without a word, for example when the server hangs. Reading again now and then shows that.
  */
 export class RunStream {
   lastSeq = 0;
@@ -19,11 +22,13 @@ export class RunStream {
   private failures = 0;
   private closeSocket: (() => void) | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private checks: ReturnType<typeof setInterval> | undefined;
   private readonly client: Pick<Client, "getEvents" | "openStream">;
   private readonly runId: string;
   private readonly onEvents: (events: RunEvent[]) => void;
   private readonly onStatus: (status: StreamStatus) => void;
   private readonly retryDelay: (failures: number) => number;
+  private readonly checkMs: number;
 
   constructor(
     client: Pick<Client, "getEvents" | "openStream">,
@@ -31,22 +36,28 @@ export class RunStream {
     onEvents: (events: RunEvent[]) => void,
     onStatus: (status: StreamStatus) => void,
     retryDelay = (failures: number) => Math.min(15_000, 1000 * 2 ** (failures - 1)) * (0.75 + Math.random() / 2),
+    checkMs = CHECK_MS,
   ) {
     this.client = client;
     this.runId = runId;
     this.onEvents = onEvents;
     this.onStatus = onStatus;
     this.retryDelay = retryDelay;
+    this.checkMs = checkMs;
   }
 
   async start(): Promise<void> {
     this.onStatus("connecting");
+    this.checks = setInterval(() => {
+      if (this.closeSocket && !this.catchingUp) void this.catchUp();
+    }, this.checkMs);
     await this.connect();
   }
 
   stop(): void {
     this.stopped = true;
     clearTimeout(this.timer);
+    clearInterval(this.checks);
     this.closeSocket?.();
     this.closeSocket = null;
   }

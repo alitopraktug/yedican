@@ -1,15 +1,16 @@
 "use client";
 
 import { type FormEvent, useEffect, useState } from "react";
-import { demoClient as client } from "@/lib/demo-client";
 import { clock, duration } from "@/lib/format";
 import type { Step } from "@/lib/types";
 import { useNow } from "@/lib/use-run";
+import { usePanel } from "./panel";
 import { Value } from "./value";
 
 const NAME_KEY = "operator";
 
 export function ApprovalBox({ step }: { step: Step }) {
+  const { client } = usePanel();
   const approval = step.approval!;
   const [name, setName] = useState("");
   const [reason, setReason] = useState("");

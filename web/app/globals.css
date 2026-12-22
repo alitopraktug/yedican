@@ -118,6 +118,7 @@ main { padding-block: 32px 72px; }
 .run-facts { margin: 20px 0 24px; }
 .notice { margin-top: 14px; padding: 9px 12px; border-radius: 6px; background: var(--sunken); color: var(--ink); }
 .notice.bad { background: color-mix(in oklab, var(--bad) 12%, var(--surface)); }
+.notice p + p { margin-top: 6px; }
 .columns { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; margin-top: 20px;
   align-items: start; }
 
@@ -148,19 +149,23 @@ main { padding-block: 32px 72px; }
 .readout { display: flex; gap: 14px; align-items: baseline; margin: 10px 0 14px; min-height: 24px; }
 .readout strong { font-weight: 600; min-width: 0; }
 .readout .mono { color: var(--ink-2); white-space: nowrap; }
-.map-scroll { overflow-x: auto; scrollbar-width: thin; }
+.map-scroll { max-height: 620px; overflow: auto; scrollbar-width: thin; }
 .map { --labels: 176px; display: grid; position: relative; width: max-content; min-width: 100%;
   grid-auto-rows: 38px; align-items: center; }
 .map > * { min-width: 0; }
 .corner, .row-label { position: sticky; left: 0; z-index: 4; align-self: stretch; display: flex; align-items: center;
   gap: 10px; width: 176px; padding: 0 12px 0 0; background: var(--surface); font-size: 14px; }
 .corner, .holder { color: var(--ink-2); font-size: 13px; }
+/* The first two rows stay on top while a long run scrolls. */
+.top-rows, .ruler, .hold, .map > .fixed { position: sticky; z-index: 5; } .corner, .holder { z-index: 6; }
+.top-rows, .corner { top: 0; } .ruler { top: 6px; } .holder, .future.fixed { top: 38px; } .hold { top: 45px; }
+.top-rows { grid-area: 1 / 1 / 3 / -1; height: 76px; background: var(--surface); }
 button.row-label { min-height: 0; border: 0; border-radius: 0; text-align: left; font-weight: 500; }
 button.row-label .mono { color: var(--ink-2); }
 button.row-label:hover .cut { text-decoration: underline; text-underline-offset: 3px; }
 button.row-label[aria-pressed="true"] { font-weight: 750; box-shadow: inset 3px 0 var(--ink); padding-left: 10px; }
 button.row-label:focus-visible { outline-offset: -2px; }
-.ruler { position: relative; display: flex; height: 26px; }
+.ruler { display: flex; height: 26px; }
 .ruler span { width: var(--w); text-align: center; font: 12px/26px "JetBrains Mono Variable", monospace;
   color: var(--ink-2); }
 /* The thumb is exactly one column wide, so it always frames the number of its event. */
@@ -174,7 +179,7 @@ button.row-label:focus-visible { outline-offset: -2px; }
 .ruler input:focus-visible::-webkit-slider-thumb { border-color: var(--busy); box-shadow: 0 0 0 2px var(--busy); }
 .ruler input:focus-visible::-moz-range-thumb { border-color: var(--busy); box-shadow: 0 0 0 2px var(--busy); }
 
-.hold { position: relative; height: 24px; margin-inline: 1px; padding-inline: 8px; overflow: hidden; border-radius: 4px;
+.hold { height: 24px; margin-inline: 1px; padding-inline: 8px; overflow: hidden; border-radius: 4px;
   background: color-mix(in oklab, var(--c) 24%, var(--surface)); box-shadow: inset 0 -3px var(--c);
   font-size: 12.5px; line-height: 21px; font-weight: 600; white-space: nowrap; }
 .segment { z-index: 1; display: flex; align-items: center; justify-content: flex-end; height: 24px; min-height: 0;
@@ -191,7 +196,8 @@ button.row-label:focus-visible { outline-offset: -2px; }
 @keyframes breathe { to { opacity: .55; } }
 .line { align-self: start; border-top: 1px solid var(--line); }
 .future { z-index: 2; align-self: stretch; background: var(--surface); opacity: .78; pointer-events: none; }
-.playhead { z-index: 3; align-self: stretch; margin-top: 26px; border-right: 2px solid var(--ink); pointer-events: none; }
+.playhead { z-index: 3; align-self: stretch; border-right: 2px solid var(--ink); pointer-events: none; }
+.playhead.fixed { top: 32px; align-self: end; height: 44px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: 13.5px; color: var(--ink-2); }
 .legend li { display: inline-flex; align-items: center; gap: 7px; }
 .legend i { width: 14px; height: 14px; border-radius: 3px; }

@@ -10,7 +10,7 @@ function event(seq: number, type: RunEvent["type"] = "step_started"): RunEvent {
 
 const tick = (ms = 5) => new Promise((r) => setTimeout(r, ms));
 
-function setup(serverEvents: RunEvent[], pageSize = 500) {
+function setup(serverEvents: RunEvent[], pageSize = 500, checkMs = 60_000) {
   const server = { events: serverEvents, fail: 0, reads: 0, sockets: [] as { after: number; h: SocketHandlers }[] };
   const seen: number[] = [];
   const statuses: StreamStatus[] = [];
@@ -35,6 +35,7 @@ function setup(serverEvents: RunEvent[], pageSize = 500) {
     (events) => seen.push(...events.map((e) => e.seq)),
     (s) => statuses.push(s),
     () => 1,
+    checkMs,
   );
   return { server, seen, statuses, stream };
 }
@@ -104,4 +105,20 @@ test("a stopped stream delivers nothing more", async () => {
   await tick(20);
   assert.deepEqual(seen, [1]);
   assert.equal(server.sockets.length, 1);
+});
+
+test("notices a socket that died without a word", async () => {
+  const { server, seen, statuses, stream } = setup([event(1)], 500, 10);
+  await stream.start();
+  server.events.push(event(2)); // the socket says nothing
+  await tick(15);
+  assert.deepEqual(seen, [1, 2]);
+  server.fail = 1;
+  await tick(30);
+  assert.deepEqual(statuses.slice(0, 4), ["connecting", "live", "reconnecting", "live"]);
+  assert.equal(server.sockets[1]!.after, 2);
+  stream.stop();
+  const { reads } = server;
+  await tick(30);
+  assert.equal(server.reads, reads);
 });

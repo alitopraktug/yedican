@@ -22,6 +22,10 @@ export function duration(ms: number): string {
   return `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
 }
 
+export function howOften(times: number): string {
+  return times === 0 ? "not yet" : times === 1 ? "once" : `${times} times`;
+}
+
 export function pretty(value: unknown): string {
   return JSON.stringify(value, null, 2) ?? "null";
 }
