@@ -25,7 +25,7 @@ from .conftest import SERVER
 from .helpers import Script, approval, expire_lease, step
 
 OUT = Path(__file__).resolve().parents[2] / "docs" / "examples" / "runs.json"
-ERROR = {"code": "TimeoutError", "message": "the service did not answer"}
+ERROR = {"code": "ModelError", "message": "the model did not answer"}
 
 
 def snapshot(conn, run_id):
@@ -45,7 +45,7 @@ def work(conn, run_id, worker="worker-a", *, stop_after=None, crash=False, error
             if not store.fail_step(conn, claim, s, ERROR, 3):
                 return
             continue
-        store.complete_step(conn, claim, s, {"result": f"{s['name']} done"})
+        store.complete_step(conn, claim, s, OUTPUTS[s["name"]])
         done += 1
     return claim
 
@@ -87,7 +87,7 @@ def approved(conn, r):
 
 def rejected(conn, r):
     work(conn, r)
-    store.resolve_approval(conn, waiting_step(conn, r), "reject", "ali", "too risky")
+    store.resolve_approval(conn, waiting_step(conn, r), "reject", "ali", "the photo shows no damage")
 
 
 def expired(conn, r):
@@ -163,32 +163,36 @@ def agent_report(conn, r):
         work_as("worker-b")
 
 
-PLAN = [step("plan", kind="llm", input={"goal": "tidy up"}, cost=2),
-        step("delete_files", input={"path": "/tmp/old"}, cost=1),
-        step("report", kind="code", input=None, cost=0.5)]
-RISKY = [PLAN[0], PLAN[1] | {"approval": approval(summary="Delete /tmp/old", timeout_s=600)}, PLAN[2]]
+PLAN = [step("read_request", kind="llm", input={"message": "My lamp arrived broken. I want my 49.90 back."}, cost=2),
+        step("pay_refund", input={"to": "the customer's card", "amount": 49.9}, cost=1),
+        step("write_reply", kind="llm", input={"tone": "friendly"}, cost=0.5)]
+OUTPUTS = {"read_request": {"wants": "refund", "amount": 49.9, "why": "arrived broken"},
+           "pay_refund": {"paid": 49.9, "reference": "R-7731"},
+           "write_reply": {"text": "Sorry about the lamp! We have paid the 49.90 back to your card."}}
+RISKY = [PLAN[0], PLAN[1] | {"approval": approval(summary="Pay 49.90 back to the customer", timeout_s=600)}, PLAN[2]]
 SCENARIOS = {
-    "success": (PLAN, 10, success),
-    "retry_after_failure": (PLAN, 10, retry),
-    "failed": (PLAN, 10, failed),
+    "waiting_approval": (RISKY, None, success),
     "worker_lost_and_resumed": (PLAN, 10, resumed),
     "handed_over": (PLAN, 10, handed_over),
-    "waiting_approval": (RISKY, None, success),
+    "retry_after_failure": (PLAN, 10, retry),
+    "worker_crash_limit": (PLAN, None, crash_limit),
+    "budget_exceeded": (PLAN, 2.5, success),
+    "scripted_agent_writes_a_report": ([{"kind": "llm", "name": "agent", "cost": 1, "input": {
+        "goal": "Add up sales.csv by region and save the result as report.md."}}], 10, agent_report),
     "approved": (RISKY, None, approved),
     "rejected": (RISKY, None, rejected),
     "expired": (RISKY, None, expired),
-    "budget_exceeded": (PLAN, 2.5, success),
-    "worker_crash_limit": (PLAN, None, crash_limit),
+    "success": (PLAN, 10, success),
+    "failed": (PLAN, 10, failed),
     "cancelled": (PLAN, 10, cancelled),
-    "scripted_agent_writes_a_report": ([{"kind": "llm", "name": "agent", "cost": 1, "input": {
-        "goal": "Add up sales.csv by region and save the result as report.md."}}], 10, agent_report),
 }
 
 
 def export(conn) -> list[dict]:
     examples = []
-    for name, (steps, limit, play) in SCENARIOS.items():
-        run_id = store.create_run(conn, name.replace("_", " "), steps, limit)
+    for i, (name, (steps, limit, play)) in enumerate(SCENARIOS.items()):
+        title = "Sales by region" if play is agent_report else f"Refund for order A-{1055 - i}"
+        run_id = store.create_run(conn, title, steps, limit)
         initial = snapshot(conn, run_id)
         play(conn, run_id)
         events = views.events(conn, run_id, 0, 1000)["items"]

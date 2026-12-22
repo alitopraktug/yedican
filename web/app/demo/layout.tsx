@@ -8,7 +8,7 @@ export default function DemoLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <Top home="/demo" />
-      <DemoPanel>{children}</DemoPanel>
+      <DemoPanel live={!process.env.YEDICAN_DEMO_ONLY}>{children}</DemoPanel>
     </>
   );
 }

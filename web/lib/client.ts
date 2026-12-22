@@ -1,4 +1,4 @@
-import type { ApprovalRequestBody, ListEventsResponse, ListRunsResponse, Run, RunEvent, Step } from "./types.ts";
+import type { ApprovalRequestBody, ListEventsResponse, ListRunsResponse, NewRunBody, Run, RunEvent, Step } from "./types.ts";
 
 export interface SocketHandlers {
   onOpen: () => void;
@@ -10,6 +10,8 @@ export interface SocketHandlers {
 /** The calls of docs/API.md. The panel knows nothing else about where its data comes from. */
 export interface Client {
   listRuns(limit: number, cursor: string | null): Promise<ListRunsResponse>;
+  /** Not there when nothing can be executed, as in the demo. */
+  createRun?(body: NewRunBody): Promise<Run>;
   getRun(id: string): Promise<Run>;
   getSteps(runId: string): Promise<Step[]>;
   getEvents(runId: string, after: number, limit: number): Promise<ListEventsResponse>;

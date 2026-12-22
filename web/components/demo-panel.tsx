@@ -6,18 +6,20 @@ import type { ReactNode } from "react";
 import { demoClient } from "@/lib/demo-client";
 import { type Panel, PanelContext } from "./panel";
 
-const DEMO: Panel = { client: demoClient, base: "/demo" };
+const DEMO: Panel = { client: demoClient, base: "/demo", list: "/demo/runs" };
 
-export function DemoPanel({ children }: { children: ReactNode }) {
-  const onRun = usePathname().startsWith("/demo/runs/");
+export function DemoPanel({ children, live }: { children: ReactNode; live: boolean }) {
+  const path = usePathname();
+  if (path === "/demo") return <PanelContext value={DEMO}><main className="home">{children}</main></PanelContext>;
   return (
     <PanelContext value={DEMO}>
       <aside className="demo-bar" aria-label="About this demo">
         <span>Demo: runs recorded from the real engine, with times moved to today. Nothing is executed.</span>
-        {onRun && (
+        {path.startsWith("/demo/runs/") && (
           <button type="button" onClick={() => demoClient.dropConnections()}>Cut the connection</button>
         )}
-        <Link href="/">Live runs</Link>
+        <Link href="/demo">What is this?</Link>
+        {live && <Link href="/">Live runs</Link>}
       </aside>
       <main>{children}</main>
     </PanelContext>

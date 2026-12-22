@@ -33,6 +33,7 @@ export function createApiClient(url: string, timeoutMs = TIMEOUT_MS): Client {
   return {
     listRuns: (limit, cursor) =>
       call(`/runs?limit=${limit}${cursor === null ? "" : `&cursor=${encodeURIComponent(cursor)}`}`),
+    createRun: (body) => call("/runs", body),
     getRun: (id) => call(run(id)),
     getSteps: (id) => call(`${run(id)}/steps`),
     getEvents: (id, after, limit) => call(`${run(id)}/events?after=${after}&limit=${limit}`),

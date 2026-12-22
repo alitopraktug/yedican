@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
+import type { Page } from "@playwright/test";
 import type { Recording } from "../lib/demo-client";
 import { expect, looksRight, slider, status, test } from "./panel-test";
 
 const RUNS = JSON.parse(readFileSync(new URL("../lib/runs.json", import.meta.url), "utf8")) as Recording[];
+const experiment = (page: Page) => page.getByRole("region", { name: "Try it: kill the worker" });
 const path = (scenario: string) => `/demo/runs/${RUNS.find((r) => r.scenario === scenario)!.initial.run.id}`;
 
 for (const [name, options] of Object.entries({
@@ -12,8 +14,18 @@ for (const [name, options] of Object.entries({
 })) {
   test.describe(name, () => {
     test.use(options);
-    test("pages are accessible and fit the screen", async ({ page }) => {
+    test("the start page is accessible and fits the screen, also after a crash", async ({ page }) => {
       await page.goto("/demo");
+      await looksRight(page);
+      await page.getByRole("button", { name: "Start the agent" }).click();
+      await expect(experiment(page).getByRole("status")).toContainText("step 3 of 7");
+      await looksRight(page);
+      await page.getByRole("button", { name: "Kill worker-a" }).click();
+      await expect(experiment(page).getByRole("heading", { level: 3 })).toBeVisible({ timeout: 30_000 });
+      await looksRight(page);
+    });
+    test("pages are accessible and fit the screen", async ({ page }) => {
+      await page.goto("/demo/runs");
       await expect(page.locator("tbody tr")).toHaveCount(RUNS.length);
       await looksRight(page);
       for (const scenario of ["worker_crash_limit", "waiting_approval"]) {
@@ -26,6 +38,50 @@ for (const [name, options] of Object.entries({
     });
   });
 }
+
+test("a visitor kills the worker and sees what was kept", async ({ page }) => {
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Start the agent" }).click();
+  const says = experiment(page).getByRole("status");
+  await expect(says).toContainText("worker-a works on step 3 of 7: Model writes a script");
+  await page.getByRole("button", { name: "Kill worker-a" }).click();
+  await expect(says).toContainText("worker-a is dead. Its lease on the run has to end");
+  await expect(page.getByRole("button", { name: "worker-a is dead" })).toBeDisabled();
+  await expect(says).toContainText("worker-b works on step 3 of 7 again");
+  const result = experiment(page).getByRole("heading", { level: 3 });
+  await expect(result).toHaveText("2 finished steps were kept. Only “Model writes a script” ran again.", { timeout: 30_000 });
+  await expect(experiment(page).locator(".block.lost")).toHaveCount(1);
+
+  await page.getByRole("link", { name: "Look at every event" }).click();
+  await expect(status(page)).toHaveText("Succeeded");
+  await expect(page.locator(".summary")).toContainText("1 worker was lost on the way. Only agent had to run again.");
+});
+
+test("the experiment can be paused, and ends without a crash if nobody causes one", async ({ page }) => {
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Start the agent" }).click();
+  const clock = experiment(page).locator(".readout .mono");
+  await expect(clock).not.toHaveText("0:00");
+  await page.getByRole("button", { name: "Pause" }).click();
+  const stopped = await clock.textContent();
+  await page.waitForTimeout(500);
+  expect(await clock.textContent()).toBe(stopped);
+  await page.getByRole("button", { name: "Go on" }).click();
+  await expect(page.getByText("Nothing went wrong this time.")).toBeVisible({ timeout: 30_000 });
+  await expect(experiment(page).locator(".block.lost")).toHaveCount(0);
+  await page.getByRole("button", { name: "Start again" }).click();
+  await expect(page.getByRole("button", { name: "Kill worker-a" })).toBeEnabled();
+});
+
+test("every link of the start page leads to a run", async ({ page }) => {
+  await page.goto("/demo");
+  const links = await page.locator(".situations a").evaluateAll((all) => all.map((a) => a.getAttribute("href")!));
+  expect(links).toHaveLength(6);
+  for (const link of links) {
+    await page.goto(link);
+    await expect(slider(page)).toBeVisible();
+  }
+});
 
 test("every recorded run shows the final status of the engine", async ({ page }) => {
   const labels: Record<string, string> = { waiting_approval: "Needs approval" };
@@ -71,7 +127,7 @@ test("replay plays to the end and returns to the present", async ({ page }) => {
 test("an approved run continues, also when the connection is cut", async ({ page }) => {
   await page.goto(path("waiting_approval"));
   await page.getByRole("button", { name: "Approve…" }).click();
-  const send = page.getByRole("button", { name: "Approve delete_files" });
+  const send = page.getByRole("button", { name: "Approve pay_refund" });
   await expect(send).toBeDisabled();
   await page.getByLabel("Your name").fill("Ali");
   await send.click();
@@ -79,16 +135,16 @@ test("an approved run continues, also when the connection is cut", async ({ page
   await expect(page.getByText("Connection lost, trying again…")).toBeVisible();
   await expect(status(page)).toHaveText("Succeeded", { timeout: 15_000 });
   await expect(page.locator(".log li")).toHaveCount(12);
-  await expect(page.getByText('"report done"')).toBeVisible();
+  await expect(page.getByText("Sorry about the lamp!")).toBeVisible();
   await page.getByRole("link", { name: "All runs", exact: true }).click();
-  await expect(page.locator("tbody tr", { hasText: "waiting approval" })).toContainText("Succeeded");
+  await expect(page.locator("tbody tr").first()).toContainText("Succeeded");
 });
 
 test("a rejection needs a reason, which is shown as plain text", async ({ page }) => {
   await page.goto(path("waiting_approval"));
   await page.getByRole("button", { name: "Reject…" }).click();
   await page.getByLabel("Your name").fill("Ali");
-  const send = page.getByRole("button", { name: "Reject delete_files" });
+  const send = page.getByRole("button", { name: "Reject pay_refund" });
   await expect(send).toBeDisabled();
   await page.getByLabel("Reason").fill("too <b>risky</b>");
   await send.click();

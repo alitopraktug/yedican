@@ -130,8 +130,9 @@ test.describe("without a connection", () => {
     const alert = page.getByRole("alert").filter({ hasText: "No answer from the API" });
     await expect(alert).toContainText("http://localhost:3101");
     await looksRight(page);
-    await page.getByRole("link", { name: "recorded runs" }).click();
-    await expect(page.getByRole("link", { name: "waiting approval" })).toBeVisible();
+    await page.getByRole("link", { name: "Try the demo instead" }).click();
+    await expect(page.getByRole("button", { name: "Start the agent" })).toBeVisible();
+    await page.getByRole("link", { name: "All recorded runs" }).click();
     await page.getByRole("link", { name: "Live runs" }).click();
     await expect(alert).toBeVisible();
     await page.unroute(`${API}/**`);
@@ -187,5 +188,36 @@ test.describe("an unknown run", () => {
       await expect(page.getByRole("alert").filter({ hasText: "there is no run with this id" })).toBeVisible();
     }
     await looksRight(page);
+  });
+});
+
+test.describe("starting a run", () => {
+  test.use({ expected: [/422/] }); // the browser reports the steps that the API refuses
+
+  test("a run can be started in the panel, with a goal or with steps", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "New run" }).click();
+    await looksRight(page);
+    await page.getByLabel("Name of the run").fill("From the panel");
+    await page.getByRole("textbox", { name: "Goal" }).fill("Add up sales.csv by region");
+    await page.getByRole("button", { name: "Start the run" }).click();
+    await expect(page.getByRole("heading", { name: "From the panel" })).toBeVisible();
+    await expect(page.locator(".log")).toContainText("started agent");
+
+    await page.goto("/new");
+    await page.getByLabel("I list the steps").check();
+    await page.getByLabel("Name of the run").fill("Two steps");
+    const steps = page.getByRole("textbox", { name: "Steps" });
+    const example = await steps.inputValue();
+    await steps.fill("[{");
+    await page.getByRole("button", { name: "Start the run" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "not valid JSON" })).toBeVisible();
+    await steps.fill('[{ "kind": "magic", "name": "work" }]');
+    await page.getByRole("button", { name: "Start the run" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "kind" })).toBeVisible();
+    await looksRight(page);
+    await steps.fill(example);
+    await page.getByRole("button", { name: "Start the run" }).click();
+    await expect(page.getByRole("heading", { name: "Send 12 invoices" })).toBeVisible();
   });
 });

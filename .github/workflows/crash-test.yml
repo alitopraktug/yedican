@@ -1,0 +1,45 @@
+# The long crash test, started by hand: Actions > Crash test > Run workflow. The README has its results.
+name: Crash test
+
+on:
+  workflow_dispatch:
+    inputs:
+      kills:
+        default: "1000"
+      seed:
+        default: "20261222"
+
+permissions:
+  contents: read
+
+jobs:
+  crash:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            bin: .venv/bin/
+          - os: windows-latest
+            bin: .venv\Scripts\
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      KILLS: ${{ inputs.kills || '1000' }}
+      SEED: ${{ inputs.seed || '20261222' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: npm ci --prefix dev
+      - run: python -m venv .venv
+      - run: ${{ matrix.bin }}python -m pip install -r engine/requirements-dev.txt
+      - shell: bash
+        run: |
+          python="$PWD/$(echo '${{ matrix.bin }}' | tr '\\' /)python"
+          cd engine
+          node ../dev/postgres.mjs "$python" -m tests.crash --kills "$KILLS" --seed "$SEED"
