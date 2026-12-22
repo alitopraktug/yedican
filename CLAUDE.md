@@ -1,0 +1,63 @@
+# YediCan
+
+Durable execution engine for AI agents. If a worker dies mid-run, another one continues from the last
+recorded step. Portfolio project: depth and measured evidence matter more than features. Budget is zero:
+no paid services or APIs.
+
+Speak Turkish with the user, in plain words. Code, commits and repository docs are in English.
+
+## Status
+
+Phase 1 (engine and crash test) only. Do not start a later phase before the user says so.
+The engine is still the imported draft: it has known bugs, listed in `docs/AI-WORKFLOW.md`.
+
+Phases: 1 engine and crash test, 2 sandbox, 3 FastAPI + WebSocket + agent, 4 panel on the real API and
+replay, 5 Kubernetes and monitoring, 6 measurements, demo and README.
+
+## Commands
+
+Run from the repository root. The user is on Windows 11 with Python 3.14 (`py`), Node 24 and no Docker.
+Phase 1 must work without Docker.
+
+```
+py -m venv .venv
+.venv\Scripts\python -m pip install -r engine/requirements-dev.txt
+```
+
+The database launcher (`dev/postgres.mjs`), the tests and CI do not exist yet. Add each command here in the
+pull request that makes it work.
+
+## Architecture rules
+
+- PostgreSQL is the queue (`FOR UPDATE SKIP LOCKED`) and the only source of truth.
+- A run is owned through a lease. `runs.attempt` is the fencing token: every worker write locks the run row
+  and checks it.
+- A state change and its event go in the same transaction. `seq` has no gaps within a run.
+- Lock order: run, then step.
+- Lease and expiry decisions use the database clock, never the worker's.
+- A run waiting for approval holds no lease.
+- Steps run **at least once**. An effect happens once only if the target honours `idempotency_key`.
+  Never claim "exactly-once execution".
+
+## Who does what
+
+- Claude: engine, database, API, sandbox, security, crash tests, Kubernetes, integration.
+- Gemini: `web/`, adversarial test ideas, README draft, review. It has no repository access; the user carries
+  the messages. Do not edit `web/`: review it and write a short message for Gemini.
+- `docs/API.md` is the contract. Ask the user before changing it, then write the difference for Gemini.
+
+## Workflow
+
+- One branch and one pull request per piece of work. The user merges.
+- Each pull request says what changed, how it was verified and what is missing.
+- Important decisions go in `docs/adr/`: options, choice, reason. Keep them short.
+- Keep `docs/AI-WORKFLOW.md` current, with only what really happened.
+- Prefer the simple solution. Add no feature that was not asked for.
+- After each phase, ask the user 5 interview questions and review the answers.
+
+## Done means
+
+- Tests pass on a real PostgreSQL and CI is green.
+- A new guard has a test that was seen to fail without it.
+- Randomised tests print their seed.
+- Every number in the docs was measured. Bad results are reported too.

@@ -1,0 +1,28 @@
+# AI workflow
+
+Which model did what, and who caught which mistake. Only things that really happened.
+
+## 2026-12-22: review of the imported draft
+
+The user supplied a draft that had never been run. Claude read it and ran throwaway probes against the
+unmodified code on PostgreSQL 16 (Linux, Python 3.13). A plain two-step run succeeded with a gapless event log.
+The probes confirmed the problems below. None is fixed yet.
+
+| # | Problem | Observed |
+|---|---|---|
+| 1 | A step whose output cannot be stored (not JSON, `NaN`, a NUL character) kills the worker instead of failing | the handler ran 5 times in 5 claims, `failures` stayed 0, the run never ended |
+| 2 | An error message with a NUL character kills the worker too | exception escaped, run left `running` |
+| 3 | If the heartbeat fails while the lease is still valid, output of a handler that stopped early is accepted | the run `succeeded` with partial output |
+| 4 | Cost is a binary float | three steps of 0.1 with a limit of 0.3 ended in `budget_exceeded` |
+| 5 | Failed attempts cost nothing | 3 attempts of cost 5 under a limit of 5 ended `succeeded`, `cost_used` 5 |
+| 6 | One dropped database connection ends the worker process | exception escaped `run_forever` |
+| 7 | Approvals expire only when a worker is idle | still `waiting_approval` 0.8 s after expiry, until the worker was free |
+| 8 | `Approval` does not match the contract | keys missing before the request, extra `timeout_s`, times in the server's zone instead of UTC |
+| 9 | `timeout_s` is not checked | without it, `expires_at` is null and the approval never expires |
+| 10 | Cancelling during the last step | the run is `cancelled` although every step succeeded |
+
+Found by reading only, not reproduced:
+
+- A step that kills its process (out of memory, for example) is retried forever, because `failures` counts only
+  exceptions.
+- A handler that hangs keeps its lease forever, and cancelling has no effect.
