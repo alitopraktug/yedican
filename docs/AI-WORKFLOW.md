@@ -55,4 +55,6 @@ Found by reading only, not reproduced:
 | the interrupted step is skipped on resume | 120 |
 | claiming without a row lock | 7 |
 
+- Claude's first version of the test failed in Windows CI: the log of a killed worker could not be deleted yet. The fix
+  also compares process ids, to rule out that only a venv launcher was killed. They matched.
 - Gemini has not contributed yet. It was asked for adversarial scenarios.
