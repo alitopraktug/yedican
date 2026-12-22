@@ -8,7 +8,8 @@ Speak Turkish with the user, in plain words. Code, commits and repository docs a
 
 ## Status
 
-Phase 1 (engine and crash test) only. Do not start a later phase before the user says so.
+Phase 1 (engine and crash test) is done. Phase 2 (sandbox) is in progress. Do not start a later phase before the
+user says so.
 
 Phases: 1 engine and crash test, 2 sandbox, 3 FastAPI + WebSocket + agent, 4 panel on the real API and
 replay, 5 Kubernetes and monitoring, 6 measurements, demo and README.
@@ -16,7 +17,8 @@ replay, 5 Kubernetes and monitoring, 6 measurements, demo and README.
 ## Commands
 
 Run from the repository root. The user is on Windows 11 with Python 3.14 (`py`), Node 24 and no Docker.
-Phase 1 must work without Docker.
+Everything except the sandbox must work without Docker. Sandbox tests are skipped without it, and need
+`docker pull` once for the image pinned in `yedican/sandbox.py`. Set `REQUIRE_SANDBOX=1` to fail instead of skip.
 
 ```
 py -m venv .venv
@@ -45,6 +47,7 @@ repeats the plan. If the long version finds a violation, it keeps its databases 
 - Lock order: run, then step.
 - Lease and expiry decisions use the database clock, never the worker's.
 - A run waiting for approval holds no lease.
+- Untrusted code runs only in `yedican/sandbox.py`. Every protection there has a test that fails without it.
 - Cost is charged when an attempt starts, never on success.
 - Steps run **at least once**. An effect happens once only if the target honours `idempotency_key`.
   Never claim "exactly-once execution".

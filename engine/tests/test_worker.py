@@ -2,6 +2,7 @@
 
 import threading
 import time
+from datetime import UTC, datetime
 
 import psycopg
 import pytest
@@ -158,3 +159,29 @@ def test_approvals_expire_while_every_worker_is_busy(conn, dsn, background):
     finally:
         release.set()
     assert "approval_resolved" in types(conn, waiting)
+
+
+def test_a_stuck_step_is_given_up_and_ends_at_the_crash_limit(conn, dsn):
+    release, stuck = threading.Event(), []
+    run_id = store.create_run(conn, "r", [step()])
+
+    def attempt():
+        w = worker(dsn, lambda ctx: release.wait(20), lease_s=0.6, step_timeout_s=0.3, max_crashes=2,
+                   on_stuck=lambda: stuck.append(1))
+        t = threading.Thread(target=w.run_once)
+        t.start()
+        return t
+
+    threads = []
+    try:
+        for n in (1, 2):
+            threads.append(attempt())
+            wait_until(lambda n=n: len(stuck) == n)
+            wait_until(lambda: run_row(conn, run_id)["lease_expires_at"] < datetime.now(UTC))
+        threads.append(attempt())
+        wait_until(lambda: run_row(conn, run_id)["status"] == "failed")
+    finally:
+        release.set()
+        for t in threads:
+            t.join(10)
+    assert run_row(conn, run_id)["error"]["code"] == "worker_crash_limit"
