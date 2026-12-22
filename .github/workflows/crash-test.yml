@@ -2,6 +2,8 @@
 name: Crash test
 
 on:
+  push:
+    branches: [measure-crash]
   workflow_dispatch:
     inputs:
       kills:
