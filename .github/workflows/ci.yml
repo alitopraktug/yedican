@@ -2,8 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: [tmp/windows-1000-kills]
 
 permissions:
   contents: read
@@ -18,12 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            bin: .venv/bin/
           - os: windows-latest
             bin: .venv\Scripts\
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -37,4 +34,6 @@ jobs:
       - run: python -m venv .venv
       - run: ${{ matrix.bin }}python -m pip install -r engine/requirements-dev.txt
       - run: ${{ matrix.bin }}ruff check engine
-      - run: node dev/postgres.mjs ${{ matrix.bin }}python -m pytest engine
+      - run: |
+          $env:PYTHONPATH = "engine"
+          node dev/postgres.mjs .venv\Scripts\python -m tests.crash --kills 1000 --seed 20261222
