@@ -88,6 +88,7 @@ jobs:
       - run: python -m venv .venv
       - run: ${{ matrix.bin }}python -m pip install -r engine/requirements-dev.txt
       - run: npm run build --prefix web
-      - run: npx playwright install --with-deps chromium
+      # On Windows, --with-deps installs a media package that takes minutes and is not needed.
+      - run: npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} chromium
         working-directory: web
       - run: npm run e2e:live --prefix web

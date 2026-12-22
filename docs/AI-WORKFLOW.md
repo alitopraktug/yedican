@@ -142,3 +142,6 @@ Found by reading only, not reproduced:
   example runs to the first one's API. It now writes them to its own database.
 - Another one, found in a screenshot: the fixed rows of the run map covered the part that replay should fade out. No test
   would have noticed.
+- In the end the real model from phase 3 got one goal while the panel followed it: add up 40 sales by region. The first
+  worker was killed during its first decision, the second took over, Claude approved the file in the browser, and all four
+  totals were right after 108 seconds.

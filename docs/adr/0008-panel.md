@@ -26,7 +26,8 @@ The contract has no events for the list of all runs. The panel asks for the newe
 
 ## Limits
 
-- The longest possible run, 1,000 steps and 2,003 events, works: 0.2 seconds or less for a jump in replay, 1.2 seconds to
-  load, in Chromium on 4 cores. Everything is drawn at once, so it would not work for much longer runs.
+- The longest possible run, 1,000 steps and 2,003 events, works but is not fast: 0.2 to 0.4 seconds for a jump in replay
+  and 1.4 to 1.9 seconds to load, in three tries in Chromium on 4 cores. Everything is drawn at once, so much longer runs
+  would need another way to draw.
 - The panel cannot start runs. That takes a request to `POST /runs`.
 - There is no login. The name of the person who approves is what they typed.
