@@ -9,7 +9,6 @@ Speak Turkish with the user, in plain words. Code, commits and repository docs a
 ## Status
 
 Phase 1 (engine and crash test) only. Do not start a later phase before the user says so.
-The engine is still the imported draft: it has known bugs, listed in `docs/AI-WORKFLOW.md`.
 
 Phases: 1 engine and crash test, 2 sandbox, 3 FastAPI + WebSocket + agent, 4 panel on the real API and
 replay, 5 Kubernetes and monitoring, 6 measurements, demo and README.
@@ -41,6 +40,7 @@ Tests create their own database and drop it. CI runs the same commands on Ubuntu
 - Lock order: run, then step.
 - Lease and expiry decisions use the database clock, never the worker's.
 - A run waiting for approval holds no lease.
+- Cost is charged when an attempt starts, never on success.
 - Steps run **at least once**. An effect happens once only if the target honours `idempotency_key`.
   Never claim "exactly-once execution".
 

@@ -6,19 +6,28 @@ Two rules keep this safe:
 2. State and its event are written in the same transaction, so history never disagrees with state.
 """
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import psycopg
+from psycopg import errors
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 Row = dict[str, Any]
 
+MAX_AMOUNT = 1e12
+MAX_APPROVAL_S = 365 * 24 * 3600
+
 
 class LeaseLost(Exception):
     """Another worker owns the run now. Stop working on it, write nothing."""
+
+
+class OutputRejected(Exception):
+    """The step returned something that cannot be stored as JSON. Nothing was written."""
 
 
 @dataclass(frozen=True)
@@ -29,7 +38,9 @@ class Claim:
 
 
 def connect(dsn: str) -> psycopg.Connection[Row]:
-    return psycopg.connect(dsn, autocommit=True, row_factory=dict_row)
+    conn = psycopg.connect(dsn, autocommit=True, row_factory=dict_row)
+    conn.execute("SET TIME ZONE 'UTC'")  # the contract promises UTC, whatever the server uses
+    return conn
 
 
 def create_schema(conn: psycopg.Connection[Row]) -> None:
@@ -73,9 +84,37 @@ def _finish(conn, run_id, status: str, error: dict | None = None) -> None:
     _emit(conn, run_id, "run_finished", {"status": status, "error": error})
 
 
+def _is_number(value: Any, highest: float) -> bool:
+    return isinstance(value, int | float) and 0 <= value <= highest  # false for NaN too
+
+
+def _check_step(step: dict) -> None:
+    if not _is_number(step.get("cost", 0), MAX_AMOUNT):
+        raise ValueError(f"cost must be a number from 0 to {MAX_AMOUNT:g}")
+    approval = step.get("approval")
+    if approval is None:
+        return
+    if approval.get("risk") not in ("low", "medium", "high"):
+        raise ValueError("approval.risk must be low, medium or high")
+    if not isinstance(approval.get("summary"), str):
+        raise ValueError("approval.summary must be text")
+    if not _is_number(approval.get("timeout_s"), MAX_APPROVAL_S) or approval["timeout_s"] == 0:
+        raise ValueError(f"approval.timeout_s must be above 0 and at most {MAX_APPROVAL_S}")
+
+
+def _new_approval(risk: str, summary: str) -> dict:
+    """The contract's Approval, before anyone was asked."""
+    return {"risk": risk, "summary": summary, "requested_at": None, "expires_at": None,
+            "decision": None, "decided_by": None, "decided_at": None, "reason": None}
+
+
 def create_run(conn, name: str, steps: list[dict], cost_limit: float | None = None) -> str:
     if not steps:
         raise ValueError("a run needs at least one step")
+    if cost_limit is not None and not _is_number(cost_limit, MAX_AMOUNT):
+        raise ValueError(f"cost_limit must be a number from 0 to {MAX_AMOUNT:g}")
+    for s in steps:
+        _check_step(s)
     with conn.transaction():
         run_id = conn.execute(
             "INSERT INTO runs (name, cost_limit) VALUES (%s, %s) RETURNING id", (name, cost_limit)
@@ -83,10 +122,13 @@ def create_run(conn, name: str, steps: list[dict], cost_limit: float | None = No
         for i, s in enumerate(steps):
             approval = s.get("approval")
             conn.execute(
-                """INSERT INTO steps (run_id, index, kind, name, input, cost, idempotency_key, approval)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                """INSERT INTO steps (run_id, index, kind, name, input, cost, idempotency_key,
+                                      approval, approval_timeout_s)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
                 (run_id, i, s["kind"], s["name"], Jsonb(s.get("input")), s.get("cost", 0),
-                 f"{run_id}:{i}", Jsonb({**approval, "decision": None}) if approval else None),
+                 f"{run_id}:{i}",
+                 Jsonb(_new_approval(approval["risk"], approval["summary"])) if approval else None,
+                 approval["timeout_s"] if approval else None),
             )
         _emit(conn, run_id, "run_queued")
     return str(run_id)
@@ -111,6 +153,9 @@ def claim_run(conn, worker_id: str, lease_s: float) -> Claim | None:
         )
         if run["status"] == "running":
             _emit(conn, run_id, "worker_lost", {"worker_id": run["worker_id"]})
+            conn.execute(
+                "UPDATE steps SET crashes = crashes + 1 WHERE run_id = %s AND status = 'running'", (run_id,)
+            )
         if attempt == 1:
             _emit(conn, run_id, "run_started", {"worker_id": worker_id})
         else:
@@ -133,13 +178,13 @@ def renew_lease(conn, claim: Claim, lease_s: float) -> None:
         raise LeaseLost(claim.run_id)
 
 
-def begin_next_step(conn, claim: Claim) -> Row | None:
-    """Return the next step to execute, or None when the worker should let go of the run."""
+def begin_next_step(conn, claim: Claim, max_crashes: int = 5) -> Row | None:
+    """Return the next step to execute, or None when the worker should let go of the run.
+
+    The cost is charged here, not on success: a failed or interrupted attempt used resources too.
+    """
     with conn.transaction():
         run = _own(conn, claim)
-        if run["cancel_requested"]:
-            _finish(conn, run["id"], "cancelled")
-            return None
         step = conn.execute(
             "SELECT * FROM steps WHERE run_id = %s AND status <> 'succeeded' ORDER BY index LIMIT 1",
             (run["id"],),
@@ -147,7 +192,15 @@ def begin_next_step(conn, claim: Claim) -> Row | None:
         if step is None:
             _finish(conn, run["id"], "succeeded")
             return None
-        if run["cost_limit"] is not None and run["cost_used"] + step["cost"] > run["cost_limit"]:
+        if run["cancel_requested"]:
+            _finish(conn, run["id"], "cancelled")
+            return None
+        if step["crashes"] >= max_crashes:
+            message = f"{step['crashes']} workers in a row were lost while running step {step['index']}"
+            _fail(conn, run["id"], step["id"], {"code": "worker_crash_limit", "message": message})
+            return None
+        used = run["cost_used"] + step["cost"]
+        if run["cost_limit"] is not None and used > run["cost_limit"]:
             _finish(conn, run["id"], "failed",
                     {"code": "budget_exceeded", "message": f"step {step['index']} would exceed the limit"})
             return None
@@ -159,45 +212,63 @@ def begin_next_step(conn, claim: Claim) -> Row | None:
                started_at = COALESCE(started_at, clock_timestamp()) WHERE id = %s RETURNING *""",
             (claim.worker_id, step["id"]),
         ).fetchone()
+        conn.execute("UPDATE runs SET cost_used = %s WHERE id = %s", (used, run["id"]))
         _emit(conn, run["id"], "step_started",
               {"worker_id": claim.worker_id, "attempt": step["attempt"]}, step["id"])
         return step
 
 
 def complete_step(conn, claim: Claim, step: Row, output: Any) -> None:
-    with conn.transaction():
-        run = _own(conn, claim)
-        conn.execute(
-            """UPDATE steps SET status = 'succeeded', output = %s, error = NULL,
-               finished_at = clock_timestamp() WHERE id = %s""",
-            (Jsonb(output), step["id"]),
-        )
-        used = run["cost_used"] + step["cost"]
-        conn.execute("UPDATE runs SET cost_used = %s WHERE id = %s", (used, run["id"]))
-        _emit(conn, run["id"], "step_succeeded", {"cost": step["cost"], "cost_used": used}, step["id"])
+    try:
+        text = json.dumps(output, allow_nan=False)
+    except (TypeError, ValueError, RecursionError) as e:
+        raise OutputRejected(str(e)) from e
+    try:
+        with conn.transaction():
+            run = _own(conn, claim)
+            conn.execute(
+                """UPDATE steps SET status = 'succeeded', output = %s::jsonb, error = NULL,
+                   finished_at = clock_timestamp() WHERE id = %s""",
+                (text, step["id"]),
+            )
+            _emit(conn, run["id"], "step_succeeded",
+                  {"cost": float(step["cost"]), "cost_used": float(run["cost_used"])}, step["id"])
+    except (errors.DataError, errors.ProgramLimitExceeded, errors.StatementTooComplex) as e:
+        # Valid JSON that PostgreSQL refuses: NUL characters, lone surrogates, too deep, too big.
+        raise OutputRejected(e.diag.message_primary) from e
+
+
+def _fail(conn, run_id, step_id, error: dict) -> None:
+    """The step failed for good, and the run with it."""
+    conn.execute(
+        "UPDATE steps SET status = 'failed', error = %s, finished_at = clock_timestamp() WHERE id = %s",
+        (Jsonb(error), step_id),
+    )
+    _emit(conn, run_id, "step_failed", {"error": error, "will_retry": False}, step_id)
+    _finish(conn, run_id, "failed", error)
 
 
 def fail_step(conn, claim: Claim, step: Row, error: dict, max_failures: int) -> bool:
     """Record a handler error. Returns True if the step will be tried again."""
     with conn.transaction():
         run = _own(conn, claim)
-        retry = step["failures"] + 1 < max_failures
-        conn.execute(
-            """UPDATE steps SET status = %s, failures = failures + 1, error = %s,
-               finished_at = CASE WHEN %s THEN NULL ELSE clock_timestamp() END WHERE id = %s""",
-            ("pending" if retry else "failed", Jsonb(error), retry, step["id"]),
-        )
-        _emit(conn, run["id"], "step_failed", {"error": error, "will_retry": retry}, step["id"])
-        if not retry:
-            _finish(conn, run["id"], "failed", error)
-        return retry
+        failures = conn.execute(
+            """UPDATE steps SET status = 'pending', failures = failures + 1, crashes = 0, error = %s
+               WHERE id = %s RETURNING failures""",
+            (Jsonb(error), step["id"]),
+        ).fetchone()["failures"]
+        if failures >= max_failures:
+            _fail(conn, run["id"], step["id"], error)
+            return False
+        _emit(conn, run["id"], "step_failed", {"error": error, "will_retry": True}, step["id"])
+        return True
 
 
 def _request_approval(conn, run_id, step: Row) -> None:
     step = conn.execute(
         """UPDATE steps SET status = 'waiting_approval', approval = approval || jsonb_build_object(
              'requested_at', clock_timestamp(),
-             'expires_at', clock_timestamp() + make_interval(secs => (approval->>'timeout_s')::float8))
+             'expires_at', clock_timestamp() + make_interval(secs => approval_timeout_s))
            WHERE id = %s RETURNING *""",
         (step["id"],),
     ).fetchone()

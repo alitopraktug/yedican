@@ -2,6 +2,7 @@
 
 import argparse
 import importlib
+import logging
 import os
 import threading
 import time
@@ -10,7 +11,36 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+import psycopg
+
 from . import store
+
+log = logging.getLogger("yedican.worker")
+
+
+class Lease:
+    """The worker's own view of its lease. It may give up early, but never holds on too long.
+
+    Time runs from before the database was asked, so our deadline is never later than the database's.
+    Once lost it stays lost, even if a slow renewal succeeds later: a handler may have stopped early by then.
+    """
+
+    def __init__(self, seconds: float, asked_at: float):
+        self._seconds = seconds
+        self._deadline = asked_at + seconds
+        self._lost = False
+
+    @property
+    def lost(self) -> bool:
+        if time.monotonic() >= self._deadline:
+            self._lost = True
+        return self._lost
+
+    def extend(self, asked_at: float) -> None:
+        self._deadline = asked_at + self._seconds
+
+    def give_up(self) -> None:
+        self._lost = True
 
 
 @dataclass(frozen=True)
@@ -18,76 +48,126 @@ class StepContext:
     input: Any
     idempotency_key: str  # pass this to every outside system you change
     attempt: int
-    lease_lost: threading.Event  # long handlers should check it and stop early
+    lease: Lease  # long handlers should check `lease.lost` and stop early
 
 
 Handler = Callable[[StepContext], Any]
 
 
+def _describe(e: Exception) -> dict:
+    # PostgreSQL cannot store NUL characters or lone surrogates.
+    message = str(e).encode("utf-8", "replace").decode("utf-8").replace("\x00", "?")
+    return {"code": type(e).__name__, "message": message[:500]}
+
+
 class Worker:
     def __init__(self, dsn: str, handlers: dict[str, Handler], *, worker_id: str | None = None,
-                 lease_s: float = 15, max_failures: int = 3, retry_delay_s: float = 0.5):
+                 lease_s: float = 15, max_failures: int = 3, max_crashes: int = 5,
+                 retry_delay_s: float = 0.5, reconnect_delay_s: float = 1):
         self.dsn, self.handlers = dsn, handlers
         self.worker_id = worker_id or f"worker-{uuid.uuid4().hex[:8]}"
-        self.lease_s, self.max_failures, self.retry_delay_s = lease_s, max_failures, retry_delay_s
-        self.conn = store.connect(dsn)
+        self.lease_s, self.max_failures, self.max_crashes = lease_s, max_failures, max_crashes
+        self.retry_delay_s, self.reconnect_delay_s = retry_delay_s, reconnect_delay_s
+        self.conn: psycopg.Connection[store.Row] | None = None
+        self._stop = threading.Event()
+
+    def stop(self) -> None:
+        """Finish the current run, then leave `run_forever`."""
+        self._stop.set()
 
     def run_forever(self, idle_s: float = 0.2) -> None:
-        while True:
-            if not self.run_once():
-                store.expire_approvals(self.conn)
-                time.sleep(idle_s)
+        while not self._stop.is_set():
+            try:
+                if not self.run_once():
+                    store.expire_approvals(self.conn)
+                    self._stop.wait(idle_s)
+            except psycopg.OperationalError as e:
+                # The run we held, if any, is picked up again when its lease runs out.
+                log.warning("%s: database connection failed, reconnecting: %s", self.worker_id, e)
+                self._disconnect()
+                self._stop.wait(self.reconnect_delay_s)
+        self._disconnect()
+
+    def _disconnect(self) -> None:
+        if self.conn is not None:
+            self.conn.close()
+            self.conn = None
 
     def run_once(self) -> bool:
         """Claim one run and take it as far as possible. False if there was nothing to do."""
+        if self.conn is None:
+            self.conn = store.connect(self.dsn)
+        asked_at = time.monotonic()
         claim = store.claim_run(self.conn, self.worker_id, self.lease_s)
         if claim is None:
             return False
-        lost, stop = threading.Event(), threading.Event()
-        beat = threading.Thread(target=self._heartbeat, args=(claim, lost, stop), daemon=True)
+        lease, done = Lease(self.lease_s, asked_at), threading.Event()
+        beat = threading.Thread(target=self._heartbeat, args=(claim, lease, done), daemon=True)
         beat.start()
         try:
-            while step := store.begin_next_step(self.conn, claim):
-                self._execute(claim, step, lost)
+            while step := store.begin_next_step(self.conn, claim, self.max_crashes):
+                self._execute(claim, step, lease)
         except store.LeaseLost:
             pass  # someone else continues from the last recorded step
         finally:
-            stop.set()
-            beat.join()
+            done.set()
+            beat.join(timeout=1)  # it may hang on a dead connection, and it can do no harm any more
         return True
 
-    def _execute(self, claim: store.Claim, step: store.Row, lost: threading.Event) -> None:
-        ctx = StepContext(step["input"], step["idempotency_key"], step["attempt"], lost)
+    def _execute(self, claim: store.Claim, step: store.Row, lease: Lease) -> None:
+        ctx = StepContext(step["input"], step["idempotency_key"], step["attempt"], lease)
+        output, error = None, None
         try:
             handler = self.handlers.get(step["name"])
             if handler is None:
                 raise LookupError(f"no handler named {step['name']!r}")
             output = handler(ctx)
         except Exception as e:  # noqa: BLE001 - any handler error becomes a recorded failure
-            error = {"code": type(e).__name__, "message": str(e)[:500]}
-            if store.fail_step(self.conn, claim, step, error, self.max_failures):
-                time.sleep(self.retry_delay_s * 2 ** step["failures"])
-            return
-        store.complete_step(self.conn, claim, step, output)
+            error = e
+        if lease.lost:
+            raise store.LeaseLost(claim.run_id)  # the handler may have stopped early: do not trust its output
+        if error is None:
+            try:
+                store.complete_step(self.conn, claim, step, output)
+                return
+            except store.OutputRejected as e:
+                error = e
+        if store.fail_step(self.conn, claim, step, _describe(error), self.max_failures):
+            time.sleep(self.retry_delay_s * 2 ** step["failures"])
 
-    def _heartbeat(self, claim: store.Claim, lost: threading.Event, stop: threading.Event) -> None:
-        try:
-            with store.connect(self.dsn) as conn:
-                while not stop.wait(self.lease_s / 3):
-                    store.renew_lease(conn, claim, self.lease_s)
-        except Exception:  # noqa: BLE001 - lost lease or lost database: either way, stop claiming ownership
-            lost.set()
+    def _heartbeat(self, claim: store.Claim, lease: Lease, done: threading.Event) -> None:
+        conn, pause = None, self.lease_s / 3
+        while not done.wait(pause) and not lease.lost:
+            try:
+                conn = conn or store.connect(self.dsn)
+                asked_at = time.monotonic()
+                store.renew_lease(conn, claim, self.lease_s)
+                lease.extend(asked_at)
+                store.expire_approvals(conn)  # here too: every worker may be busy for hours
+                pause = self.lease_s / 3
+            except store.LeaseLost:
+                lease.give_up()
+            except psycopg.Error as e:
+                log.warning("%s: heartbeat failed, trying again: %s", self.worker_id, e)
+                if conn is not None:
+                    conn.close()
+                conn, pause = None, self.lease_s / 10
+        if conn is not None:
+            conn.close()
 
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("handlers", help="module:dict, for example tests.chaos:HANDLERS")
+    p.add_argument("handlers", help="module:dict, for example my_agent:HANDLERS")
     p.add_argument("--id")
     p.add_argument("--lease", type=float, default=15)
+    p.add_argument("--max-crashes", type=int, default=5)
     a = p.parse_args()
+    logging.basicConfig(level=logging.INFO)
     module, name = a.handlers.split(":")
     handlers = getattr(importlib.import_module(module), name)
-    Worker(os.environ["DATABASE_URL"], handlers, worker_id=a.id, lease_s=a.lease).run_forever()
+    Worker(os.environ["DATABASE_URL"], handlers, worker_id=a.id, lease_s=a.lease,
+           max_crashes=a.max_crashes).run_forever()
 
 
 if __name__ == "__main__":
