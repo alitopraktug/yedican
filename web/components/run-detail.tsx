@@ -51,6 +51,7 @@ export function RunDetail({ runId }: { runId: string }) {
   // Without a choice, follow what the last shown event is about.
   const touched = [...shown.events].reverse().find((e) => e.step_id)?.step_id;
   const step = steps.find((s) => s.id === (chosen ?? touched)) ?? steps[0];
+  const answer = run.status === "succeeded" ? answerOf(live.outputs[steps[steps.length - 1]?.id ?? ""]) : null;
   const waiting = replaySeq === null ? steps.find((s) => s.status === "waiting_approval") : undefined;
 
   return (
@@ -76,16 +77,29 @@ export function RunDetail({ runId }: { runId: string }) {
 
       {waiting && <ApprovalBox key={waiting.id} step={waiting} />}
 
-      <RunMap events={events} steps={steps} seq={replaySeq ?? live.state.lastSeq} replaying={replaySeq !== null}
+      {answer !== null && (
+        <section className="panel answer" aria-labelledby="answer-title">
+          <h2 id="answer-title">Answer</h2>
+          <p>{answer}</p>
+        </section>
+      )}
+
+      <RunMap events={events} steps={live.state.steps} known={new Set(steps.map((s) => s.id))} seq={replaySeq ?? live.state.lastSeq} replaying={replaySeq !== null}
         selected={step?.id ?? null} onSeek={seek} onSelect={setChosen} />
 
       <div className="columns">
         {step && <StepPanel step={step} output={live.outputs[step.id]} />}
-        <EventLog events={events} steps={steps} seq={replaySeq ?? live.state.lastSeq}
+        <EventLog events={events} steps={live.state.steps} seq={replaySeq ?? live.state.lastSeq}
           onSeek={(seq) => { setChosen(null); setReplaySeq(seq >= live.state.lastSeq ? null : seq); }} />
       </div>
     </>
   );
+}
+
+/** An agent ends with `{ answer }`. Other steps can return anything. */
+function answerOf(output: unknown): string | null {
+  const answer = (output as { answer?: unknown } | null | undefined)?.answer;
+  return typeof answer === "string" ? answer : null;
 }
 
 function CancelButton({ runId }: { runId: string }) {

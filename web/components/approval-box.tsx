@@ -2,9 +2,10 @@
 
 import { type FormEvent, useEffect, useState } from "react";
 import { demoClient as client } from "@/lib/demo-client";
-import { clock, duration, pretty } from "@/lib/format";
+import { clock, duration } from "@/lib/format";
 import type { Step } from "@/lib/types";
 import { useNow } from "@/lib/use-run";
+import { Value } from "./value";
 
 const NAME_KEY = "operator";
 
@@ -60,7 +61,7 @@ export function ApprovalBox({ step }: { step: Step }) {
           )}
         </p>
         <p className="quiet"><span className="mono">{step.name}</span> will run with this input:</p>
-        <pre tabIndex={0}>{pretty(step.input)}</pre>
+        <Value value={step.input} />
       </div>
 
       <form onSubmit={(e) => void submit(e)}>

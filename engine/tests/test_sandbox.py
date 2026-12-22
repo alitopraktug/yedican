@@ -17,16 +17,7 @@ from .helpers import run_row, step_rows
 ENGINE = Path(__file__).resolve().parent.parent
 
 
-def problem() -> str | None:
-    try:
-        found = subprocess.run(["docker", "image", "inspect", sandbox.IMAGE], capture_output=True, text=True,
-                               timeout=30)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return f"Docker is not available: {e}"
-    return None if found.returncode == 0 else f"image missing, run: docker pull {sandbox.IMAGE}"
-
-
-PROBLEM = problem()
+PROBLEM = sandbox.problem()
 if PROBLEM and os.environ.get("REQUIRE_SANDBOX"):
     raise RuntimeError(PROBLEM)  # in CI a skipped security test would look like a passed one
 pytestmark = pytest.mark.skipif(PROBLEM is not None, reason=str(PROBLEM))

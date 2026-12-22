@@ -9,8 +9,7 @@ Speak Turkish with the user, in plain words. Code, commits and repository docs a
 ## Status
 
 Phases 1 (engine and crash test) and 2 (sandbox) are done, except that the sandbox was not tried on the user's own
-computer yet. Phase 3 is in progress: the API exists, the agent does not. Do not start a later phase before the user
-says so.
+computer yet. Phase 3 is built: the API and the agent. Do not start a later phase before the user says so.
 
 Phases: 1 engine and crash test, 2 sandbox, 3 FastAPI + WebSocket + agent, 4 panel on the real API and
 replay, 5 Kubernetes and monitoring, 6 measurements, demo and README.
@@ -34,6 +33,7 @@ node dev/postgres.mjs .venv\Scripts\python -m pytest engine       # both in one 
 cd engine                                                         # with the database running and DATABASE_URL set
 ..\.venv\Scripts\python -m yedican.api                             # http://127.0.0.1:8000
 ..\.venv\Scripts\python -m yedican.worker yedican.sandbox:HANDLERS
+..\.venv\Scripts\python -m yedican.worker yedican.agent:HANDLERS     # needs Ollama; docstring of agent.py: how to start a run
 
 cd engine                                                         # the long crash test, database running
 ..\.venv\Scripts\python -m tests.crash --kills 1000
@@ -56,13 +56,16 @@ repeats the plan. If the long version finds a violation, it keeps its databases 
 - The API only reads (`views.py`) and calls `store.py`. It has no login, so it listens on this computer and refuses
   foreign web pages (`Guard` in `api.py`).
 - Use psycopg in threads, not its async mode: that does not work with uvicorn on Windows.
+- A step may add steps to the end of its run. They are recorded in the same transaction as its output, never apart.
+- The model is not trusted: tools, arguments, file names and approvals are checked in `agent.py`. Tests use a scripted
+  model; no test may need Ollama.
 - Cost is charged when an attempt starts, never on success.
 - Steps run **at least once**. An effect happens once only if the target honours `idempotency_key`.
   Never claim "exactly-once execution".
 
 ## The panel
 
-`web/` is a Next.js app. Until the API exists it plays back `docs/examples/runs.json` (`lib/demo-client.ts`); every
+`web/` is a Next.js app. Until phase 4 it plays back `docs/examples/runs.json` (`lib/demo-client.ts`); every
 other part only knows the calls in `lib/client.ts`, which are those of `docs/API.md`.
 
 ```

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createDemoClient, RECORDINGS } from "./demo-client.ts";
-import { atTheStart, buildMap, describeEvent, describeRun } from "./history.ts";
+import { atTheStart, buildMap, describeEvent, describeRun, withoutAdded } from "./history.ts";
 import { createInitialRunState, reduceEvents } from "./reducer.ts";
 import { RunStream } from "./stream.ts";
 import type { RunEvent } from "./types.ts";
@@ -17,12 +17,26 @@ test("the recorded runs are the ones the engine tests check", () => {
 
 test("a run can be rebuilt from its current state and its events", () => {
   for (const { scenario, events, final } of RECORDINGS) {
-    const start = atTheStart(final.run, final.steps);
+    const start = atTheStart(final.run, withoutAdded(final.steps, events));
     const state = reduceEvents(createInitialRunState(start.run, start.steps), events);
     assert.equal(state.run.status, final.run.status, scenario);
     assert.equal(state.run.cost_used, final.run.cost_used, scenario);
     assert.deepEqual(state.steps.map((s) => s.status), final.steps.map((s) => s.status), scenario);
   }
+});
+
+test("steps that an agent adds appear when it adds them, also if they were loaded before", () => {
+  const { events, initial, final } = recording("scripted_agent_writes_a_report");
+  const before = events.findIndex((e) => e.type === "steps_added");
+  for (const steps of [initial.steps, atTheStart(final.run, withoutAdded(final.steps, events)).steps]) {
+    assert.equal(steps.length, 1);
+    const early = reduceEvents(createInitialRunState(initial.run, steps), events.slice(0, before));
+    assert.equal(early.steps.length, 1);
+    const later = reduceEvents(early, events.slice(before, before + 1));
+    assert.deepEqual(later.steps.map((s) => s.name), ["agent", "read_file", "agent"]);
+  }
+  const all = reduceEvents(createInitialRunState(initial.run, atTheStart(final.run, final.steps).steps), events);
+  assert.deepEqual(all.steps.map((s) => s.id), final.steps.map((s) => s.id));
 });
 
 test("the map shows who held the run and where a worker was lost", () => {

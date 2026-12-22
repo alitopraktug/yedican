@@ -106,3 +106,27 @@ Found by reading only, not reproduced:
 - One of Claude's tests passed for the wrong reason: the test client used a host name that the server refuses, so a
   foreign page seemed to be blocked from the stream whether it was or not. Claude noticed only because two new tests
   failed the same way. The test now also proves that the panel is let in.
+
+## 2026-12-22: phase 3, agent
+
+- Claude asked whether the agent should add steps while it runs or fill a fixed list, and recommended the first. The user
+  agreed, which also approved the one change to the contract: the event `steps_added`.
+- The crash test found a bug at once. Python loaded the worker module twice, as the program and as an import, so the
+  worker did not recognise the "add these steps" result of a handler. The other tests run the worker inside the
+  test process and could not see it.
+- Claude then recorded a decision and its steps in two transactions, in a copy, to see the crash test fail. It did not:
+  no random kill hit the moment in between. Workers now also die exactly there, and the test reports the broken copy.
+- Claude removed 17 protections of the agent and its connection to the model one by one, and 7 more after the changes
+  below. The tests noticed all of them.
+- The replies of the model in the recorded example are written by Claude, and the example is named "scripted".
+- The first real model, qwen3 with 1.7 billion parameters, showed that the engine carries on after a killed worker, but
+  the agent never finished: the model wrote code for `pandas` and ignored the function that the tool asked for. Claude
+  changed the tool to take a plain script, turned the model's thinking off and tried six small models on three tasks.
+- The best of them, qwen3.5 with 4 billion parameters, was then given whole goals. It found two mistakes that no test had
+  shown. It counted words itself and got 15 instead of 21, until the tool for reading files told it to count with Python.
+  And it said that it had saved a file that its script had written in the sandbox, where it was lost. The result of a
+  script now names the files that were not saved. In the next run the model read that and saved the file properly.
+- With both changes, all six goals were answered correctly. They were the goals that had led to the changes, so Claude gave
+  the unchanged agent five new ones, once each. Four were right. In the fifth, the script wrote the right words into a file
+  and printed only how many there were, and the model saved three words that it had made up. The result of a script now
+  contains the text of its files. That goal then worked, but the README keeps four of five.

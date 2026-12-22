@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { demoClient as client } from "./demo-client";
-import { atTheStart } from "./history";
+import { atTheStart, withoutAdded } from "./history";
 import { createInitialRunState, reduceEvents, type RunState } from "./reducer";
 import { RunStream, type StreamStatus } from "./stream";
 import type { Run, Step } from "./types";
@@ -41,14 +41,15 @@ export function useRun(runId: string) {
       try {
         const [run, steps] = await Promise.all([client.getRun(runId), client.getSteps(runId)]);
         if (!active) return;
-        const start = atTheStart(run, steps);
+        let start = atTheStart(run, steps);
         const outputs = Object.fromEntries(steps.map((s) => [s.id, s.output]));
         // Shown once the first events are in, so a finished run never flashes as queued.
         let state = createInitialRunState(start.run, start.steps);
         stream = new RunStream(client, runId, (events) => {
+          start = { run: start.run, steps: withoutAdded(start.steps, events) };
           state = reduceEvents(state, events);
-          const next = state;
-          setLive((l) => ({ start, state: next, outputs: l?.outputs ?? outputs }));
+          const next = { start, state };
+          setLive((l) => ({ ...next, outputs: l?.outputs ?? outputs }));
           if (events.some((e) => e.type === "step_succeeded")) void loadOutputs();
         }, setStatus);
         await stream.start();

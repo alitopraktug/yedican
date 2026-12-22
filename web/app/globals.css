@@ -134,6 +134,12 @@ main { padding-block: 32px 72px; }
 .approval form .quiet { margin: 0; font-size: 13.5px; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
 
+.value { display: grid; gap: 8px; margin-top: 6px; }
+.value dt { color: var(--ink-2); margin-bottom: 2px; }
+.approval .value pre { margin-top: 0; }
+.answer { margin-bottom: 20px; }
+.answer p { margin-top: 6px; max-width: 75ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 /* Run map: one column per event, one row per step. */
 .map-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
 .controls { display: flex; flex-direction: row; gap: 6px; }

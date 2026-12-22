@@ -22,7 +22,8 @@ const ENDS: Record<SegmentEnd, { icon: IconName | null; text: string }> = {
 
 interface Props {
   events: RunEvent[];
-  steps: Step[];
+  steps: Step[]; // all of them, also those added after the event on show
+  known: Set<string>; // ids of the steps that exist at that event
   seq: number; // the event on show
   replaying: boolean;
   selected: string | null;
@@ -30,7 +31,7 @@ interface Props {
   onSelect: (stepId: string) => void;
 }
 
-export function RunMap({ events, steps, seq, replaying, selected, onSeek, onSelect }: Props) {
+export function RunMap({ events, steps, known, seq, replaying, selected, onSeek, onSelect }: Props) {
   const map = useMemo(() => buildMap(events), [events]);
   const last = map.length;
   const box = useRef<HTMLDivElement>(null);
@@ -132,6 +133,7 @@ export function RunMap({ events, steps, seq, replaying, selected, onSeek, onSele
 
           {steps.map((step, i) => (
             <button key={step.id} type="button" className="row-label" aria-pressed={selected === step.id}
+              disabled={!known.has(step.id)} title={known.has(step.id) ? step.name : "Not added yet"}
               style={{ gridRow: i + 3, gridColumn: 1 }} onClick={() => onSelect(step.id)}>
               <span className="mono">{step.index + 1}</span><span className="cut">{step.name}</span>
             </button>

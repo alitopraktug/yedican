@@ -195,6 +195,64 @@ def test_an_answer_racing_with_expiry_leaves_one_decision(conn, dsn):
         store.cancel_run(conn, run_id)  # so that an approved run is not claimed by the next round
 
 
+# --- steps that add steps ---
+
+def test_added_steps_run_after_the_others(conn):
+    run_id = store.create_run(conn, "r", [step("a", cost=1), step("b")])
+    c = claim(conn)
+    a = store.begin_next_step(conn, c)
+    store.complete_step(conn, c, a, "chosen", [step("x", input={"n": 1}, cost=2), step("y", approval=approval())])
+    names = []
+    while s := store.begin_next_step(conn, c):
+        names.append(s["name"])
+        store.complete_step(conn, c, s, None)
+    assert names == ["b", "x"]
+    assert run_row(conn, run_id)["status"] == "waiting_approval"
+    rows = step_rows(conn, run_id)
+    assert [s["index"] for s in rows] == [0, 1, 2, 3]
+    assert rows[2]["idempotency_key"] == f"{run_id}:2"
+    log = events(conn, run_id)
+    assert [e["type"] for e in log][3:5] == ["step_succeeded", "steps_added"]
+    assert log[4]["step_id"] == a["id"]
+    assert [(s["name"], s["status"], s["cost"]) for s in log[4]["data"]["steps"]] == [
+        ("x", "pending", 2), ("y", "pending", 0)]
+
+
+@pytest.mark.parametrize("bad", [
+    {"kind": "shell"}, {"name": ""}, {"name": "a\0"}, {"cost": -1}, {"input": {1, 2}}, {"input": float("nan")},
+    {"input": "\0"}, {"approval": approval(risk="none")},
+], ids=str)
+def test_a_step_that_cannot_be_added_leaves_nothing_behind(conn, bad):
+    run_id = store.create_run(conn, "r", [step()])
+    c = claim(conn)
+    s = store.begin_next_step(conn, c)
+    with pytest.raises(store.OutputRejected):
+        store.complete_step(conn, c, s, "done", [step("fine"), step() | bad])
+    assert types(conn, run_id)[-1] == "step_started"
+    assert [s["status"] for s in step_rows(conn, run_id)] == ["running"]
+
+
+def test_a_run_cannot_grow_without_end(conn):
+    run_id = store.create_run(conn, "r", [step()] * (store.MAX_STEPS - 1))
+    c = claim(conn)
+    s = store.begin_next_step(conn, c)
+    with pytest.raises(store.OutputRejected):
+        store.complete_step(conn, c, s, None, [step(), step()])
+    store.complete_step(conn, c, s, None, [step()])
+    assert len(step_rows(conn, run_id)) == store.MAX_STEPS
+
+
+def test_a_stale_worker_cannot_add_steps(conn):
+    run_id = store.create_run(conn, "r", [step()])
+    old = claim(conn)
+    s = store.begin_next_step(conn, old)
+    expire_lease(conn, run_id)
+    claim(conn, "w2")
+    with pytest.raises(store.LeaseLost):
+        store.complete_step(conn, old, s, None, [step()])
+    assert len(step_rows(conn, run_id)) == 1
+
+
 # --- cancellation ---
 
 @pytest.mark.parametrize("state", ["queued", "waiting_approval"])

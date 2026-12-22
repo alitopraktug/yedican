@@ -3,8 +3,9 @@
 A durable execution engine for AI agents. If a worker dies mid-run, another one continues from the last
 recorded step.
 
-**Status:** early development. The engine, a [Docker sandbox](docs/adr/0005-sandbox.md) for untrusted code and
-an [HTTP and WebSocket API](docs/API.md) exist. Do not use it yet. The panel still works on recorded runs.
+**Status:** early development. The engine, a [Docker sandbox](docs/adr/0005-sandbox.md) for untrusted code, an
+[HTTP and WebSocket API](docs/API.md) and a small [agent](docs/adr/0007-agent.md) exist. Do not use it yet. The panel
+still works on recorded runs.
 
 ![The run map: worker-a is lost during delete_files, worker-b runs that step again and finishes](docs/images/run-map.png)
 
@@ -24,8 +25,26 @@ This is a portfolio project built to learn how durable execution works. For real
 - [LangGraph](https://github.com/langchain-ai/langgraph) builds agents as graphs, with saved checkpoints and pauses
   for human approval.
 
-YediCan does much less. A run is a fixed list of steps, kept in one PostgreSQL database. The point is that the whole
-engine is small enough to read, and that its crash behaviour is tested by killing real processes.
+YediCan does much less. A run is a list of steps, one after the other, kept in one PostgreSQL database. A step can add
+more steps, which is how the agent works. Both tools above can do this too. The point is that the whole engine is small
+enough to read, and that its crash behaviour is tested by killing real processes.
+
+## With a real model
+
+The agent worked on eleven small goals, such as "Add up the amounts in sales.csv for each region and save the totals as
+report.md". The model was `qwen3.5:4b`, running locally in Ollama on 4 processor cores without a graphics card. In every
+run the worker was killed while the model worked on its second decision, and another worker took over without repeating
+the first decision.
+
+| Goals | Right answers | Time per run |
+|---|---|---|
+| 6 that were used to improve the tools | 6 of 6 | 21 to 130 s |
+| 5 new ones, tried once | 4 of 5 | 50 to 120 s |
+
+In the wrong run, a script found the right words, but the model saved words it had made up. The cause is fixed and that
+goal now works, but the table keeps the first result. This is a trial, not a benchmark: a model this small makes
+mistakes, which is one reason why a person has to approve every file. What else went wrong: [notes on working with
+AI](docs/AI-WORKFLOW.md). How the agent works and what it is not trusted with: [ADR 7](docs/adr/0007-agent.md).
 
 ## Crash test
 
@@ -43,6 +62,10 @@ database. Then every run, event log and effect is checked. Two runs with a goal 
 | Effects requested again after a failure | 640 | 587 |
 | Lost, repeated or wrongly recorded steps, repeated effects | 0 | 0 |
 | Duration | 134 s | 181 s |
+
+The table is from before steps could add steps. With that added, the same goal and seed on the same Linux machine:
+1,029 workers killed, 159 of them while they recorded a decision, 898 of 3,390 steps added on the way, and again nothing
+lost, repeated or wrongly recorded, in 137 s. This was not repeated on Windows yet; there, CI runs the test with 200 kills.
 
 Steps run **at least once**. The effect happened once because the target honours the idempotency key; with a target
 that ignores it, the same test finds repeated effects. How it works and what it does not cover:

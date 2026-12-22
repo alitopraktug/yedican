@@ -74,6 +74,15 @@ class Limits:
     output_bytes: int = 1_000_000
 
 
+def problem() -> str | None:
+    """Why code cannot run here, or None."""
+    try:
+        found = subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return f"Docker is not available: {e}"
+    return None if found.returncode == 0 else f"image missing, run: docker pull {IMAGE}"
+
+
 def _command(name: str, limits: Limits) -> list[str]:
     memory = f"{limits.memory_mb}m"
     return [

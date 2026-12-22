@@ -4,7 +4,13 @@ function is<T extends RunEvent["type"]>(event: RunEvent, type: T): event is RunE
   return event.type === type;
 }
 
-/** The state a run had before its first event. Everything after it comes from the events. */
+/** Leaves out the steps that these events add. */
+export function withoutAdded(steps: Step[], events: RunEvent[]): Step[] {
+  const added = new Set(events.flatMap((e) => (is(e, "steps_added") ? e.data.steps.map((s) => s.id) : [])));
+  return added.size === 0 ? steps : steps.filter((s) => !added.has(s.id));
+}
+
+/** The state a run had before its first event, apart from steps added later (see `withoutAdded`). */
 export function atTheStart(run: Run, steps: Step[]): { run: Run; steps: Step[] } {
   return {
     run: {
@@ -112,6 +118,7 @@ export function describeEvent(event: RunEvent, steps: Step[]): string {
     if (decision === "expired") return `Nobody decided on ${name} in time`;
     return `${by ?? "Someone"} ${decision === "approve" ? "approved" : "rejected"} ${name}${reason ? `: ${reason}` : ""}`;
   }
+  if (is(event, "steps_added")) return `${name} decided what comes next: ${event.data.steps.map((s) => s.name).join(", ")}`;
   if (is(event, "run_finished")) {
     return `Run ${event.data.status}${event.data.error ? `: ${event.data.error.message}` : ""}`;
   }

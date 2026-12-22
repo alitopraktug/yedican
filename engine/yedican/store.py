@@ -16,9 +16,12 @@ from psycopg import errors
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from . import views
+
 Row = dict[str, Any]
 
 MAX_AMOUNT = 1e12
+MAX_STEPS = 1000  # per run
 MAX_APPROVAL_S = 365 * 24 * 3600
 
 
@@ -96,6 +99,10 @@ def _is_number(value: Any, highest: float) -> bool:
 
 
 def _check_step(step: dict) -> None:
+    if step.get("kind") not in ("llm", "tool", "code"):
+        raise ValueError("kind must be llm, tool or code")
+    if not isinstance(step.get("name"), str) or not step["name"]:
+        raise ValueError("a step needs a name")
     if not _is_number(step.get("cost", 0), MAX_AMOUNT):
         raise ValueError(f"cost must be a number from 0 to {MAX_AMOUNT:g}")
     approval = step.get("approval")
@@ -118,6 +125,8 @@ def _new_approval(risk: str, summary: str) -> dict:
 def create_run(conn, name: str, steps: list[dict], cost_limit: float | None = None) -> str:
     if not steps:
         raise ValueError("a run needs at least one step")
+    if len(steps) > MAX_STEPS:
+        raise ValueError(f"a run may have at most {MAX_STEPS} steps")
     if cost_limit is not None and not _is_number(cost_limit, MAX_AMOUNT):
         raise ValueError(f"cost_limit must be a number from 0 to {MAX_AMOUNT:g}")
     for s in steps:
@@ -126,19 +135,23 @@ def create_run(conn, name: str, steps: list[dict], cost_limit: float | None = No
         run_id = conn.execute(
             "INSERT INTO runs (name, cost_limit) VALUES (%s, %s) RETURNING id", (name, cost_limit)
         ).fetchone()["id"]
-        for i, s in enumerate(steps):
-            approval = s.get("approval")
-            conn.execute(
-                """INSERT INTO steps (run_id, index, kind, name, input, cost, idempotency_key,
-                                      approval, approval_timeout_s)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
-                (run_id, i, s["kind"], s["name"], Jsonb(s.get("input")), s.get("cost", 0),
-                 f"{run_id}:{i}",
-                 Jsonb(_new_approval(approval["risk"], approval["summary"])) if approval else None,
-                 approval["timeout_s"] if approval else None),
-            )
+        _insert_steps(conn, run_id, 0, steps)
         _emit(conn, run_id, "run_queued")
     return str(run_id)
+
+
+def _insert_steps(conn, run_id, first_index: int, steps: list[dict]) -> None:
+    for i, s in enumerate(steps, first_index):
+        approval = s.get("approval")
+        conn.execute(
+            """INSERT INTO steps (run_id, index, kind, name, input, cost, idempotency_key,
+                                  approval, approval_timeout_s)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+            (run_id, i, s["kind"], s["name"], Jsonb(s.get("input")), s.get("cost", 0),
+             f"{run_id}:{i}",
+             Jsonb(_new_approval(approval["risk"], approval["summary"])) if approval else None,
+             approval["timeout_s"] if approval else None),
+        )
 
 
 def claim_run(conn, worker_id: str, lease_s: float) -> Claim | None:
@@ -225,9 +238,26 @@ def begin_next_step(conn, claim: Claim, max_crashes: int = 5) -> Row | None:
         return step
 
 
-def complete_step(conn, claim: Claim, step: Row, output: Any) -> None:
+def finished_steps(conn, before: Row) -> list[Row]:
+    return conn.execute(
+        """SELECT index, kind, name, input, output FROM steps
+           WHERE run_id = %s AND index < %s AND status = 'succeeded' ORDER BY index""",
+        (before["run_id"], before["index"]),
+    ).fetchall()
+
+
+def complete_step(conn, claim: Claim, step: Row, output: Any, next_steps: list[dict] | None = None) -> None:
+    """Record a success. `next_steps` go to the end of the run, in the same transaction.
+
+    So a decision and the steps it leads to are recorded together or not at all, and only once: a worker that takes over
+    either finds both or makes the decision again.
+    """
+    next_steps = next_steps or []
     try:
         text = json.dumps(output, allow_nan=False)
+        for s in next_steps:
+            _check_step(s)
+            json.dumps(s.get("input"), allow_nan=False)
     except (TypeError, ValueError, RecursionError) as e:
         raise OutputRejected(str(e)) from e
     try:
@@ -240,9 +270,20 @@ def complete_step(conn, claim: Claim, step: Row, output: Any) -> None:
             )
             _emit(conn, run["id"], "step_succeeded",
                   {"cost": float(step["cost"]), "cost_used": float(run["cost_used"])}, step["id"])
+            if next_steps:
+                _add_steps(conn, run["id"], step["id"], next_steps)
     except (errors.DataError, errors.ProgramLimitExceeded, errors.StatementTooComplex) as e:
         # Valid JSON that PostgreSQL refuses: NUL characters, lone surrogates, too deep, too big.
         raise OutputRejected(e.diag.message_primary) from e
+
+
+def _add_steps(conn, run_id, by_step_id, steps: list[dict]) -> None:
+    first = conn.execute("SELECT count(*) AS n FROM steps WHERE run_id = %s", (run_id,)).fetchone()["n"]
+    if first + len(steps) > MAX_STEPS:
+        raise OutputRejected(f"a run may have at most {MAX_STEPS} steps")
+    _insert_steps(conn, run_id, first, steps)
+    added = json.loads(views.to_json(views.steps(conn, run_id, first)))
+    _emit(conn, run_id, "steps_added", {"steps": added}, by_step_id)
 
 
 def _fail(conn, run_id, step_id, error: dict) -> None:

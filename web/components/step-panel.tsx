@@ -1,6 +1,7 @@
-import { clock, duration, pretty } from "@/lib/format";
+import { clock, duration } from "@/lib/format";
 import type { Step } from "@/lib/types";
 import { Status } from "./status";
+import { Value } from "./value";
 
 export function StepPanel({ step, output }: { step: Step; output: unknown }) {
   const { approval, error } = step;
@@ -36,10 +37,10 @@ export function StepPanel({ step, output }: { step: Step; output: unknown }) {
         </p>
       )}
       <h3>Input</h3>
-      <pre tabIndex={0}>{pretty(step.input)}</pre>
+      <Value value={step.input} />
       <h3>Output</h3>
       {step.status === "succeeded"
-        ? <pre tabIndex={0}>{output === undefined ? "Loading…" : pretty(output)}</pre>
+        ? (output === undefined ? <p className="quiet">Loading…</p> : <Value value={output} />)
         : <p className="quiet">None at this point.</p>}
       <h3>Idempotency key</h3>
       <p className="mono wrap">{step.idempotency_key}</p>
