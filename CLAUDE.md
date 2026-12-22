@@ -9,7 +9,8 @@ Speak Turkish with the user, in plain words. Code, commits and repository docs a
 ## Status
 
 Phases 1 (engine and crash test) and 2 (sandbox) are done, except that the sandbox was not tried on the user's own
-computer yet. Phase 3 is built: the API and the agent. Do not start a later phase before the user says so.
+computer yet. Phases 3 (API and agent) and 4 (panel on the real API) are built. Do not start a later phase before the
+user says so.
 
 Phases: 1 engine and crash test, 2 sandbox, 3 FastAPI + WebSocket + agent, 4 panel on the real API and
 replay, 5 Kubernetes and monitoring, 6 measurements, demo and README.
@@ -34,6 +35,7 @@ cd engine                                                         # with the dat
 ..\.venv\Scripts\python -m yedican.api                             # http://127.0.0.1:8000
 ..\.venv\Scripts\python -m yedican.worker yedican.sandbox:HANDLERS
 ..\.venv\Scripts\python -m yedican.worker yedican.agent:HANDLERS     # needs Ollama; docstring of agent.py: how to start a run
+..\.venv\Scripts\python -m tests.play                             # API, workers that die and example runs for the panel
 
 cd engine                                                         # the long crash test, database running
 ..\.venv\Scripts\python -m tests.crash --kills 1000
@@ -65,8 +67,9 @@ repeats the plan. If the long version finds a violation, it keeps its databases 
 
 ## The panel
 
-`web/` is a Next.js app. Until phase 4 it plays back `docs/examples/runs.json` (`lib/demo-client.ts`); every
-other part only knows the calls in `lib/client.ts`, which are those of `docs/API.md`.
+`web/` is a Next.js app. `/` shows the runs of the API (`YEDICAN_API_URL`, by default http://127.0.0.1:8000), `/demo`
+plays back `docs/examples/runs.json`. Pages and components are shared: they only know the calls in `lib/client.ts`,
+which are those of `docs/API.md`, and get their client from `usePanel()`.
 
 ```
 npm ci --prefix web
@@ -74,7 +77,8 @@ npm run dev --prefix web                # http://localhost:3000
 npm run typecheck --prefix web
 npm test --prefix web                   # logic
 npm run build --prefix web
-npm run e2e --prefix web                # in a browser, after a build; once before: npx playwright install chromium
+npm run e2e --prefix web                # /demo in a browser, after a build; once before: npx playwright install chromium
+npm run e2e:live --prefix web           # the same with the real API, workers and database, started by the test
 ```
 
 - `web/lib/runs.json` is a copy of `docs/examples/runs.json`. Copy it again after an export; a test compares them.

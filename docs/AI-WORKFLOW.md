@@ -130,3 +130,18 @@ Found by reading only, not reproduced:
   the unchanged agent five new ones, once each. Four were right. In the fifth, the script wrote the right words into a file
   and printed only how many there were, and the model saved three words that it had made up. The result of a script now
   contains the text of its files. That goal then worked, but the README keeps four of five.
+
+## 2026-12-22: phase 4, the panel on the real API
+
+- Claude connected the panel to the API without changing the contract. Four things had never shown with recorded runs:
+  an output could appear as `null` until it was loaded, a list that nobody refreshed went out of date, a server that hung
+  still looked "live", and in a long run the event numbers scrolled out of sight.
+- The test that compares the panel's state with the database failed at first, by one millisecond in one field: an event
+  is written slightly later than the row it is about. The test now compares whether a time is there, not its value.
+- A mistake of Claude's, found by trying the new script twice at once: when the port was taken, the second script sent its
+  example runs to the first one's API. It now writes them to its own database.
+- Another one, found in a screenshot: the fixed rows of the run map covered the part that replay should fade out. No test
+  would have noticed.
+- In the end the real model from phase 3 got one goal while the panel followed it: add up 40 sales by region. The first
+  worker was killed during its first decision, the second took over, Claude approved the file in the browser, and all four
+  totals were right after 108 seconds.

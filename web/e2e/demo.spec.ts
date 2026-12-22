@@ -1,30 +1,9 @@
 import { readFileSync } from "node:fs";
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test as base } from "@playwright/test";
 import type { Recording } from "../lib/demo-client";
+import { expect, looksRight, slider, status, test } from "./panel-test";
 
 const RUNS = JSON.parse(readFileSync(new URL("../lib/runs.json", import.meta.url), "utf8")) as Recording[];
-const path = (scenario: string) => `/runs/${RUNS.find((r) => r.scenario === scenario)!.initial.run.id}`;
-
-// Every test fails on an error or warning in the browser console.
-const test = base.extend({
-  page: async ({ page }, use) => {
-    const problems: string[] = [];
-    page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(m.text()));
-    page.on("pageerror", (e) => problems.push(e.message));
-    await use(page);
-    expect(problems).toEqual([]);
-  },
-});
-
-const status = (page: Page) => page.locator(".title-row .status");
-const slider = (page: Page) => page.getByRole("slider", { name: "Event to show" });
-
-async function looksRight(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map((v) => `${v.id}: ${v.nodes[0]!.target}`)).toEqual([]);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-}
+const path = (scenario: string) => `/demo/runs/${RUNS.find((r) => r.scenario === scenario)!.initial.run.id}`;
 
 for (const [name, options] of Object.entries({
   light: { colorScheme: "light" as const },
@@ -34,7 +13,7 @@ for (const [name, options] of Object.entries({
   test.describe(name, () => {
     test.use(options);
     test("pages are accessible and fit the screen", async ({ page }) => {
-      await page.goto("/");
+      await page.goto("/demo");
       await expect(page.locator("tbody tr")).toHaveCount(RUNS.length);
       await looksRight(page);
       for (const scenario of ["worker_crash_limit", "waiting_approval"]) {
@@ -125,13 +104,13 @@ test("a run can be cancelled after a second click", async ({ page }) => {
 });
 
 test("an unknown run is explained", async ({ page }) => {
-  await page.goto("/runs/nope");
+  await page.goto("/demo/runs/nope");
   await expect(page.getByRole("alert").filter({ hasText: "no run with this id" })).toBeVisible();
   await looksRight(page);
 });
 
 test("the chosen theme survives a reload", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   await page.getByLabel("Theme").selectOption("dark");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
