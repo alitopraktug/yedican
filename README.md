@@ -4,7 +4,16 @@ A durable execution engine for AI agents. If a worker dies mid-run, another one 
 recorded step.
 
 **Status:** early development. The engine and a [Docker sandbox](docs/adr/0005-sandbox.md) for untrusted code exist.
-Do not use it yet.
+Do not use it yet. The panel works on recorded runs, because the API does not exist yet.
+
+![The run map: worker-a is lost during delete_files, worker-b runs that step again and finishes](docs/images/run-map.png)
+
+The panel shows which worker held the run at every event, and replays it. To try it, with Node 24:
+
+```
+npm ci --prefix web
+npm run dev --prefix web
+```
 
 ## How it compares
 

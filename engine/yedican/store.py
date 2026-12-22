@@ -196,13 +196,13 @@ def begin_next_step(conn, claim: Claim, max_crashes: int = 5) -> Row | None:
             _finish(conn, run["id"], "cancelled")
             return None
         if step["crashes"] >= max_crashes:
-            message = f"{step['crashes']} workers in a row were lost while running step {step['index']}"
+            message = f"{step['crashes']} workers in a row were lost while running {step['name']}"
             _fail(conn, run["id"], step["id"], {"code": "worker_crash_limit", "message": message})
             return None
         used = run["cost_used"] + step["cost"]
         if run["cost_limit"] is not None and used > run["cost_limit"]:
             _finish(conn, run["id"], "failed",
-                    {"code": "budget_exceeded", "message": f"step {step['index']} would exceed the limit"})
+                    {"code": "budget_exceeded", "message": f"{step['name']} would exceed the cost limit"})
             return None
         if step["approval"] and step["approval"]["decision"] is None:
             _request_approval(conn, run["id"], step)
@@ -295,7 +295,7 @@ def _resolve(conn, step: Row, decision: str, decided_by: str | None, reason: str
         conn.execute("UPDATE runs SET status = 'queued' WHERE id = %s", (step["run_id"],))
     else:
         code = "approval_rejected" if decision == "reject" else "approval_expired"
-        _finish(conn, step["run_id"], "failed", {"code": code, "message": reason or code})
+        _finish(conn, step["run_id"], "failed", {"code": code, "message": reason or "nobody decided in time"})
 
 
 def _lock_waiting(conn, step_id) -> Row | None:
