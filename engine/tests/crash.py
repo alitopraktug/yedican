@@ -179,7 +179,8 @@ class CrashTest:
     def _read_log(self, w: Process) -> str:
         log = w.log.read_text(errors="replace")
         self.report.lost_leases += log.count("lost the lease")
-        w.log.unlink()
+        if log.startswith("PID ") and int(log.split()[1]) != w.popen.pid:
+            self.report.violations.append("the test controls a launcher, not the worker itself")
         return log
 
 
@@ -238,7 +239,8 @@ def run(*, kills: int, seed: int, workers: int = 8, target_honours_keys: bool = 
                 target.execute(TARGET_SCHEMA)
                 test = CrashTest(engine_url, target_url, kills=kills, seed=seed, workers=workers,
                                  target_honours_keys=target_honours_keys)
-                with test.conn, tempfile.TemporaryDirectory() as logs:
+                # Windows can keep the log of a killed process open for a moment, so cleaning up may fail.
+                with test.conn, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as logs:
                     test.execute(Path(logs))
                 check(engine, target, test.report)
         except BaseException:
