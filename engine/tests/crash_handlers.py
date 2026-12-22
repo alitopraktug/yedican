@@ -58,4 +58,5 @@ def work(ctx):
 HANDLERS = {"work": work}
 
 # The test compares this with the process it kills, to be sure that it hits the worker and not a launcher.
-os.write(2, f"PID {os.getpid()}\n".encode())
+if "TARGET_URL" in os.environ:
+    os.write(2, f"PID {os.getpid()}\n".encode())

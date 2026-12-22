@@ -8,16 +8,17 @@
 - Formal model checking: strong on interleavings, but it checks a model, not this code.
 - Kill real worker processes and check the databases afterwards.
 
-**Choice.** The last one, with three kinds of failure:
+**Choice.** The last one, with four kinds of failure:
 
 - a kill at any moment, aimed at workers that hold a run;
 - a worker that kills itself right before the effect, or after the effect and before the record. The second is
   the dangerous window, and random kills alone would hit it too rarely;
-- a freeze longer than the lease, so the worker comes back as a stale one.
+- a freeze longer than the lease, so the worker comes back as a stale one;
+- a cut of the worker's database connections, possibly in the middle of a commit.
 
 The outside target is another database with its own connection. It logs every request and nothing in its
 `effects` table prevents duplicates, so "asked twice, applied once" can be seen. The test fails if no worker died
-in the dangerous window or none came back stale: a clean result would prove nothing.
+in the dangerous window, none came back stale or no connection was cut: a clean result would prove nothing.
 
 **Consequences**
 

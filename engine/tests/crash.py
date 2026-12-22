@@ -1,4 +1,4 @@
-"""Crash test: kill and freeze real worker processes, then check that nothing was lost or repeated.
+"""Crash test: kill, freeze and disconnect real workers, then check that nothing was lost or repeated.
 
 From the engine directory:  python -m tests.crash --kills 1000 [--seed N]
 
@@ -31,7 +31,8 @@ from .crash_handlers import TARGET_SCHEMA
 
 ENGINE = Path(__file__).resolve().parent.parent
 LEASE_S = 1.5
-FREEZE_EVERY = 6  # every sixth strike freezes a worker past its lease instead of killing it
+# What the test does to its victims, over and over in this order. A freeze lasts longer than the lease.
+STRIKES = ["kill", "kill", "cut", "kill", "freeze"]
 
 
 @dataclass
@@ -39,6 +40,7 @@ class Report:
     seed: int
     kills: Counter = field(default_factory=Counter)
     freezes: int = 0
+    cuts: int = 0               # database connections of a worker closed by the server
     lost_leases: int = 0        # times a worker noticed that its run was gone
     runs: int = 0
     steps: int = 0
@@ -61,7 +63,7 @@ class Process:
         self.log = logs / self.id
         self.killed = False
         self.frozen_until: float | None = None
-        python, env = sys.executable, dict(env)
+        python, env = sys.executable, env | {"PGAPPNAME": self.id}  # to find its connections
         if sys.platform == "win32" and sys.prefix != sys.base_prefix:
             # python.exe of a Windows venv only starts the real one: freezing it would freeze nothing.
             python, env["__PYVENV_LAUNCHER__"] = sys._base_executable, sys.executable
@@ -162,9 +164,16 @@ class CrashTest:
         if not victims:
             return
         victim = self.rnd.choice(victims)
+        strike = STRIKES[self.strikes % len(STRIKES)]
         self.strikes += 1
-        if self.strikes % FREEZE_EVERY:
+        if strike == "kill":
             victim.kill()
+        elif strike == "cut":
+            # Both connections, main and heartbeat, possibly in the middle of a commit.
+            self.report.cuts += self.conn.execute(
+                """SELECT count(pg_terminate_backend(pid)) AS n FROM pg_stat_activity
+                   WHERE datname = current_database() AND application_name = %s""", (victim.id,)
+            ).fetchone()["n"]
         elif victim.freeze(self.rnd.uniform(1.2, 2) * LEASE_S):
             self.report.freezes += 1
 
@@ -267,6 +276,8 @@ def proved_nothing(report: Report) -> str | None:
         return "no worker died between the effect and its record"
     if not report.freezes or not report.lost_leases:
         return "no frozen worker came back after losing its lease"
+    if not report.cuts:
+        return "no database connection was cut"
     return None
 
 

@@ -5,20 +5,34 @@ recorded step.
 
 **Status:** early development. Only the engine exists. Do not use it yet.
 
+## How it compares
+
+This is a portfolio project built to learn how durable execution works. For real use, choose an existing tool:
+
+- [Temporal](https://temporal.io) is a mature durable execution platform with its own server, SDKs in several
+  languages and workflow replay.
+- [LangGraph](https://github.com/langchain-ai/langgraph) builds agents as graphs, with saved checkpoints and pauses
+  for human approval.
+
+YediCan does much less. A run is a fixed list of steps, kept in one PostgreSQL database. The point is that the whole
+engine is small enough to read, and that its crash behaviour is tested by killing real processes.
+
 ## Crash test
 
-Real worker processes are killed and frozen while they run steps that change a separate database. Then every run,
-event log and effect is checked. Two runs with a goal of 1,000 kills, 8 workers and seed 20261222:
+Real worker processes are killed, frozen and cut off from the database while they run steps that change a separate
+database. Then every run, event log and effect is checked. Two runs with a goal of 1,000 kills, 8 workers and seed
+20261222:
 
 | | Linux, 4 cores | Windows, GitHub Actions runner |
 |---|---|---|
-| Workers killed | 1,011 | 1,013 |
-| ... of those after the effect, before it was recorded | 432 | 234 |
-| Workers frozen past their lease | 82 | 148 |
-| Runs / steps | 943 / 3,726 | 479 / 1,876 |
-| Effects requested again after a failure | 559 | 347 |
+| Workers killed | 1,006 | 1,006 |
+| ... of those after the effect, before it was recorded | 483 | 414 |
+| Workers frozen past their lease | 114 | 153 |
+| Database connections cut | 112 | 154 |
+| Runs / steps | 1,112 / 4,416 | 894 / 3,599 |
+| Effects requested again after a failure | 640 | 587 |
 | Lost, repeated or wrongly recorded steps, repeated effects | 0 | 0 |
-| Duration | 124 s | 261 s |
+| Duration | 134 s | 181 s |
 
 Steps run **at least once**. The effect happened once because the target honours the idempotency key; with a target
 that ignores it, the same test finds repeated effects. How it works and what it does not cover:

@@ -150,6 +150,50 @@ def test_approval_has_exactly_the_contract_fields_in_utc(conn):
     assert timedelta(seconds=59) < times[1] - times[0] < timedelta(seconds=61)
 
 
+def race(dsn, *actions):
+    """Run the actions at the same moment, each on its own connection. Returns their results."""
+    start, results = threading.Barrier(len(actions)), [None] * len(actions)
+
+    def go(i):
+        with store.connect(dsn) as own:
+            start.wait()
+            results[i] = actions[i](own)
+
+    threads = [threading.Thread(target=go, args=(i,)) for i in range(len(actions))]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(20)
+        assert not t.is_alive(), "deadlock"
+    return results
+
+
+def test_racing_answers_to_an_approval_leave_one_decision(conn, dsn):
+    for _ in range(25):
+        run_id, step_id = waiting(conn)
+        accepted = race(dsn,
+                        lambda c, s=step_id: store.resolve_approval(c, s, "approve", "ali"),
+                        lambda c, s=step_id: store.resolve_approval(c, s, "reject", "veli", "no"),
+                        lambda c, r=run_id: store.cancel_run(c, r))
+        log = events(conn, run_id)
+        resolved = [e["data"]["decision"] for e in log if e["type"] == "approval_resolved"]
+        assert len(resolved) == accepted.count(True) <= 1
+        status = run_row(conn, run_id)["status"]
+        assert status == {"reject": "failed"}.get(resolved[0] if resolved else None, "cancelled")
+        assert [e["type"] for e in log].count("run_finished") == 1
+
+
+def test_an_answer_racing_with_expiry_leaves_one_decision(conn, dsn):
+    for _ in range(25):
+        run_id, step_id = waiting(conn, timeout_s=0.01)
+        race(dsn,
+             lambda c, s=step_id: store.resolve_approval(c, s, "approve", "ali"),
+             store.expire_approvals, store.expire_approvals)
+        store.expire_approvals(conn)
+        assert types(conn, run_id).count("approval_resolved") == 1
+        store.cancel_run(conn, run_id)  # so that an approved run is not claimed by the next round
+
+
 # --- cancellation ---
 
 @pytest.mark.parametrize("state", ["queued", "waiting_approval"])

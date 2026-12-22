@@ -59,4 +59,19 @@ Found by reading only, not reproduced:
   also compares process ids, to rule out that only a venv launcher was killed. They matched.
 - A later Windows run failed once more: the test tried to freeze a worker that was just killing itself. CI caught it
   on a commit that changed only documentation, so one green run had not been enough evidence.
-- Gemini has not contributed yet. It was asked for adversarial scenarios.
+- The user asked Claude to merge the three pull requests, and Claude did.
+- Going over phase 1 again, Claude found two gaps in its own tests: racing answers to an approval, and database
+  connections lost at random moments. Both are tested now and showed no engine bug. Without the row lock, the
+  racing test fails.
+- The 1,000-kill test was repeated with connection cuts on Linux and Windows: no violations. The numbers in the README
+  are from these runs.
+
+## 2026-12-22: first version of the panel
+
+- Gemini wrote the panel from the contract, with invented mock data, and said that it had run nothing.
+- Claude ran it. The build and Gemini's 4 tests passed; type checking failed, and the chosen Next.js version had
+  known critical vulnerabilities.
+- Claude exported what the real engine records in 11 situations (`docs/examples/runs.json`) and replayed them through
+  Gemini's reducer: 6 of 11 ended in a different state than the engine's. The invented data had the same mistakes, so
+  Gemini's own tests could not show it.
+- While exporting, Claude found that a run which failed for good was logged as a lost lease. Fixed, with a test.
