@@ -29,6 +29,23 @@ YediCan does much less. A run is a list of steps, one after the other, kept in o
 more steps, which is how the agent works. Both tools above can do this too. The point is that the whole engine is small
 enough to read, and that its crash behaviour is tested by killing real processes.
 
+## With a real model
+
+The agent worked on eleven small goals, such as "Add up the amounts in sales.csv for each region and save the totals as
+report.md". The model was `qwen3.5:4b`, running locally in Ollama on 4 processor cores without a graphics card. In every
+run the worker was killed while the model worked on its second decision, and another worker took over without repeating
+the first decision.
+
+| Goals | Right answers | Time per run |
+|---|---|---|
+| 6 that were used to improve the tools | 6 of 6 | 21 to 130 s |
+| 5 new ones, tried once | 4 of 5 | 50 to 120 s |
+
+In the wrong run, a script found the right words, but the model saved words it had made up. The cause is fixed and that
+goal now works, but the table keeps the first result. This is a trial, not a benchmark: a model this small makes
+mistakes, which is one reason why a person has to approve every file. What else went wrong: [notes on working with
+AI](docs/AI-WORKFLOW.md). How the agent works and what it is not trusted with: [ADR 7](docs/adr/0007-agent.md).
+
 ## Crash test
 
 Real worker processes are killed, frozen and cut off from the database while they run steps that change a separate

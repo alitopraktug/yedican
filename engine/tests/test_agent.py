@@ -13,7 +13,16 @@ from types import SimpleNamespace
 import pytest
 
 from yedican import sandbox, store
-from yedican.agent import MAX_FILE, SCRIPT_RUNNER, SYSTEM, ToolError, Workspace, make_handlers, make_tools
+from yedican.agent import (
+    MAX_FILE,
+    NOT_SAVED,
+    SCRIPT_RUNNER,
+    SYSTEM,
+    ToolError,
+    Workspace,
+    make_handlers,
+    make_tools,
+)
 from yedican.ollama import ModelError, Ollama, Reply
 from yedican.worker import Worker
 
@@ -30,7 +39,7 @@ def fake_sandbox(code, job, stopped):
     assert code == SCRIPT_RUNNER
     if "bad" in job["code"]:
         raise sandbox.CodeFailed("NameError: bad")
-    return {"printed": f"{sorted(job['files'])}\n" if "print" in job["code"] else "", "wrote": []}
+    return {"printed": f"{sorted(job['files'])}\n" if "print" in job["code"] else "", "wrote": {}}
 
 
 @pytest.fixture
@@ -259,18 +268,19 @@ if __name__ == "__main__":
     Worker(dsn, make_handlers(model, workspace), retry_delay_s=0).run_once()
     steps = step_rows(conn, run_id)
     assert "Read-only file system" in steps[1]["output"]["error"]
-    assert steps[3]["output"] == {"printed": "total 5\n", "not_saved": "sales.csv (use save_file)"}
+    assert steps[3]["output"] == {"printed": "total 5\n", "not_saved": {"sales.csv": "changed"}, "note": NOT_SAVED}
     assert workspace.read("sales.csv").startswith("region")  # the script changed only its own copy
 
 
 @needs_docker
 @pytest.mark.parametrize("code, output", [
     ("print(open('sales.csv').read())", {"printed": "region,amount\nnorth,5\n\n"}),
-    ("open('a.md', 'w').write('x')\nprint('done')", {"printed": "done\n", "not_saved": "a.md (use save_file)"}),
+    ("open('a.md', 'w').write('x\\n')\nprint('done')",
+     {"printed": "done\n", "not_saved": {"a.md": "x\n"}, "note": NOT_SAVED}),
     ("open('a.md', 'w').write('x')",
-     {"error": "the script printed nothing", "not_saved": "a.md (use save_file)"}),
+     {"error": "the script printed nothing", "not_saved": {"a.md": "x"}, "note": NOT_SAVED}),
 ], ids=["only reads", "writes", "only writes"])
-def test_the_model_learns_that_a_file_of_its_script_is_not_saved(workspace, code, output):
+def test_the_model_sees_the_files_of_its_script_and_that_they_are_not_saved(workspace, code, output):
     ctx = SimpleNamespace(lease=SimpleNamespace(lost=False))
     assert make_tools(workspace)["run_python"].run(ctx, {"code": code}) == output
     assert workspace.names() == ["sales.csv"]

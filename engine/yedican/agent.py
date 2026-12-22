@@ -55,12 +55,13 @@ def main(job):
     with contextlib.redirect_stdout(printed), contextlib.suppress(SystemExit):
         exec(compile(job["code"], "script.py", "exec"), {"__name__": "__main__"})
 
-    def changed(name):
+    now = {}
+    for name in sorted(filter(os.path.isfile, os.listdir())):
         with open(name, encoding="utf-8", errors="replace", newline="") as f:
-            return f.read() != files.get(name)
-
-    return {"printed": printed.getvalue(), "wrote": sorted(n for n in os.listdir() if os.path.isfile(n) and changed(n))}
+            now[name] = f.read()
+    return {"printed": printed.getvalue(), "wrote": {n: text for n, text in now.items() if text != files.get(n)}}
 """
+NOT_SAVED = "The files that the script wrote are thrown away. To keep one, call save_file with exactly its text."
 
 
 class ToolError(Exception):
@@ -153,8 +154,8 @@ def make_tools(workspace: Workspace, run_code: Callable[..., Any] = sandbox.run_
                               stopped=lambda: ctx.lease.lost)
         except (sandbox.CodeFailed, sandbox.TimeLimit, sandbox.MemoryLimit, sandbox.OutputLimit) as e:
             raise ToolError(str(e)) from e  # the code is at fault, so the model should correct it
-        # Without this, a model that writes a file here believes it is saved, and says so.
-        lost = {"not_saved": f"{', '.join(result['wrote'][:20])} (use save_file)"} if result["wrote"] else {}
+        # Without this, a model that writes a file here says that it is saved, or saves a text that it made up.
+        lost = {"not_saved": result["wrote"], "note": NOT_SAVED} if result["wrote"] else {}
         if not result["printed"].strip():
             return {"error": "the script printed nothing"} | lost
         return {"printed": result["printed"]} | lost
