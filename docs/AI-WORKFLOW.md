@@ -59,4 +59,8 @@ Found by reading only, not reproduced:
   also compares process ids, to rule out that only a venv launcher was killed. They matched.
 - A later Windows run failed once more: the test tried to freeze a worker that was just killing itself. CI caught it
   on a commit that changed only documentation, so one green run had not been enough evidence.
-- Gemini has not contributed yet. It was asked for adversarial scenarios.
+- The user asked Claude to merge the three pull requests, and Claude did.
+- Going over phase 1 again, Claude found two gaps in its own tests: racing answers to an approval, and database
+  connections lost at random moments. Both are tested now and showed no engine bug. Without the row lock, the
+  racing test fails.
+- Gemini has not contributed yet. The user was given prompts for the panel, an engine review and sandbox checks.
