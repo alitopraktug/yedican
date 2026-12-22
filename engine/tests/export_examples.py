@@ -6,6 +6,7 @@ The panel is developed without a server. These examples are its test data: repla
 must give `final`, in the shapes of docs/API.md.
 """
 
+import contextlib
 import json
 import tempfile
 import time
@@ -103,12 +104,14 @@ def cancelled(conn, r):
 
 
 SALES = "region,amount\nnorth,120\nsouth,80\nnorth,45\nwest,60\n"
-TOTALS = """def main(files):
-    totals = {}
-    for line in files["sales.csv"].splitlines()[1:]:
-        region, amount = line.split(",")
-        totals[region] = totals.get(region, 0) + int(amount)
-    return totals
+TOTALS = """import csv
+
+totals = {}
+with open("sales.csv") as f:
+    for row in csv.DictReader(f):
+        totals[row["region"]] = totals.get(row["region"], 0) + int(row["amount"])
+for region, total in totals.items():
+    print(region, total)
 """
 REPORT = "# Sales by region\n\n- north: 165\n- south: 80\n- west: 60\n"
 # The replies are written by hand. Everything else in the recording is real: the engine, the tools and their results.
@@ -120,12 +123,13 @@ REPLIES = [
 ]
 
 
-def trusted_code(code, files, stopped):
+def trusted_code(code, job, stopped):
     """Runs TOTALS above without a sandbox, so that the recording does not need Docker."""
-    assert code == TOTALS
+    assert job["code"] == TOTALS
     scope = {}
-    exec(code, scope)
-    return scope["main"](files)
+    with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
+        exec(code, scope)
+        return scope["main"](job)
 
 
 def agent_report(conn, r):

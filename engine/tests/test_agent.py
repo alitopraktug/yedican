@@ -8,11 +8,12 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from yedican import sandbox, store
-from yedican.agent import MAX_FILE, SYSTEM, ToolError, Workspace, make_handlers, make_tools
+from yedican.agent import MAX_FILE, SCRIPT_RUNNER, SYSTEM, ToolError, Workspace, make_handlers, make_tools
 from yedican.ollama import ModelError, Ollama, Reply
 from yedican.worker import Worker
 
@@ -25,10 +26,11 @@ def call(tool, /, said="", **arguments):
     return Reply(said, tool, arguments)
 
 
-def fake_sandbox(code, files, stopped):
-    if "bad" in code:
+def fake_sandbox(code, job, stopped):
+    assert code == SCRIPT_RUNNER
+    if "bad" in job["code"]:
         raise sandbox.CodeFailed("NameError: bad")
-    return {"files": sorted(files)}
+    return {"printed": f"{sorted(job['files'])}\n" if "print" in job["code"] else "", "wrote": []}
 
 
 @pytest.fixture
@@ -55,7 +57,7 @@ def approve(conn, run_id, decision="approve"):
 
 def test_from_the_goal_to_a_saved_file(conn, dsn, workspace):
     model = Script(call("read_file", said="I look at the data.", name="sales.csv"),
-                   call("run_python", code="def main..."),
+                   call("run_python", code="print(...)"),
                    call("save_file", name="report.md", text="north: 5\n"), Reply("Saved in report.md."))
     run_id = start(conn)
     w = worker(dsn, workspace, model)
@@ -76,7 +78,7 @@ def test_from_the_goal_to_a_saved_file(conn, dsn, workspace):
     assert last[1]["content"] == "make a report"
     assert "sales.csv" in last[0]["content"]
     assert json.loads(last[3]["content"])["text"].startswith("region,amount")
-    assert json.loads(last[5]["content"]) == {"result": {"files": ["sales.csv"]}}
+    assert json.loads(last[5]["content"]) == {"printed": "['sales.csv']\n"}
 
 
 def test_a_recorded_decision_is_never_asked_again(conn, dsn, workspace):
@@ -113,11 +115,13 @@ def test_an_impossible_call_is_explained_to_the_model(conn, dsn, workspace, repl
 
 
 def test_a_failing_tool_does_not_fail_the_run(conn, dsn, workspace):
-    model = Script(call("run_python", code="bad"), call("read_file", name="missing.txt"), Reply("ok"))
+    model = Script(call("run_python", code="bad"), call("run_python", code="1 + 1"),
+                   call("read_file", name="missing.txt"), Reply("ok"))
     run_id = start(conn)
     worker(dsn, workspace, model).run_once()
     assert "NameError: bad" in model.asked[1][-1]["content"]
-    assert "there is no file" in model.asked[2][-1]["content"]
+    assert "printed nothing" in model.asked[2][-1]["content"]
+    assert "there is no file" in model.asked[3][-1]["content"]
     assert run_row(conn, run_id)["status"] == "succeeded"
 
 
@@ -233,16 +237,43 @@ def test_a_file_is_written_whole_or_not_at_all(workspace, monkeypatch):
     assert [p.name for p in workspace.folder.iterdir()] == ["sales.csv"]
 
 
-@pytest.mark.skipif(sandbox.problem() is not None, reason=str(sandbox.problem()))
+needs_docker = pytest.mark.skipif(sandbox.problem() is not None, reason=str(sandbox.problem()))
+
+
+@needs_docker
 def test_code_of_the_model_runs_in_the_real_sandbox(conn, dsn, workspace):
-    code = "def main(files):\n    return sum(int(l.split(',')[1]) for l in files['sales.csv'].splitlines()[1:])"
-    model = Script(call("run_python", code="def main(files): return open('/etc/x', 'w')"),
-                   call("run_python", code=code), Reply("5"))
+    code = """
+import csv, sys
+
+def total():
+    with open("sales.csv") as f:
+        return sum(int(row["amount"]) for row in csv.DictReader(f))
+
+if __name__ == "__main__":
+    print("total", total())
+    open("sales.csv", "w").write("changed")
+    sys.exit(0)
+"""
+    model = Script(call("run_python", code="open('/etc/x', 'w')"), call("run_python", code=code), Reply("5"))
     run_id = start(conn)
     Worker(dsn, make_handlers(model, workspace), retry_delay_s=0).run_once()
     steps = step_rows(conn, run_id)
     assert "Read-only file system" in steps[1]["output"]["error"]
-    assert steps[3]["output"] == {"result": 5}
+    assert steps[3]["output"] == {"printed": "total 5\n", "not_saved": "sales.csv (use save_file)"}
+    assert workspace.read("sales.csv").startswith("region")  # the script changed only its own copy
+
+
+@needs_docker
+@pytest.mark.parametrize("code, output", [
+    ("print(open('sales.csv').read())", {"printed": "region,amount\nnorth,5\n\n"}),
+    ("open('a.md', 'w').write('x')\nprint('done')", {"printed": "done\n", "not_saved": "a.md (use save_file)"}),
+    ("open('a.md', 'w').write('x')",
+     {"error": "the script printed nothing", "not_saved": "a.md (use save_file)"}),
+], ids=["only reads", "writes", "only writes"])
+def test_the_model_learns_that_a_file_of_its_script_is_not_saved(workspace, code, output):
+    ctx = SimpleNamespace(lease=SimpleNamespace(lost=False))
+    assert make_tools(workspace)["run_python"].run(ctx, {"code": code}) == output
+    assert workspace.names() == ["sales.csv"]
 
 
 # --- Ollama ---
@@ -290,6 +321,7 @@ def test_an_answer_arrives_in_parts(ollama):
     path, body = ollama.requests[0]
     assert path == "/api/chat"
     assert (body["model"], body["tools"], body["messages"][0]["content"]) == ("m", [{"type": "function"}], "hi")
+    assert body["think"] is False
 
 
 def test_only_the_first_tool_call_counts(ollama):

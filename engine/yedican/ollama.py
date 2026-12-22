@@ -25,17 +25,17 @@ Model = Callable[[list[dict], list[dict], Callable[[], bool]], Reply]
 
 
 class Ollama:
-    def __init__(self, name: str, url: str = "http://127.0.0.1:11434", *, context: int = 16_384,
+    def __init__(self, name: str, url: str = "http://127.0.0.1:11434", *, context: int = 16_384, think: bool = False,
                  silence_s: float = 300, max_characters: int = 200_000):
         self.name, self.url, self.context = name, url.rstrip("/"), context
-        self.silence_s, self.max_characters = silence_s, max_characters
+        self.think, self.silence_s, self.max_characters = think, silence_s, max_characters
 
     @classmethod
     def from_env(cls) -> "Ollama":
-        return cls(os.environ.get("YEDICAN_MODEL", "qwen3:4b"), os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434"))
+        return cls(os.environ.get("YEDICAN_MODEL", "qwen3.5:4b"), os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434"))
 
     def __call__(self, messages: list[dict], tools: list[dict], stopped: Callable[[], bool]) -> Reply:
-        body = {"model": self.name, "messages": messages, "tools": tools, "stream": True,
+        body = {"model": self.name, "messages": messages, "tools": tools, "stream": True, "think": self.think,
                 "options": {"temperature": 0, "num_ctx": self.context}}
         # Loading a model and reading a long conversation can take minutes before the first word.
         timeout = httpx.Timeout(10, read=self.silence_s)
