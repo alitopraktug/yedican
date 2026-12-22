@@ -22,10 +22,15 @@ Phase 1 must work without Docker.
 ```
 py -m venv .venv
 .venv\Scripts\python -m pip install -r engine/requirements-dev.txt
+npm ci --prefix dev
+
+node dev/postgres.mjs                                             # database on port 5439 until Ctrl+C
+.venv\Scripts\python -m pytest engine                             # tests, while the database runs
+node dev/postgres.mjs .venv\Scripts\python -m pytest engine       # both in one command
+.venv\Scripts\ruff check engine
 ```
 
-The database launcher (`dev/postgres.mjs`), the tests and CI do not exist yet. Add each command here in the
-pull request that makes it work.
+Tests create their own database and drop it. CI runs the same commands on Ubuntu and Windows.
 
 ## Architecture rules
 

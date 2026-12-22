@@ -203,7 +203,8 @@ def _request_approval(conn, run_id, step: Row) -> None:
     ).fetchone()
     # No lease while waiting: a person may take hours and must not block a worker.
     conn.execute(
-        "UPDATE runs SET status = 'waiting_approval', worker_id = NULL, lease_expires_at = NULL WHERE id = %s",
+        """UPDATE runs SET status = 'waiting_approval', worker_id = NULL, lease_expires_at = NULL
+           WHERE id = %s""",
         (run_id,),
     )
     _emit(conn, run_id, "approval_requested", {"approval": step["approval"]}, step["id"])
@@ -212,7 +213,8 @@ def _request_approval(conn, run_id, step: Row) -> None:
 def _resolve(conn, step: Row, decision: str, decided_by: str | None, reason: str | None) -> None:
     conn.execute(
         """UPDATE steps SET status = 'pending', approval = approval || jsonb_build_object(
-             'decision', %s::text, 'decided_by', %s::text, 'reason', %s::text, 'decided_at', clock_timestamp())
+             'decision', %s::text, 'decided_by', %s::text, 'reason', %s::text,
+             'decided_at', clock_timestamp())
            WHERE id = %s""",
         (decision, decided_by, reason, step["id"]),
     )
