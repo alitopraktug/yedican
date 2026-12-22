@@ -7,7 +7,7 @@ from psycopg.conninfo import make_conninfo
 
 from yedican import store
 
-SERVER = os.environ.get("DATABASE_URL", "postgresql://postgres:postgres@127.0.0.1:5439/postgres")
+SERVER = os.environ.get("DATABASE_URL", "postgresql://postgres@127.0.0.1:5439/postgres")
 
 
 @pytest.fixture(scope="session")
