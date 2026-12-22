@@ -9,8 +9,8 @@ Speak Turkish with the user, in plain words. Code, commits and repository docs a
 ## Status
 
 Phases 1 (engine and crash test) and 2 (sandbox) are done, except that the sandbox was not tried on the user's own
-computer yet. Phases 3 (API and agent) and 4 (panel on the real API) are built. Do not start a later phase before the
-user says so.
+computer yet. Phases 3 (API and agent), 4 (panel on the real API) and 5 (Kubernetes and monitoring) are built. On
+2026-12-22 the user asked for the rest: the best version, useful for a job search, with a good interface.
 
 Phases: 1 engine and crash test, 2 sandbox, 3 FastAPI + WebSocket + agent, 4 panel on the real API and
 replay, 5 Kubernetes and monitoring, 6 measurements, demo and README.
@@ -18,7 +18,7 @@ replay, 5 Kubernetes and monitoring, 6 measurements, demo and README.
 ## Commands
 
 Run from the repository root. The user is on Windows 11 with Python 3.14 (`py`), Node 24 and no Docker.
-Everything except the sandbox must work without Docker. Sandbox tests are skipped without it, and need
+Everything except the sandbox and the cluster must work without Docker. Sandbox tests are skipped without it, and need
 `docker pull` once for the image pinned in `yedican/sandbox.py`. Set `REQUIRE_SANDBOX=1` to fail instead of skip.
 
 ```
@@ -40,6 +40,10 @@ cd engine                                                         # with the dat
 cd engine                                                         # the long crash test, database running
 ..\.venv\Scripts\python -m tests.crash --kills 1000
 ..\.venv\Scripts\python -m tests.export_examples                 # rewrite docs/examples after an engine change
+
+.venv\Scripts\python deploy/local.py up                          # everything in Kubernetes: Docker, kind and kubectl
+cd engine                                                         # then kill pods while runs go on, and check them
+..\.venv\Scripts\python -m tests.cluster
 ```
 
 Tests create their own databases and drop them. The crash test prints its seed; `CRASH_SEED` (pytest) or `--seed`
@@ -55,6 +59,9 @@ repeats the plan. If the long version finds a violation, it keeps its databases 
 - Lease and expiry decisions use the database clock, never the worker's.
 - A run waiting for approval holds no lease.
 - Untrusted code runs only in `yedican/sandbox.py`. Every protection there has a test that fails without it.
+- A program that starts must not lock the tables: `create_schema` looks first and creates only what is missing.
+- A worker that is asked to stop finishes its step and hands the run over. That is not a lost worker.
+- Numbers that must be right come from the database, not from counters in memory (`metrics.py`).
 - The API only reads (`views.py`) and calls `store.py`. It has no login, so it listens on this computer and refuses
   foreign web pages (`Guard` in `api.py`).
 - Use psycopg in threads, not its async mode: that does not work with uvicorn on Windows.

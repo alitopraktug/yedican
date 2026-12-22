@@ -1,0 +1,74 @@
+# One PostgreSQL. If its pod dies, a new one continues with the same disk, and until then everything waits.
+# There is no replica and no backup: for real data, use a managed database or an operator.
+apiVersion: v1
+kind: Service
+metadata:
+  name: database
+spec:
+  clusterIP: None
+  selector: { app: database }
+  ports:
+    - port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: database
+spec:
+  serviceName: database
+  replicas: 1
+  selector:
+    matchLabels: { app: database }
+  template:
+    metadata:
+      labels: { app: database }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: postgres
+          image: postgres:17@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: database, key: password }
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pg
+          ports:
+            - containerPort: 5432
+          # Over TCP: while a new database is set up, a temporary server answers on the socket only.
+          startupProbe:
+            exec: { command: [pg_isready, -h, 127.0.0.1, -U, postgres] }
+            periodSeconds: 1
+            failureThreshold: 120
+          readinessProbe:
+            exec: { command: [pg_isready, -h, 127.0.0.1, -U, postgres] }
+            periodSeconds: 5
+            timeoutSeconds: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+            - { name: scratch, mountPath: /var/run/postgresql, subPath: run }
+            - { name: scratch, mountPath: /tmp, subPath: tmp }
+      volumes:
+        - name: scratch
+          emptyDir: { sizeLimit: 64Mi }
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: { storage: 1Gi }

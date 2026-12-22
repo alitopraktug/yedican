@@ -1,11 +1,12 @@
 """What the programs tell Prometheus.
 
-Counters live in the memory of a process. If it is killed, what it counted since the last visit of Prometheus is lost.
-The number of runs is therefore not counted here: the API asks the database, which forgets nothing.
+Counters live in the memory of a process. If it is killed, what it counted since the last visit of Prometheus is lost,
+and what a new one counts before the first visit is not seen as an increase. What must be right is therefore not
+counted here: the API asks the database, which forgets nothing.
 """
 
 from prometheus_client import Counter, Gauge, Histogram, start_http_server
-from prometheus_client.core import GaugeMetricFamily
+from prometheus_client.core import CounterMetricFamily, GaugeMetricFamily
 from prometheus_client.registry import REGISTRY, Collector
 from psycopg import Error
 from psycopg_pool import ConnectionPool
@@ -48,6 +49,7 @@ class Runs(Collector):
                 found = {r["status"]: r["n"] for r in
                          conn.execute("SELECT status, count(*) AS n FROM runs GROUP BY status")}
                 waiting = conn.execute(WAITING).fetchone()
+                lost = conn.execute("SELECT count(*) AS n FROM events WHERE type = 'worker_lost'").fetchone()["n"]
         except Error:
             up.add_metric([], 0)
             yield up
@@ -58,6 +60,7 @@ class Runs(Collector):
         for status in STATUSES:
             runs.add_metric([status], found.get(status, 0))
         yield runs
+        yield CounterMetricFamily("yedican_workers_lost", "Times that a run lost its worker", value=lost)
         yield GaugeMetricFamily("yedican_runs_without_worker", "Runs that a worker could pick up now",
                                 value=waiting["n"])
         yield GaugeMetricFamily("yedican_longest_wait_seconds", "How long the first of them has been waiting",

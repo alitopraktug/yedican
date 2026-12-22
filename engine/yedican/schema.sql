@@ -54,3 +54,4 @@ CREATE TABLE IF NOT EXISTS events (
     data    jsonb NOT NULL DEFAULT '{}',
     PRIMARY KEY (run_id, seq)
 );
+CREATE INDEX IF NOT EXISTS events_lost ON events (run_id) WHERE type = 'worker_lost'; -- to count them often

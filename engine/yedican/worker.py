@@ -224,6 +224,7 @@ def main() -> None:
 
     if a.metrics:
         metrics.serve(a.metrics)
+    log.info("%s: ready", worker.worker_id)
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     worker.run_forever()

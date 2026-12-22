@@ -1,0 +1,10 @@
+# The cluster that deploy/local.py creates. The addresses are open on this computer only.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.34.0@sha256:7416a61b42b1662ca6ca89f02028ac133a309a2a30ba309614e8ec94d976dc5a
+    extraPortMappings:
+      - { listenAddress: 127.0.0.1, hostPort: 8080, containerPort: 30080 } # panel
+      - { listenAddress: 127.0.0.1, hostPort: 8081, containerPort: 30081 } # API
+      - { listenAddress: 127.0.0.1, hostPort: 8082, containerPort: 30082 } # Grafana

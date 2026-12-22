@@ -172,7 +172,7 @@ SCENARIOS = {
     "retry_after_failure": (PLAN, 10, retry),
     "failed": (PLAN, 10, failed),
     "worker_lost_and_resumed": (PLAN, 10, resumed),
-    "handed_over_by_a_worker_that_was_asked_to_stop": (PLAN, 10, handed_over),
+    "handed_over": (PLAN, 10, handed_over),
     "waiting_approval": (RISKY, None, success),
     "approved": (RISKY, None, approved),
     "rejected": (RISKY, None, rejected),

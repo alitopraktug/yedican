@@ -92,3 +92,26 @@ jobs:
       - run: npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} chromium
         working-directory: web
       - run: npm run e2e:live --prefix web
+
+  # The whole system in Kubernetes, while its pods are killed.
+  cluster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m pip install -r engine/requirements-dev.txt
+      - run: python deploy/local.py up
+      - run: |
+          image=$(grep -o 'prom/prometheus:[^ ]*' deploy/kubernetes/monitoring/prometheus.yaml)
+          docker run --rm -v "$PWD/deploy/kubernetes/monitoring:/rules:ro" --entrypoint promtool "$image" test rules /rules/alerts.test.yml
+      - run: python -m tests.cluster --require-network-rules
+        working-directory: engine
+      - if: failure()
+        run: |
+          kubectl -n yedican get pods,events
+          kubectl -n yedican logs -l app=worker --tail=50 --prefix
+          kubectl -n yedican logs -l app=api --tail=50 --prefix
+          kubectl -n kube-system logs ds/kindnet --tail=50

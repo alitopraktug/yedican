@@ -1,0 +1,28 @@
+# Nobody is called: there is no Alertmanager. The dashboard shows what is firing.
+groups:
+  - name: yedican
+    rules:
+      - alert: RunsWaitTooLong
+        expr: max(yedican_longest_wait_seconds) > 60
+        for: 30s
+        annotations:
+          summary: A run has been waiting for a worker for {{ $value | humanizeDuration }}. Too few workers, or none.
+      - alert: NoWorker
+        expr: absent(up{job="worker"} == 1)
+        for: 30s
+        annotations:
+          summary: No worker is running.
+      - alert: DatabaseDown
+        expr: max(yedican_database_up) == 0
+        for: 15s
+        annotations:
+          summary: The API runs, but cannot use the database.
+      - alert: ApiDown
+        expr: absent(up{job="api"} == 1)
+        for: 30s
+        annotations:
+          summary: No API is running.
+      - alert: WorkersKeepDying
+        expr: max(increase(yedican_workers_lost_total[10m])) > 5
+        annotations:
+          summary: '{{ $value | printf "%.0f" }} runs lost their worker in 10 minutes. Look for a step that kills it.'

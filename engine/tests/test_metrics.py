@@ -59,6 +59,10 @@ def test_a_run_waits_from_the_moment_it_could_be_picked_up(api, conn):
     n, seconds = waiting()
     assert n == 1 and 1 <= seconds < 5
 
+    assert value("yedican_workers_lost_total") == 0  # nobody has noticed yet
+    claim(conn)
+    assert value("yedican_workers_lost_total") == 1
+
 
 def test_without_a_database_the_other_metrics_are_still_there():
     pool = ConnectionPool("postgresql://postgres@127.0.0.1:1/none", min_size=0, max_size=1, timeout=0.3, open=True)

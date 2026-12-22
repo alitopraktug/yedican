@@ -1,0 +1,51 @@
+# promtool test rules alerts.test.yml
+rule_files: [alerts.yml]
+evaluation_interval: 5s
+tests:
+  - name: everything is fine
+    interval: 5s
+    input_series:
+      - { series: 'up{job="worker"}', values: 1x60 }
+      - { series: 'up{job="api"}', values: 1x60 }
+      - { series: yedican_database_up, values: 1x60 }
+      - { series: yedican_longest_wait_seconds, values: 0+1x30 0x30 }
+      - { series: yedican_workers_lost_total, values: 100x30 102x30 }
+    promql_expr_test:
+      - { expr: ALERTS, eval_time: 150s }
+      - { expr: ALERTS, eval_time: 5m }
+  - name: the workers are gone and runs wait
+    interval: 5s
+    input_series:
+      - { series: 'up{job="worker"}', values: 0x60 }
+      - { series: 'up{job="api"}', values: 1x60 }
+      - { series: yedican_database_up, values: 1x60 }
+      - { series: yedican_longest_wait_seconds, values: 0+5x60 }
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing"})
+        eval_time: 3m
+        exp_samples:
+          - { labels: '{alertname="NoWorker"}', value: 1 }
+          - { labels: '{alertname="RunsWaitTooLong"}', value: 1 }
+  - name: the database is gone
+    interval: 5s
+    input_series:
+      - { series: 'up{job="worker"}', values: 1x60 }
+      - { series: 'up{job="api"}', values: 1x60 }
+      - { series: yedican_database_up, values: 0x60 }
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing"})
+        eval_time: 1m
+        exp_samples:
+          - { labels: '{alertname="DatabaseDown"}', value: 1 }
+  - name: the API is gone and a step kills its workers
+    interval: 5s
+    input_series:
+      - { series: 'up{job="worker"}', values: 1x60 }
+      - { series: 'up{job="api"}', values: 0x60 }
+      - { series: yedican_workers_lost_total, values: 0+1x60 }
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing"})
+        eval_time: 3m
+        exp_samples:
+          - { labels: '{alertname="ApiDown"}', value: 1 }
+          - { labels: '{alertname="WorkersKeepDying"}', value: 1 }
