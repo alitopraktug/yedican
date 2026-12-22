@@ -13,6 +13,8 @@ import {
 import { startRunStream } from "@/lib/stream";
 import type { Run, Step } from "@/lib/types";
 
+const OPERATOR_STORAGE_KEY = "yedican_operator_name";
+
 function safeJson(value: unknown): string {
   try {
     return JSON.stringify(value, null, 2);
@@ -25,7 +27,7 @@ export function RunDetail({ runId }: { runId: string }) {
   const [baseRun, setBaseRun] = useState<Run | null>(null);
   const [baseSteps, setBaseSteps] = useState<Step[]>([]);
   const [liveState, setLiveState] = useState<RunState | null>(null);
-  const [authoritativeCost, setAuthoritativeCost] = useState<number>(0);
+  const [stepOutputs, setStepOutputs] = useState<Record<string, unknown>>({});
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,21 +39,59 @@ export function RunDetail({ runId }: { runId: string }) {
   const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
   const [replaySeq, setReplaySeq] = useState<number | null>(null);
 
-  // Two-step confirmation for approve (never submit on accidental Enter).
+  const [operatorName, setOperatorName] = useState("");
   const [confirmApproveStepId, setConfirmApproveStepId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  // Kept strictly outside React setState updaters to avoid stale/gap races.
+  const stateRef = useRef<RunState | null>(null);
   const lastSeqRef = useRef(0);
 
-  const refetchRun = useCallback(async () => {
+  useEffect(() => {
     try {
-      const fresh = await apiClient.getRun(runId);
-      setAuthoritativeCost(fresh.cost_used);
+      const saved = window.localStorage.getItem(OPERATOR_STORAGE_KEY);
+      if (saved) setOperatorName(saved);
+    } catch {
+      // Ignore storage access errors.
+    }
+  }, []);
+
+  const updateOperatorName = (value: string) => {
+    setOperatorName(value);
+    try {
+      window.localStorage.setItem(OPERATOR_STORAGE_KEY, value);
+    } catch {
+      // Ignore storage access errors.
+    }
+  };
+
+  const refetchSteps = useCallback(async () => {
+    try {
+      const freshSteps = await apiClient.getSteps(runId);
+      const outputs: Record<string, unknown> = {};
+      for (const s of freshSteps) {
+        if (s.output !== null) outputs[s.id] = s.output;
+      }
+      setStepOutputs(outputs);
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Failed to refresh run cost.");
+      setActionError(err instanceof Error ? err.message : "Failed to refresh step outputs.");
     }
   }, [runId]);
+
+  const applyEventSync = useCallback(
+    (event: Parameters<typeof reduceEvent>[1]) => {
+      if (!stateRef.current) return;
+      const next = reduceEvent(stateRef.current, event);
+      stateRef.current = next;
+      lastSeqRef.current = next.lastSeq;
+      setLiveState(next);
+      if (event.type === "step_succeeded") {
+        void refetchSteps();
+      }
+    },
+    [refetchSteps]
+  );
 
   useEffect(() => {
     let active = true;
@@ -68,7 +108,13 @@ export function RunDetail({ runId }: { runId: string }) {
         ]);
         if (!active) return;
 
-        // Reset base steps to pending so reducer rebuilds cleanly from seq 1.
+        const initialOutputs: Record<string, unknown> = {};
+        for (const s of steps) {
+          if (s.output !== null) initialOutputs[s.id] = s.output;
+        }
+        setStepOutputs(initialOutputs);
+
+        // Reset base steps to pending and clear output so replay starts cleanly at seq 0.
         const initialSteps: Step[] = steps.map((s) => ({
           ...s,
           status: "pending",
@@ -76,6 +122,7 @@ export function RunDetail({ runId }: { runId: string }) {
           worker_id: null,
           started_at: null,
           finished_at: null,
+          output: null,
           error: null,
           approval: s.approval
             ? {
@@ -101,13 +148,13 @@ export function RunDetail({ runId }: { runId: string }) {
 
         setBaseRun(initialRun);
         setBaseSteps(initialSteps);
-        setAuthoritativeCost(run.cost_used);
         setSelectedStepId(initialSteps[0]?.id ?? null);
 
         let state = createInitialRunState(initialRun, initialSteps);
         for (const ev of evRes.items) {
           state = reduceEvent(state, ev);
         }
+        stateRef.current = state;
         lastSeqRef.current = state.lastSeq;
         setLiveState(state);
 
@@ -120,16 +167,7 @@ export function RunDetail({ runId }: { runId: string }) {
             setActionError(err instanceof Error ? err.message : "Stream error.");
           },
           onEvent: (event) => {
-            setLiveState((prev) => {
-              if (!prev) return prev;
-              const next = reduceEvent(prev, event);
-              lastSeqRef.current = next.lastSeq;
-              return next;
-            });
-            // Refetch authoritative Run after step_failed and run_finished.
-            if (event.type === "step_failed" || event.type === "run_finished") {
-              void refetchRun();
-            }
+            applyEventSync(event);
           },
         });
         stopStream = stream.stop;
@@ -146,7 +184,7 @@ export function RunDetail({ runId }: { runId: string }) {
       active = false;
       stopStream?.();
     };
-  }, [runId, refetchRun]);
+  }, [runId, applyEventSync]);
 
   const isReplaying = replaySeq !== null;
 
@@ -165,6 +203,18 @@ export function RunDetail({ runId }: { runId: string }) {
     );
   }, [displayedState, selectedStepId]);
 
+  const selectedStepSucceededInView = useMemo(() => {
+    if (!displayedState || !selectedStep) return false;
+    return displayedState.events.some(
+      (e) => e.type === "step_succeeded" && e.step_id === selectedStep.id
+    );
+  }, [displayedState, selectedStep]);
+
+  const displayedOutput =
+    selectedStep && selectedStepSucceededInView
+      ? (stepOutputs[selectedStep.id] ?? selectedStep.output)
+      : null;
+
   const canCancel =
     !isReplaying &&
     displayedState !== null &&
@@ -179,14 +229,7 @@ export function RunDetail({ runId }: { runId: string }) {
     try {
       await apiClient.cancelRun(runId);
       const evRes = await apiClient.getEvents(runId, lastSeqRef.current, 500);
-      setLiveState((prev) => {
-        if (!prev) return prev;
-        let next = prev;
-        for (const ev of evRes.items) next = reduceEvent(next, ev);
-        lastSeqRef.current = next.lastSeq;
-        return next;
-      });
-      await refetchRun();
+      for (const ev of evRes.items) applyEventSync(ev);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Failed to cancel run.");
     } finally {
@@ -196,6 +239,11 @@ export function RunDetail({ runId }: { runId: string }) {
 
   async function handleApproval(stepId: string, decision: "approve" | "reject") {
     if (isReplaying || submitting) return;
+    const trimmedName = operatorName.trim();
+    if (!trimmedName) {
+      setActionError("Please enter your operator name (for decided_by).");
+      return;
+    }
     if (decision === "reject" && !rejectReason.trim()) {
       setActionError("A reason is required to reject.");
       return;
@@ -205,20 +253,13 @@ export function RunDetail({ runId }: { runId: string }) {
     try {
       await apiClient.submitApproval(stepId, {
         decision,
-        decided_by: "operator-web",
+        decided_by: trimmedName,
         reason: decision === "reject" ? rejectReason.trim() : undefined,
       });
       setConfirmApproveStepId(null);
       setRejectReason("");
       const evRes = await apiClient.getEvents(runId, lastSeqRef.current, 500);
-      setLiveState((prev) => {
-        if (!prev) return prev;
-        let next = prev;
-        for (const ev of evRes.items) next = reduceEvent(next, ev);
-        lastSeqRef.current = next.lastSeq;
-        return next;
-      });
-      await refetchRun();
+      for (const ev of evRes.items) applyEventSync(ev);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Failed to submit approval.");
     } finally {
@@ -248,7 +289,6 @@ export function RunDetail({ runId }: { runId: string }) {
   }
 
   const maxSeq = liveState.lastSeq;
-  const shownCost = isReplaying ? displayedState.run.cost_used : authoritativeCost;
   const costLimitText =
     displayedState.run.cost_limit === null ? "unlimited" : String(displayedState.run.cost_limit);
 
@@ -267,7 +307,7 @@ export function RunDetail({ runId }: { runId: string }) {
               <span>worker: {displayedState.run.worker_id ?? "—"}</span>
               <span>attempt: {displayedState.run.attempt}</span>
               <span>
-                cost: {shownCost} / {costLimitText}
+                cost: {displayedState.run.cost_used} / {costLimitText}
               </span>
               <span>last_seq: {displayedState.lastSeq}</span>
             </div>
@@ -286,6 +326,15 @@ export function RunDetail({ runId }: { runId: string }) {
             >
               Stream: {connStatus}
             </span>
+            {apiClient.simulateDisconnect && connStatus === "connected" && (
+              <button
+                type="button"
+                onClick={() => apiClient.simulateDisconnect?.(runId)}
+                className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Simulate disconnect
+              </button>
+            )}
             {canCancel && (
               <button
                 type="button"
@@ -493,12 +542,29 @@ export function RunDetail({ runId }: { runId: string }) {
                     </p>
                   ) : (
                     <div className="space-y-3">
+                      <div className="space-y-1">
+                        <label
+                          htmlFor="operator-name"
+                          className="block text-xs font-medium text-slate-800"
+                        >
+                          Operator name (recorded as decided_by; not authentication)
+                        </label>
+                        <input
+                          id="operator-name"
+                          type="text"
+                          value={operatorName}
+                          onChange={(e) => updateOperatorName(e.target.value)}
+                          placeholder="e.g. ali-toprak"
+                          className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                        />
+                      </div>
+
                       <div className="flex flex-wrap items-center gap-2">
                         {confirmApproveStepId === selectedStep.id ? (
                           <>
                             <button
                               type="button"
-                              disabled={submitting}
+                              disabled={submitting || !operatorName.trim()}
                               onClick={() => void handleApproval(selectedStep.id, "approve")}
                               className="rounded bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
                             >
@@ -515,7 +581,7 @@ export function RunDetail({ runId }: { runId: string }) {
                         ) : (
                           <button
                             type="button"
-                            disabled={submitting}
+                            disabled={submitting || !operatorName.trim()}
                             onClick={() => setConfirmApproveStepId(selectedStep.id)}
                             className="rounded border border-emerald-700 bg-white px-3 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-50 disabled:opacity-50"
                           >
@@ -542,7 +608,7 @@ export function RunDetail({ runId }: { runId: string }) {
                           />
                           <button
                             type="button"
-                            disabled={submitting || !rejectReason.trim()}
+                            disabled={submitting || !operatorName.trim() || !rejectReason.trim()}
                             onClick={() => void handleApproval(selectedStep.id, "reject")}
                             className="rounded bg-rose-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-800 disabled:opacity-50"
                           >
@@ -570,7 +636,7 @@ export function RunDetail({ runId }: { runId: string }) {
                   Output
                 </h3>
                 <pre className="max-h-48 overflow-auto rounded border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800">
-                  {selectedStep.output === null ? "null" : safeJson(selectedStep.output)}
+                  {displayedOutput === null ? "null" : safeJson(displayedOutput)}
                 </pre>
               </div>
 

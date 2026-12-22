@@ -77,6 +77,8 @@ function applySingleEvent(state: RunState, event: RunEvent): RunState {
         step.started_at = event.at;
         step.finished_at = null;
         step.error = null;
+        // Every attempt is charged when it starts.
+        run.cost_used += step.cost;
       }
       break;
     }
@@ -88,6 +90,7 @@ function applySingleEvent(state: RunState, event: RunEvent): RunState {
         step.finished_at = event.at;
         step.error = null;
       }
+      // Confirmed authoritative cost from engine.
       run.cost_used = data.cost_used;
       break;
     }
@@ -101,14 +104,17 @@ function applySingleEvent(state: RunState, event: RunEvent): RunState {
       break;
     }
     case "worker_lost": {
+      // Engine emits worker_lost with step_id: null.
       const data = event.data as { worker_id: string };
       lastLostWorkerId = data.worker_id;
       if (run.worker_id === data.worker_id) {
         run.worker_id = null;
       }
-      if (step && step.worker_id === data.worker_id && step.status === "running") {
-        step.status = "pending";
-        step.worker_id = null;
+      for (const s of steps) {
+        if (s.worker_id === data.worker_id && s.status === "running") {
+          s.status = "pending";
+          s.worker_id = null;
+        }
       }
       break;
     }
@@ -138,6 +144,7 @@ function applySingleEvent(state: RunState, event: RunEvent): RunState {
     case "approval_requested": {
       const data = event.data as { approval: Approval };
       run.status = "waiting_approval";
+      run.worker_id = null;
       if (step) {
         step.status = "waiting_approval";
         step.approval = { ...data.approval };
@@ -150,18 +157,20 @@ function applySingleEvent(state: RunState, event: RunEvent): RunState {
         decided_by: string | null;
         reason: string | null;
       };
-      if (step && step.approval) {
-        step.approval = {
-          ...step.approval,
-          decision: data.decision,
-          decided_by: data.decided_by,
-          decided_at: event.at,
-          reason: data.reason,
-        };
-        step.status = data.decision === "approve" ? "running" : "failed";
+      if (step) {
+        if (step.approval) {
+          step.approval = {
+            ...step.approval,
+            decision: data.decision,
+            decided_by: data.decided_by,
+            decided_at: event.at,
+            reason: data.reason,
+          };
+        }
+        step.status = "pending";
       }
       if (data.decision === "approve") {
-        run.status = "running";
+        run.status = "queued";
       }
       break;
     }
@@ -174,11 +183,14 @@ function applySingleEvent(state: RunState, event: RunEvent): RunState {
       run.finished_at = event.at;
       run.error = data.error ? { ...data.error } : null;
       run.worker_id = null;
-      if (data.status === "cancelled") {
-        for (const s of steps) {
-          if (s.status === "pending" || s.status === "waiting_approval") {
-            s.status = "cancelled";
-          }
+      // For any run status, remaining open steps become cancelled.
+      for (const s of steps) {
+        if (
+          s.status === "pending" ||
+          s.status === "running" ||
+          s.status === "waiting_approval"
+        ) {
+          s.status = "cancelled";
         }
       }
       break;

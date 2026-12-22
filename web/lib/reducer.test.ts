@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createInitialRunState, reduceEvent, reduceEvents } from "./reducer.ts";
+import type { RecordedRunScenario } from "./mock-data.ts";
 import type { Run, RunEvent, Step } from "./types.ts";
 
 function makeBase(): { run: Run; steps: Step[] } {
@@ -86,6 +88,7 @@ test("detects gaps and drains buffered events once missing events arrive", () =>
     [1, 2, 3]
   );
   assert.equal(state.steps[0]!.status, "running");
+  assert.equal(state.run.cost_used, 5);
 });
 
 test("handles out-of-order events deterministically", () => {
@@ -112,7 +115,7 @@ test("handles out-of-order events deterministically", () => {
   );
 });
 
-test("records worker lost and resumed handover", () => {
+test("records worker lost (step_id null) and resumed handover", () => {
   const { run, steps } = makeBase();
   let state = createInitialRunState(run, steps);
 
@@ -120,17 +123,49 @@ test("records worker lost and resumed handover", () => {
     ev(1, "run_queued", null, {}),
     ev(2, "run_started", null, { worker_id: "worker-a" }),
     ev(3, "step_started", "step_0", { worker_id: "worker-a", attempt: 1 }),
-    ev(4, "worker_lost", "step_0", { worker_id: "worker-a" }),
+    ev(4, "worker_lost", null, { worker_id: "worker-a" }),
     ev(5, "run_resumed", null, { worker_id: "worker-b", attempt: 2, from_index: 0 }),
     ev(6, "step_started", "step_0", { worker_id: "worker-b", attempt: 2 }),
   ]);
 
   assert.equal(state.run.worker_id, "worker-b");
   assert.equal(state.run.attempt, 2);
+  assert.equal(state.run.cost_used, 10);
   assert.equal(state.steps[0]!.worker_id, "worker-b");
   assert.equal(state.steps[0]!.attempt, 2);
   assert.equal(state.handovers.length, 1);
   assert.equal(state.handovers[0]!.lost_worker_id, "worker-a");
   assert.equal(state.handovers[0]!.resumed_worker_id, "worker-b");
   assert.equal(state.handovers[0]!.from_index, 0);
+});
+
+test("replays every recorded scenario in runs.json and matches final", () => {
+  const raw = readFileSync(new URL("./runs.json", import.meta.url), "utf8");
+  const scenarios = JSON.parse(raw) as RecordedRunScenario[];
+
+  assert.ok(scenarios.length > 0, "runs.json must contain at least one scenario");
+
+  for (const scenario of scenarios) {
+    const label = scenario.name ?? scenario.initial.run.id;
+    const initial = createInitialRunState(scenario.initial.run, scenario.initial.steps);
+    const replayed = reduceEvents(initial, scenario.events);
+
+    assert.equal(replayed.run.status, scenario.final.run.status, `${label}: run.status`);
+    assert.equal(replayed.run.worker_id, scenario.final.run.worker_id, `${label}: run.worker_id`);
+    assert.equal(replayed.run.attempt, scenario.final.run.attempt, `${label}: run.attempt`);
+    assert.equal(replayed.run.cost_used, scenario.final.run.cost_used, `${label}: run.cost_used`);
+    assert.equal(replayed.run.last_seq, scenario.final.run.last_seq, `${label}: run.last_seq`);
+    assert.deepEqual(replayed.run.error, scenario.final.run.error, `${label}: run.error`);
+
+    const expectedSteps = [...scenario.final.steps].sort((a, b) => a.index - b.index);
+    assert.equal(replayed.steps.length, expectedSteps.length, `${label}: steps length`);
+
+    for (let i = 0; i < expectedSteps.length; i++) {
+      const actual = replayed.steps[i]!;
+      const expected = expectedSteps[i]!;
+      assert.equal(actual.status, expected.status, `${label}: step[${i}].status`);
+      assert.equal(actual.attempt, expected.attempt, `${label}: step[${i}].attempt`);
+      assert.deepEqual(actual.error, expected.error, `${label}: step[${i}].error`);
+    }
+  }
 });
