@@ -65,6 +65,14 @@ def test_an_error_message_that_cannot_be_stored_is_cleaned(conn, dsn, message):
     assert run_row(conn, run_id)["error"]["code"] == "RuntimeError"
 
 
+def test_a_failed_run_is_not_reported_as_a_lost_lease(conn, dsn, caplog):
+    caplog.set_level("INFO")
+    run_id = store.create_run(conn, "r", [step()])
+    worker(dsn, lambda ctx: 1 / 0, max_failures=1).run_once()
+    assert run_row(conn, run_id)["error"]["code"] == "ZeroDivisionError"
+    assert "lost the lease" not in caplog.text
+
+
 def test_the_heartbeat_keeps_a_long_step_alive(conn, dsn):
     run_id = store.create_run(conn, "r", [step()])
     worker(dsn, lambda ctx: time.sleep(1.5), lease_s=0.6).run_once()

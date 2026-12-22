@@ -106,7 +106,8 @@ class Worker:
         beat.start()
         try:
             while step := store.begin_next_step(self.conn, claim, self.max_crashes):
-                self._execute(claim, step, lease)
+                if not self._execute(claim, step, lease):
+                    break
         except store.LeaseLost:
             # Someone else continues from the last recorded step.
             log.info("%s: lost the lease of run %s", self.worker_id, claim.run_id)
@@ -115,7 +116,8 @@ class Worker:
             beat.join(timeout=1)  # it may hang on a dead connection, and it can do no harm any more
         return True
 
-    def _execute(self, claim: store.Claim, step: store.Row, lease: Lease) -> None:
+    def _execute(self, claim: store.Claim, step: store.Row, lease: Lease) -> bool:
+        """Run one step and record the result. False if the run has failed for good."""
         ctx = StepContext(step["input"], step["idempotency_key"], step["attempt"], lease)
         output, error = None, None
         try:
@@ -130,11 +132,13 @@ class Worker:
         if error is None:
             try:
                 store.complete_step(self.conn, claim, step, output)
-                return
+                return True
             except store.OutputRejected as e:
                 error = e
-        if store.fail_step(self.conn, claim, step, _describe(error), self.max_failures):
-            time.sleep(self.retry_delay_s * 2 ** step["failures"])
+        if not store.fail_step(self.conn, claim, step, _describe(error), self.max_failures):
+            return False
+        time.sleep(self.retry_delay_s * 2 ** step["failures"])
+        return True
 
     def _heartbeat(self, claim: store.Claim, lease: Lease, done: threading.Event) -> None:
         conn, pause = None, self.lease_s / 3

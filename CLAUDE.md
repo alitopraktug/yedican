@@ -30,6 +30,7 @@ node dev/postgres.mjs .venv\Scripts\python -m pytest engine       # both in one 
 
 cd engine                                                         # the long crash test, database running
 ..\.venv\Scripts\python -m tests.crash --kills 1000
+..\.venv\Scripts\python -m tests.export_examples                 # rewrite docs/examples after an engine change
 ```
 
 Tests create their own databases and drop them. The crash test prints its seed; `CRASH_SEED` (pytest) or `--seed`
@@ -55,6 +56,7 @@ repeats the plan. If the long version finds a violation, it keeps its databases 
   the messages.
 - Claude directs Gemini: write the prompts for the user to paste, then review and run what comes back before
   accepting it. Do not edit `web/`: if it needs a change, write a short message for Gemini.
+- `docs/examples/runs.json` is recorded from the real engine. The panel must reach the same final states.
 - `docs/API.md` is the contract. Ask the user before changing it, then write the difference for Gemini.
 
 ## Workflow
