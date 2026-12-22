@@ -43,7 +43,9 @@ pull request that makes it work.
 
 - Claude: engine, database, API, sandbox, security, crash tests, Kubernetes, integration.
 - Gemini: `web/`, adversarial test ideas, README draft, review. It has no repository access; the user carries
-  the messages. Do not edit `web/`: review it and write a short message for Gemini.
+  the messages.
+- Claude directs Gemini: write the prompts for the user to paste, then review and run what comes back before
+  accepting it. Do not edit `web/`: if it needs a change, write a short message for Gemini.
 - `docs/API.md` is the contract. Ask the user before changing it, then write the difference for Gemini.
 
 ## Workflow
