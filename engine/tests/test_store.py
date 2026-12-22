@@ -171,14 +171,15 @@ def race(dsn, *actions):
 def test_racing_answers_to_an_approval_leave_one_decision(conn, dsn):
     for _ in range(25):
         run_id, step_id = waiting(conn)
-        accepted = race(dsn,
-                        lambda c, s=step_id: store.resolve_approval(c, s, "approve", "ali"),
-                        lambda c, s=step_id: store.resolve_approval(c, s, "reject", "veli", "no"),
-                        lambda c, r=run_id: store.cancel_run(c, r))
+        *accepted, cancelled = race(dsn,
+                                    lambda c, s=step_id: store.resolve_approval(c, s, "approve", "ali"),
+                                    lambda c, s=step_id: store.resolve_approval(c, s, "reject", "veli", "no"),
+                                    lambda c, r=run_id: store.cancel_run(c, r))
         log = events(conn, run_id)
         resolved = [e["data"]["decision"] for e in log if e["type"] == "approval_resolved"]
         assert len(resolved) == accepted.count(True) <= 1
         status = run_row(conn, run_id)["status"]
+        assert cancelled == (status == "cancelled")
         assert status == {"reject": "failed"}.get(resolved[0] if resolved else None, "cancelled")
         assert [e["type"] for e in log].count("run_finished") == 1
 

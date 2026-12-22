@@ -38,13 +38,20 @@ class Claim:
 
 
 def connect(dsn: str) -> psycopg.Connection[Row]:
-    conn = psycopg.connect(dsn, autocommit=True, row_factory=dict_row)
-    conn.execute("SET TIME ZONE 'UTC'")  # the contract promises UTC, whatever the server uses
+    conn = psycopg.connect(dsn, autocommit=True)
+    configure(conn)
     return conn
 
 
+def configure(conn: psycopg.Connection) -> None:
+    conn.row_factory = dict_row
+    conn.execute("SET TIME ZONE 'UTC'")  # the contract promises UTC, whatever the server uses
+
+
 def create_schema(conn: psycopg.Connection[Row]) -> None:
-    conn.execute((Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))
+    with conn.transaction():
+        conn.execute("SELECT pg_advisory_xact_lock(7007)")  # two processes may start at the same time
+        conn.execute((Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))
 
 
 def _emit(conn, run_id, type_: str, data: dict | None = None, step_id=None) -> None:
@@ -342,10 +349,14 @@ def expire_approvals(conn) -> int:
     return count
 
 
-def cancel_run(conn, run_id) -> None:
+def cancel_run(conn, run_id) -> bool:
+    """Returns False if there is nothing to cancel: the run has finished or does not exist."""
     with conn.transaction():
         run = conn.execute("SELECT * FROM runs WHERE id = %s FOR UPDATE", (run_id,)).fetchone()
         if run and run["status"] in ("queued", "waiting_approval"):
             _finish(conn, run_id, "cancelled")
         elif run and run["status"] == "running":
             conn.execute("UPDATE runs SET cancel_requested = true WHERE id = %s", (run_id,))
+        else:
+            return False
+        return True

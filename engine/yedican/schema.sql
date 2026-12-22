@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS runs (
     CHECK ((status = 'running') = (lease_expires_at IS NOT NULL))
 );
 CREATE INDEX IF NOT EXISTS runs_claimable ON runs (created_at) WHERE status IN ('queued','running');
+CREATE INDEX IF NOT EXISTS runs_newest ON runs (created_at DESC, id DESC);
 
 CREATE TABLE IF NOT EXISTS steps (
     id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
