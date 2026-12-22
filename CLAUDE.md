@@ -9,8 +9,9 @@ Speak Turkish with the user, in plain words. Code, commits and repository docs a
 ## Status
 
 Phases 1 (engine and crash test) and 2 (sandbox) are done, except that the sandbox was not tried on the user's own
-computer yet. Phases 3 (API and agent), 4 (panel on the real API) and 5 (Kubernetes and monitoring) are built. On
-2026-12-22 the user asked for the rest: the best version, useful for a job search, with a good interface.
+computer yet. Phases 3 (API and agent), 4 (panel on the real API), 5 (Kubernetes and monitoring) and 6
+(measurements, demo, README) are built. On 2026-12-22 the user asked for the best version, useful for a job search, with
+a good interface. Open: a public address for the demo, and the interview questions of phases 1 to 6.
 
 Phases: 1 engine and crash test, 2 sandbox, 3 FastAPI + WebSocket + agent, 4 panel on the real API and
 replay, 5 Kubernetes and monitoring, 6 measurements, demo and README.

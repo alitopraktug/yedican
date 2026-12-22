@@ -123,7 +123,7 @@ export function Experiment() {
   function describe(): string {
     if (phase === "ready") return "An agent will work for about two minutes. Kill its worker whenever you like.";
     if (phase === "over") return line.killedAt === null ? "Finished without a crash." : "Finished, in spite of the crash.";
-    if (dead && now < line.noticedAt!) return "worker-a is dead. Its lease on the run has to end before another worker may take over.";
+    if (dead && now < line.noticedAt!) return "worker-a is dead. Another worker may take over when its lease ends.";
     if (!current) return "worker-a picks up the run.";
     const name = plainName(line.steps[current.step]!);
     if (current.worker === null) return `${name}: waits until a person has agreed. No worker is kept busy.`;

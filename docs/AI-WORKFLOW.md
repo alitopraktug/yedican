@@ -159,3 +159,17 @@ Found by reading only, not reproduced:
   does not see what a new worker counts before the first visit. Lost workers are now counted in the database. And the rules
   for the network did nothing on Claude's machine, whose kernel lacks a module. The test now says so, and CI requires them.
 - Alerts are tested with made-up series, not by waiting for them.
+
+## 2026-12-22: phase 6, demo and measurements
+
+- The user asked for the best version, one that is useful for a job search. Claude looked at the panel as a stranger would:
+  a table of runs named "success" and "failed", with the output "report done". It showed that the engine works, but not
+  why anybody should care. The demo now starts with an agent that the visitor can kill.
+- The page cannot kill a real process, so Claude recorded real kills, one for each step. A test for these recordings found
+  a mistake in them: one step took a quarter of a second in the first run and less in the next, so the kill that was
+  meant for it hit the step after it. The recorder now kills earlier in short steps, and stops if it hit another one.
+- The numbers showed that an early crash saves nothing, and that starting over is then faster. The page and the README
+  say so.
+- The real model added up the sales correctly. Claude compared its four totals with those of a program.
+- Pictures of the finished page showed what no test had noticed: a status text needed a second line, and everything below
+  it jumped.

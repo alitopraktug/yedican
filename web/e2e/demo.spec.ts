@@ -45,7 +45,7 @@ test("a visitor kills the worker and sees what was kept", async ({ page }) => {
   const says = experiment(page).getByRole("status");
   await expect(says).toContainText("worker-a works on step 3 of 7: Model writes a script");
   await page.getByRole("button", { name: "Kill worker-a" }).click();
-  await expect(says).toContainText("worker-a is dead. Its lease on the run has to end");
+  await expect(says).toContainText("worker-a is dead. Another worker may take over");
   await expect(page.getByRole("button", { name: "worker-a is dead" })).toBeDisabled();
   await expect(says).toContainText("worker-b works on step 3 of 7 again");
   const result = experiment(page).getByRole("heading", { level: 3 });

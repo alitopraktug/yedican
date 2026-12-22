@@ -77,6 +77,16 @@ export default function DemoHome() {
         </p>
       </section>
 
+      <section aria-labelledby="tested">
+        <h2 id="tested">How it was tested</h2>
+        <p className="tested">
+          1,012 worker processes were killed within 125 seconds, while they worked on 611 runs. 438 of them died at the worst
+          moment: after a step had its effect, and before that was recorded. Afterwards no step was lost or recorded twice,
+          and no effect had happened twice.
+        </p>
+        <p><a href={`${SOURCE}#crash-test`}>All measurements, on Linux and Windows</a></p>
+      </section>
+
       <footer className="foot">
         <p>
           <em>Yedi can</em> is Turkish for seven lives, which is how many a cat has there. This is a portfolio project with

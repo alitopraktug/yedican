@@ -245,7 +245,7 @@ button.row-label:focus-visible { outline-offset: -2px; }
 
 .experiment { padding: 22px 24px; }
 .experiment-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; }
-.experiment .readout { margin: 18px 0 12px; } .experiment .readout .mono { min-width: 4ch; font-size: 15px; }
+.experiment .readout { margin: 18px 0 12px; max-width: none; } .experiment .readout .mono { min-width: 4ch; font-size: 15px; }
 .experiment > .small { margin-top: 16px; }
 .big { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; min-width: 168px;
   font-size: 15.5px; }
@@ -283,6 +283,7 @@ button.row-label:focus-visible { outline-offset: -2px; }
 .situations .status { margin-top: 8px; }
 .how { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 32px; margin: 18px 0; }
 .how h3 { margin: 0 0 4px; font-size: 16px; color: var(--ink); }
+.tested { margin: 10px 0 14px; font-size: 17px; }
 .foot { padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14.5px; }
 
 @media (max-width: 800px) {
@@ -298,8 +299,10 @@ button.row-label:focus-visible { outline-offset: -2px; }
   .runs td:last-child { grid-column: 1 / -1; font-size: 14px; }
   h1 { font-size: 24px; }
   .home { gap: 44px; padding-block: 28px 48px; } .hero p { font-size: 17px; }
-  .experiment { padding: 18px 16px; } .timeline li { grid-template-columns: 124px minmax(0, 1fr); font-size: 13.5px; }
+  .experiment { padding: 18px 16px; } .timeline li { grid-template-columns: minmax(0, 1fr); gap: 3px;
+    height: auto; padding: 6px 0 8px; font-size: 13.5px; } .track { height: 18px; }
   .compare div { grid-template-columns: minmax(0, 1fr); } .big { flex: 1; }
   .experiment .controls { width: 100%; }
+  .experiment .readout { min-height: 72px; } /* three lines, so that nothing below moves */
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
