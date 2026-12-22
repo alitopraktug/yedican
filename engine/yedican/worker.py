@@ -108,7 +108,8 @@ class Worker:
             while step := store.begin_next_step(self.conn, claim, self.max_crashes):
                 self._execute(claim, step, lease)
         except store.LeaseLost:
-            pass  # someone else continues from the last recorded step
+            # Someone else continues from the last recorded step.
+            log.info("%s: lost the lease of run %s", self.worker_id, claim.run_id)
         finally:
             done.set()
             beat.join(timeout=1)  # it may hang on a dead connection, and it can do no harm any more
