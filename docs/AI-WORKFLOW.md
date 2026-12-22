@@ -57,4 +57,6 @@ Found by reading only, not reproduced:
 
 - Claude's first version of the test failed in Windows CI: the log of a killed worker could not be deleted yet. The fix
   also compares process ids, to rule out that only a venv launcher was killed. They matched.
+- A later Windows run failed once more: the test tried to freeze a worker that was just killing itself. CI caught it
+  on a commit that changed only documentation, so one green run had not been enough evidence.
 - Gemini has not contributed yet. It was asked for adversarial scenarios.

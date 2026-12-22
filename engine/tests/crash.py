@@ -75,13 +75,22 @@ class Process:
         self.killed = True
         self.popen.kill()
 
-    def freeze(self, seconds: float) -> None:
-        psutil.Process(self.popen.pid).suspend()
+    def freeze(self, seconds: float) -> bool:
+        """False if the worker was killing itself at this very moment."""
+        try:
+            psutil.Process(self.popen.pid).suspend()
+        except psutil.Error:  # Windows reports a dying process as "access denied", not as gone
+            self.popen.wait(timeout=5)  # raises if it is alive after all, because then the error is real
+            return False
         self.frozen_until = time.monotonic() + seconds
+        return True
 
     def thaw(self) -> None:
         self.frozen_until = None
-        psutil.Process(self.popen.pid).resume()
+        try:
+            psutil.Process(self.popen.pid).resume()
+        except psutil.Error:
+            self.popen.wait(timeout=5)
 
 
 class CrashTest:
@@ -156,12 +165,8 @@ class CrashTest:
         self.strikes += 1
         if self.strikes % FREEZE_EVERY:
             victim.kill()
-            return
-        try:
-            victim.freeze(self.rnd.uniform(1.2, 2) * LEASE_S)
+        elif victim.freeze(self.rnd.uniform(1.2, 2) * LEASE_S):
             self.report.freezes += 1
-        except psutil.NoSuchProcess:
-            pass  # it killed itself a moment ago
 
     def _replace_dead(self, logs: Path) -> None:
         for i, w in enumerate(self.workers):
