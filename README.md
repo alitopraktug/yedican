@@ -3,8 +3,8 @@
 A durable execution engine for AI agents. If a worker dies mid-run, another one continues from the last
 recorded step.
 
-**Status:** early development. The engine and a [Docker sandbox](docs/adr/0005-sandbox.md) for untrusted code exist.
-Do not use it yet. The panel works on recorded runs, because the API does not exist yet.
+**Status:** early development. The engine, a [Docker sandbox](docs/adr/0005-sandbox.md) for untrusted code and
+an [HTTP and WebSocket API](docs/API.md) exist. Do not use it yet. The panel still works on recorded runs.
 
 ![The run map: worker-a is lost during delete_files, worker-b runs that step again and finishes](docs/images/run-map.png)
 

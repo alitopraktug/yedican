@@ -8,42 +8,22 @@ must give `final`, in the shapes of docs/API.md.
 
 import json
 import uuid
-from datetime import datetime
-from decimal import Decimal
 from pathlib import Path
 
 import psycopg
 from psycopg.conninfo import make_conninfo
 
-from yedican import store
+from yedican import store, views
 
 from .conftest import SERVER
 from .helpers import approval, expire_lease, step
 
 OUT = Path(__file__).resolve().parents[2] / "docs" / "examples" / "runs.json"
-RUN = ["id", "name", "status", "created_at", "started_at", "finished_at", "worker_id", "attempt", "cost_used",
-       "cost_limit", "last_seq", "error"]
-STEP = ["id", "run_id", "index", "kind", "name", "status", "attempt", "worker_id", "started_at",
-        "finished_at", "input", "output", "error", "cost", "idempotency_key", "approval"]
-EVENT = ["seq", "run_id", "step_id", "type", "at", "data"]
 ERROR = {"code": "TimeoutError", "message": "the service did not answer"}
 
 
-def plain(value):
-    if isinstance(value, Decimal):
-        return float(value)
-    return value.isoformat() if isinstance(value, datetime) else str(value)
-
-
-def rows(conn, table, fields, order, run_id):
-    key = "id" if table == "runs" else "run_id"
-    found = conn.execute(f"SELECT * FROM {table} WHERE {key} = %s ORDER BY {order}", (run_id,)).fetchall()
-    return [{f: r[f] for f in fields} for r in found]
-
-
 def snapshot(conn, run_id):
-    return {"run": rows(conn, "runs", RUN, "id", run_id)[0],
-            "steps": rows(conn, "steps", STEP, "index", run_id)}
+    return {"run": views.run(conn, run_id), "steps": views.steps(conn, run_id)}
 
 
 def work(conn, run_id, worker="worker-a", *, stop_after=None, crash=False, errors=0):
@@ -142,7 +122,7 @@ def export(conn) -> list[dict]:
         run_id = store.create_run(conn, name.replace("_", " "), steps, limit)
         initial = snapshot(conn, run_id)
         play(conn, run_id)
-        events = rows(conn, "events", EVENT, "seq", run_id)
+        events = views.events(conn, run_id, 0, 1000)["items"]
         final = snapshot(conn, run_id)
         examples.append({"scenario": name, "initial": initial, "events": events, "final": final})
     return examples
@@ -159,7 +139,7 @@ def main() -> None:
         finally:
             admin.execute(f"DROP DATABASE {name} WITH (FORCE)")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(examples, indent=1, default=plain) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(json.loads(views.to_json(examples)), indent=1) + "\n", encoding="utf-8")
     print(f"{len(examples)} examples written to {OUT}")
 
 

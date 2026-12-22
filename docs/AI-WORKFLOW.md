@@ -96,3 +96,13 @@ Found by reading only, not reproduced:
   lost, unlike the engine. The second one was in Gemini's reducer, and Claude had missed it because the comparison did
   not look at that field.
 - The engine's error messages counted steps from 0 and the panel from 1. The messages now use the step's name.
+
+## 2026-12-22: phase 3, API
+
+- Claude wrote the API and its tests from the contract, without changing the contract.
+- The tests found one mistake: JSON nested 20,000 levels deep was reported as "the database is not available".
+- A mistake in a test of Claude's was found by rereading it: a query meant to cut the connections of one test database
+  could have cut others too.
+- One of Claude's tests passed for the wrong reason: the test client used a host name that the server refuses, so a
+  foreign page seemed to be blocked from the stream whether it was or not. Claude noticed only because two new tests
+  failed the same way. The test now also proves that the panel is let in.
