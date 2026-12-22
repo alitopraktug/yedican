@@ -16,7 +16,10 @@ from typing import Any
 
 from .worker import StepContext
 
-IMAGE = os.environ.get("YEDICAN_SANDBOX_IMAGE", "python:3.14-slim")
+IMAGE = os.environ.get(
+    "YEDICAN_SANDBOX_IMAGE",
+    # Pinned: the same tag can point to a different image tomorrow.
+    "python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76")
 LABEL = "yedican.sandbox"
 
 # The answer goes to the original stdout; anything the code prints goes to stderr instead.

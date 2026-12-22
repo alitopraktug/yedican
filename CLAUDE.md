@@ -18,7 +18,7 @@ replay, 5 Kubernetes and monitoring, 6 measurements, demo and README.
 
 Run from the repository root. The user is on Windows 11 with Python 3.14 (`py`), Node 24 and no Docker.
 Everything except the sandbox must work without Docker. Sandbox tests are skipped without it, and need
-`docker pull python:3.14-slim` once. Set `REQUIRE_SANDBOX=1` to fail instead of skip.
+`docker pull` once for the image pinned in `yedican/sandbox.py`. Set `REQUIRE_SANDBOX=1` to fail instead of skip.
 
 ```
 py -m venv .venv

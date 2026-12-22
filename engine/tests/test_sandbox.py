@@ -111,8 +111,8 @@ def test_runs_do_not_see_each_other():
 # --- privileges ---
 
 def test_the_process_has_no_privileges():
-    status = run_code("def main(v): return dict(l.strip().split(':\\t', 1) for l in open('/proc/self/status')"
-                      " if ':\\t' in l)")
+    status = run_code("def main(v): return {l.split(':')[0]: l.split(':')[1].strip() "
+                      "for l in open('/proc/self/status')}")
     assert status["Uid"].split() == ["65534"] * 4
     assert [int(status[c], 16) for c in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")] == [0] * 5
     assert (status["NoNewPrivs"], status["Seccomp"]) == ("1", "2")
