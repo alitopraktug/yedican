@@ -40,3 +40,19 @@ Found by reading only, not reproduced:
   Amounts and timeouts now have an upper bound.
 - Claude removed 12 guards one at a time in a copy of the engine (fencing token, lease expiry, row lock, budget and
   others). The tests failed for all 12.
+
+## 2026-12-22: phase 1, crash test
+
+- Claude wrote the crash test and ran it with 1,000 kills (numbers in the README): no violations.
+- Claude then broke the engine in copies and ran the same test with seed 7 and a goal of 60 kills:
+
+| What was broken | Violations |
+|---|---|
+| nothing (control) | 0 |
+| stale workers may write: no fencing token, no lease check | 6 |
+| state and event in separate transactions | 10 |
+| the idempotency key changes with every attempt | 350 |
+| the interrupted step is skipped on resume | 120 |
+| claiming without a row lock | 7 |
+
+- Gemini has not contributed yet. It was asked for adversarial scenarios.
