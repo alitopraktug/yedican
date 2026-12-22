@@ -7,6 +7,8 @@ Two rules keep this safe:
 """
 
 import json
+import logging
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -19,10 +21,16 @@ from psycopg.types.json import Jsonb
 from . import views
 
 Row = dict[str, Any]
+log = logging.getLogger("yedican.store")
 
 MAX_AMOUNT = 1e12
 MAX_STEPS = 1000  # per run
 MAX_APPROVAL_S = 365 * 24 * 3600
+
+# If the server vanishes without closing the connection, for example with its machine, notice it within half a minute
+# instead of after a quarter of an hour. Windows ignores the last one.
+CONNECTION = {"connect_timeout": 10, "keepalives_idle": 10, "keepalives_interval": 5, "keepalives_count": 3,
+              "tcp_user_timeout": 25_000}
 
 
 class LeaseLost(Exception):
@@ -38,10 +46,11 @@ class Claim:
     run_id: str
     worker_id: str
     attempt: int
+    reason: str = "new"  # or "approved", "handed_over", "lost"
 
 
 def connect(dsn: str) -> psycopg.Connection[Row]:
-    conn = psycopg.connect(dsn, autocommit=True)
+    conn = psycopg.connect(dsn, autocommit=True, **CONNECTION)
     configure(conn)
     return conn
 
@@ -55,6 +64,17 @@ def create_schema(conn: psycopg.Connection[Row]) -> None:
     with conn.transaction():
         conn.execute("SELECT pg_advisory_xact_lock(7007)")  # two processes may start at the same time
         conn.execute((Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))
+
+
+def prepare(dsn: str) -> None:
+    """Wait until the database answers, then create what is missing in it. For programs that start with it."""
+    while True:
+        try:
+            with connect(dsn) as conn:
+                return create_schema(conn)
+        except psycopg.OperationalError as e:
+            log.warning("waiting for the database: %s", e)
+            time.sleep(1)
 
 
 def _emit(conn, run_id, type_: str, data: dict | None = None, step_id=None) -> None:
@@ -155,7 +175,7 @@ def _insert_steps(conn, run_id, first_index: int, steps: list[dict]) -> None:
 
 
 def claim_run(conn, worker_id: str, lease_s: float) -> Claim | None:
-    """Take a queued run, or one whose worker stopped renewing its lease."""
+    """Take a queued run, or one whose worker handed it over or stopped renewing its lease."""
     with conn.transaction():
         run = conn.execute(
             """SELECT * FROM runs WHERE status = 'queued'
@@ -171,7 +191,12 @@ def claim_run(conn, worker_id: str, lease_s: float) -> Claim | None:
                lease_expires_at = clock_timestamp() + make_interval(secs => %s) WHERE id = %s""",
             (worker_id, attempt, lease_s, run_id),
         )
-        if run["status"] == "running":
+        if run["status"] == "queued":
+            reason = "new" if attempt == 1 else "approved"
+        elif run["worker_id"] is None:
+            reason = "handed_over"
+        else:
+            reason = "lost"
             _emit(conn, run_id, "worker_lost", {"worker_id": run["worker_id"]})
             conn.execute(
                 "UPDATE steps SET crashes = crashes + 1 WHERE run_id = %s AND status = 'running'", (run_id,)
@@ -184,7 +209,15 @@ def claim_run(conn, worker_id: str, lease_s: float) -> Claim | None:
             ).fetchone()["i"]
             _emit(conn, run_id, "run_resumed",
                   {"worker_id": worker_id, "attempt": attempt, "from_index": nxt})
-    return Claim(str(run_id), worker_id, attempt)
+    return Claim(str(run_id), worker_id, attempt, reason)
+
+
+def hand_over(conn, claim: Claim) -> None:
+    """Let another worker continue the run at once. Only between two steps, so nothing has to be repeated."""
+    with conn.transaction():
+        _own(conn, claim)
+        conn.execute("UPDATE runs SET worker_id = NULL, lease_expires_at = clock_timestamp() WHERE id = %s",
+                     (claim.run_id,))
 
 
 def renew_lease(conn, claim: Claim, lease_s: float) -> None:

@@ -11,6 +11,7 @@ import asyncio
 import contextlib
 import logging
 import os
+import time
 from collections.abc import Iterator
 from typing import Annotated, Any, Literal
 from uuid import UUID
@@ -25,7 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import store, views
+from . import metrics, store, views
 from .live import Live
 
 log = logging.getLogger("yedican.api")
@@ -185,6 +186,12 @@ async def stream(socket: WebSocket, run_id: str, after: Annotated[int, Query(ge=
     await socket.app.state.live.serve(socket, key, after)
 
 
+@router.get("/healthz", include_in_schema=False)
+async def healthz() -> Response:
+    """For Kubernetes: this process answers. It does not ask the database, because a restart would not repair that."""
+    return reply({"ok": True})
+
+
 # --- errors ---
 
 def on_problem(_request: Request, e: Problem) -> Response:
@@ -258,15 +265,43 @@ class Guard:
         await self.app(scope, counted, send)
 
 
+class Measured:
+    """Tells Prometheus how long each request took."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        started, status = time.perf_counter(), 500
+
+        async def seen(message):
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = message["status"]
+            await send(message)
+
+        try:
+            await self.app(scope, receive, seen)
+        finally:
+            route = getattr(scope.get("route"), "path", "unknown")  # not the address: every id would be a new series
+            method = scope["method"] if scope["method"] in ("GET", "POST") else "other"
+            metrics.HTTP_SECONDS.labels(method, route, status).observe(time.perf_counter() - started)
+
+
 def create_app(dsn: str, origins: tuple[str, ...] = ORIGINS, hosts: tuple[str, ...] = HOSTS) -> FastAPI:
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI):
         pool = ConnectionPool(dsn, min_size=1, max_size=20, timeout=5, open=False, configure=store.configure,
-                              kwargs={"autocommit": True}, check=ConnectionPool.check_connection)
+                              kwargs={"autocommit": True, **store.CONNECTION}, check=ConnectionPool.check_connection)
         app.state.pool, app.state.live = pool, Live(pool)
         await asyncio.to_thread(pool.open)
         watching = asyncio.create_task(app.state.live.watch())
+        runs = metrics.Runs(pool)
+        metrics.REGISTRY.register(runs)
         yield
+        metrics.REGISTRY.unregister(runs)
         watching.cancel()
         await asyncio.gather(watching, return_exceptions=True)
         await asyncio.to_thread(pool.close)
@@ -285,6 +320,7 @@ def create_app(dsn: str, origins: tuple[str, ...] = ORIGINS, hosts: tuple[str, .
     app.add_middleware(CORSMiddleware, allow_origins=list(origins), allow_methods=["GET", "POST"],
                        allow_headers=["content-type"])
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(hosts))  # against DNS rebinding
+    app.add_middleware(Measured)
     return app
 
 
@@ -294,11 +330,13 @@ def main() -> None:
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--origin", action="append", help="address of a panel that may use the API, repeatable")
     p.add_argument("--allow-host", action="append", help="name under which the API may be called, repeatable")
+    p.add_argument("--metrics", metavar="HOST:PORT", help="serve metrics for Prometheus here")
     a = p.parse_args()
     logging.basicConfig(level=logging.INFO)
     dsn = os.environ["DATABASE_URL"]
-    with store.connect(dsn) as conn:
-        store.create_schema(conn)
+    if a.metrics:
+        metrics.serve(a.metrics)
+    store.prepare(dsn)
     app = create_app(dsn, tuple(a.origin or ORIGINS), tuple(a.allow_host or HOSTS))
     uvicorn.run(app, host=a.host, port=a.port, timeout_graceful_shutdown=5)
 
