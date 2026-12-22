@@ -18,6 +18,7 @@ class Reply:
     text: str
     tool: str | None = None
     arguments: Any = None
+    tokens: dict[str, int] | None = None  # how many the model read and wrote, if it says so
 
 
 # Messages, tool schemas, and a function that says whether anybody still needs the answer.
@@ -39,7 +40,7 @@ class Ollama:
                 "options": {"temperature": 0, "num_ctx": self.context}}
         # Loading a model and reading a long conversation can take minutes before the first word.
         timeout = httpx.Timeout(10, read=self.silence_s)
-        text, call, size = "", None, 0
+        text, call, size, tokens = "", None, 0, None
         try:
             # trust_env=False: a proxy for the internet must not see or break calls to this computer.
             with httpx.Client(timeout=timeout, trust_env=False) as http, \
@@ -60,6 +61,7 @@ class Ollama:
                     # Only the first call counts: the model is told to make one at a time.
                     call = call or next(iter(message.get("tool_calls") or []), None)
                     if part.get("done"):
+                        tokens = _tokens(part)
                         break
                 else:
                     raise ModelError("the answer broke off")
@@ -73,4 +75,9 @@ class Ollama:
         arguments = function.get("arguments")
         if len(text) + len(json.dumps(arguments)) > self.max_characters:
             raise ModelError("the answer is too long")
-        return Reply(text, str(function.get("name")), arguments) if call else Reply(text)
+        return Reply(text, str(function.get("name")), arguments, tokens) if call else Reply(text, tokens=tokens)
+
+
+def _tokens(part: dict) -> dict[str, int] | None:
+    counts = {"read": part.get("prompt_eval_count"), "written": part.get("eval_count")}
+    return counts if all(type(n) is int for n in counts.values()) else None

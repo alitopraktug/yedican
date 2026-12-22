@@ -328,6 +328,17 @@ def say(text="", done=False, **more):
 def test_an_answer_arrives_in_parts(ollama):
     ollama.parts = [say("Hel"), say("lo"), say(done=True)]
     assert ask(ollama) == Reply("Hello")
+
+
+def test_the_tokens_of_a_decision_are_recorded_if_the_model_counts_them(conn, dsn, workspace, ollama):
+    ollama.parts = [say("Hello"), say(done=True) | {"prompt_eval_count": 120, "eval_count": 7}]
+    assert ask(ollama).tokens == {"read": 120, "written": 7}
+    run_id = start(conn)
+    worker(dsn, workspace, Script(ask(ollama))).run_once()
+    assert step_rows(conn, run_id)[0]["output"] == {"answer": "Hello", "tokens": {"read": 120, "written": 7}}
+
+    ollama.parts = [say("Hello"), say(done=True) | {"prompt_eval_count": "many", "eval_count": 7}]
+    assert ask(ollama).tokens is None
     path, body = ollama.requests[0]
     assert path == "/api/chat"
     assert (body["model"], body["tools"], body["messages"][0]["content"]) == ("m", [{"type": "function"}], "hi")
