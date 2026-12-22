@@ -75,3 +75,11 @@ Found by reading only, not reproduced:
   Gemini's reducer: 6 of 11 ended in a different state than the engine's. The invented data had the same mistakes, so
   Gemini's own tests could not show it.
 - While exporting, Claude found that a run which failed for good was logged as a lost lease. Fixed, with a test.
+
+## 2026-12-22: phase 2, sandbox
+
+- Claude wrote the sandbox and its escape tests. All tests passed the first time, so Claude removed the protections one
+  by one in copies. Two were not noticed (shared memory, log driver) and the file limits only by accident. Tests were
+  added for all three.
+- Claude added a time limit for steps outside the sandbox, the gap left open in phase 1.
+- Gemini's list of sandbox checks had not arrived yet.

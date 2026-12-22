@@ -63,11 +63,14 @@ def _describe(e: Exception) -> dict:
 class Worker:
     def __init__(self, dsn: str, handlers: dict[str, Handler], *, worker_id: str | None = None,
                  lease_s: float = 15, max_failures: int = 3, max_crashes: int = 5,
-                 retry_delay_s: float = 0.5, reconnect_delay_s: float = 1):
+                 retry_delay_s: float = 0.5, reconnect_delay_s: float = 1, step_timeout_s: float = 600,
+                 on_stuck: Callable[[], None] = lambda: None):
         self.dsn, self.handlers = dsn, handlers
         self.worker_id = worker_id or f"worker-{uuid.uuid4().hex[:8]}"
         self.lease_s, self.max_failures, self.max_crashes = lease_s, max_failures, max_crashes
         self.retry_delay_s, self.reconnect_delay_s = retry_delay_s, reconnect_delay_s
+        self.step_timeout_s, self.on_stuck = step_timeout_s, on_stuck
+        self._handler_started: float | None = None
         self.conn: psycopg.Connection[store.Row] | None = None
         self._stop = threading.Event()
 
@@ -124,9 +127,12 @@ class Worker:
             handler = self.handlers.get(step["name"])
             if handler is None:
                 raise LookupError(f"no handler named {step['name']!r}")
+            self._handler_started = time.monotonic()
             output = handler(ctx)
         except Exception as e:  # noqa: BLE001 - any handler error becomes a recorded failure
             error = e
+        finally:
+            self._handler_started = None
         if lease.lost:
             raise store.LeaseLost(claim.run_id)  # the handler may have stopped early: do not trust its output
         if error is None:
@@ -143,6 +149,13 @@ class Worker:
     def _heartbeat(self, claim: store.Claim, lease: Lease, done: threading.Event) -> None:
         conn, pause = None, self.lease_s / 3
         while not done.wait(pause) and not lease.lost:
+            started = self._handler_started
+            if started is not None and time.monotonic() - started > self.step_timeout_s:
+                # A thread cannot be stopped from outside, but we can let the run go. It counts as a crash.
+                log.error("%s: a step of run %s is stuck, giving it up", self.worker_id, claim.run_id)
+                lease.give_up()
+                self.on_stuck()
+                break
             try:
                 conn = conn or store.connect(self.dsn)
                 asked_at = time.monotonic()
@@ -167,12 +180,14 @@ def main() -> None:
     p.add_argument("--id")
     p.add_argument("--lease", type=float, default=15)
     p.add_argument("--max-crashes", type=int, default=5)
+    p.add_argument("--step-timeout", type=float, default=600)
     a = p.parse_args()
     logging.basicConfig(level=logging.INFO)
     module, name = a.handlers.split(":")
     handlers = getattr(importlib.import_module(module), name)
     Worker(os.environ["DATABASE_URL"], handlers, worker_id=a.id, lease_s=a.lease,
-           max_crashes=a.max_crashes).run_forever()
+           max_crashes=a.max_crashes, step_timeout_s=a.step_timeout,
+           on_stuck=lambda: os._exit(70)).run_forever()  # whoever started the worker starts a new one
 
 
 if __name__ == "__main__":
