@@ -68,7 +68,7 @@ test("every event and every run has a readable description", () => {
   }
   const lost = recording("worker_lost_and_resumed");
   assert.equal(describeRun(lost.final.run, lost.final.steps, lost.events),
-    "All steps finished, although 1 worker was lost on the way. Only delete_files had to run again.");
+    "All steps finished, although 1 worker was lost on the way. Only pay_refund had to run again.");
 });
 
 function follow(client: ReturnType<typeof createDemoClient>): Promise<RunEvent[]> {

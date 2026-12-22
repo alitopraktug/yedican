@@ -201,12 +201,13 @@ def make_handlers(model: Model, workspace: Workspace, tools: dict[str, Tool] | N
             offered = {}  # the model can only answer now, so a run always ends
         reply = model(_messages(goal, past, workspace.names(), last=not offered),
                       [t.schema(k) for k, t in offered.items()], lambda: ctx.lease.lost)
+        used = {"tokens": reply.tokens} if reply.tokens else {}
         if reply.tool is None or not offered:
             if not reply.text.strip():
                 raise ValueError("the model gave neither an answer nor a tool call")
-            return {"answer": reply.text.strip()}
+            return {"answer": reply.text.strip()} | used
 
-        output = {"text": reply.text, "tool": reply.tool, "arguments": reply.arguments}
+        output = {"text": reply.text, "tool": reply.tool, "arguments": reply.arguments} | used
         again = {"kind": "llm", "name": "agent", "input": ctx.input, "cost": ctx.cost}
         try:
             tool, arguments = _check_call(offered, reply.tool, reply.arguments)

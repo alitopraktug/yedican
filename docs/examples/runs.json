@@ -1,78 +1,90 @@
 [
  {
-  "scenario": "success",
+  "scenario": "waiting_approval",
   "initial": {
    "run": {
-    "id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
-    "name": "success",
+    "id": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e",
+    "name": "Refund for order A-1055",
     "status": "queued",
-    "created_at": "2026-12-22T16:47:30.415863+00:00",
+    "created_at": "2026-12-22T17:04:26.562055+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
     "attempt": 0,
     "cost_used": 0.0,
-    "cost_limit": 10.0,
+    "cost_limit": null,
     "last_seq": 1,
     "error": null
    },
    "steps": [
     {
-     "id": "f9baa236-39e8-4b65-8232-146e65f5b978",
-     "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
+     "id": "87b44c3f-9d04-48f3-ada8-b537b5c9783e",
+     "run_id": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e",
      "index": 0,
      "kind": "llm",
-     "name": "plan",
+     "name": "read_request",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "goal": "tidy up"
+      "message": "My lamp arrived broken. I want my 49.90 back."
      },
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63:0",
+     "idempotency_key": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e:0",
      "approval": null
     },
     {
-     "id": "c328ce0e-bbb2-4f08-81a0-b83a1fc78e5f",
-     "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
+     "id": "20655c4c-2ddc-4334-a055-596bf67c4222",
+     "run_id": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e",
      "index": 1,
      "kind": "tool",
-     "name": "delete_files",
+     "name": "pay_refund",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "path": "/tmp/old"
+      "to": "the customer's card",
+      "amount": 49.9
      },
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63:1",
-     "approval": null
+     "idempotency_key": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e:1",
+     "approval": {
+      "risk": "high",
+      "reason": null,
+      "summary": "Pay 49.90 back to the customer",
+      "decision": null,
+      "decided_at": null,
+      "decided_by": null,
+      "expires_at": null,
+      "requested_at": null
+     }
     },
     {
-     "id": "6de0f835-7f7d-4417-841f-e2e3a15be477",
-     "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
+     "id": "032308c9-5a9e-4328-8fe7-bc6a81eddcb1",
+     "run_id": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e",
      "index": 2,
-     "kind": "code",
-     "name": "report",
+     "kind": "llm",
+     "name": "write_reply",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
-     "input": null,
+     "input": {
+      "tone": "friendly"
+     },
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63:2",
+     "idempotency_key": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e:2",
      "approval": null
     }
    ]
@@ -80,28 +92,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
+    "run_id": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T16:47:30.419276+00:00",
+    "at": "2026-12-22T17:04:26.565489+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
+    "run_id": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T16:47:30.423341+00:00",
+    "at": "2026-12-22T17:04:26.568123+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
-    "step_id": "f9baa236-39e8-4b65-8232-146e65f5b978",
+    "run_id": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e",
+    "step_id": "87b44c3f-9d04-48f3-ada8-b537b5c9783e",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.426176+00:00",
+    "at": "2026-12-22T17:04:26.570023+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -109,10 +121,10 @@
    },
    {
     "seq": 4,
-    "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
-    "step_id": "f9baa236-39e8-4b65-8232-146e65f5b978",
+    "run_id": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e",
+    "step_id": "87b44c3f-9d04-48f3-ada8-b537b5c9783e",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.427588+00:00",
+    "at": "2026-12-22T17:04:26.571208+00:00",
     "data": {
      "cost": 2.0,
      "cost_used": 2.0
@@ -120,691 +132,112 @@
    },
    {
     "seq": 5,
-    "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
-    "step_id": "c328ce0e-bbb2-4f08-81a0-b83a1fc78e5f",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.430126+00:00",
+    "run_id": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e",
+    "step_id": "20655c4c-2ddc-4334-a055-596bf67c4222",
+    "type": "approval_requested",
+    "at": "2026-12-22T17:04:26.572747+00:00",
     "data": {
-     "attempt": 1,
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 6,
-    "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
-    "step_id": "c328ce0e-bbb2-4f08-81a0-b83a1fc78e5f",
-    "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.431466+00:00",
-    "data": {
-     "cost": 1.0,
-     "cost_used": 3.0
-    }
-   },
-   {
-    "seq": 7,
-    "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
-    "step_id": "6de0f835-7f7d-4417-841f-e2e3a15be477",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.433108+00:00",
-    "data": {
-     "attempt": 1,
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 8,
-    "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
-    "step_id": "6de0f835-7f7d-4417-841f-e2e3a15be477",
-    "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.434442+00:00",
-    "data": {
-     "cost": 0.5,
-     "cost_used": 3.5
-    }
-   },
-   {
-    "seq": 9,
-    "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
-    "step_id": null,
-    "type": "run_finished",
-    "at": "2026-12-22T16:47:30.436142+00:00",
-    "data": {
-     "error": null,
-     "status": "succeeded"
+     "approval": {
+      "risk": "high",
+      "reason": null,
+      "summary": "Pay 49.90 back to the customer",
+      "decision": null,
+      "decided_at": null,
+      "decided_by": null,
+      "expires_at": "2026-12-22T17:14:26.572145+00:00",
+      "requested_at": "2026-12-22T17:04:26.572145+00:00"
+     }
     }
    }
   ],
   "final": {
    "run": {
-    "id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
-    "name": "success",
-    "status": "succeeded",
-    "created_at": "2026-12-22T16:47:30.415863+00:00",
-    "started_at": "2026-12-22T16:47:30.422707+00:00",
-    "finished_at": "2026-12-22T16:47:30.435536+00:00",
-    "worker_id": null,
-    "attempt": 1,
-    "cost_used": 3.5,
-    "cost_limit": 10.0,
-    "last_seq": 9,
-    "error": null
-   },
-   "steps": [
-    {
-     "id": "f9baa236-39e8-4b65-8232-146e65f5b978",
-     "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
-     "index": 0,
-     "kind": "llm",
-     "name": "plan",
-     "status": "succeeded",
-     "attempt": 1,
-     "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.425231+00:00",
-     "finished_at": "2026-12-22T16:47:30.427182+00:00",
-     "input": {
-      "goal": "tidy up"
-     },
-     "output": {
-      "result": "plan done"
-     },
-     "error": null,
-     "cost": 2.0,
-     "idempotency_key": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63:0",
-     "approval": null
-    },
-    {
-     "id": "c328ce0e-bbb2-4f08-81a0-b83a1fc78e5f",
-     "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
-     "index": 1,
-     "kind": "tool",
-     "name": "delete_files",
-     "status": "succeeded",
-     "attempt": 1,
-     "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.429106+00:00",
-     "finished_at": "2026-12-22T16:47:30.430929+00:00",
-     "input": {
-      "path": "/tmp/old"
-     },
-     "output": {
-      "result": "delete_files done"
-     },
-     "error": null,
-     "cost": 1.0,
-     "idempotency_key": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63:1",
-     "approval": null
-    },
-    {
-     "id": "6de0f835-7f7d-4417-841f-e2e3a15be477",
-     "run_id": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63",
-     "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "succeeded",
-     "attempt": 1,
-     "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.432478+00:00",
-     "finished_at": "2026-12-22T16:47:30.434012+00:00",
-     "input": null,
-     "output": {
-      "result": "report done"
-     },
-     "error": null,
-     "cost": 0.5,
-     "idempotency_key": "0e0186f4-41d2-4576-b44f-5efb9e6ddf63:2",
-     "approval": null
-    }
-   ]
-  }
- },
- {
-  "scenario": "retry_after_failure",
-  "initial": {
-   "run": {
-    "id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-    "name": "retry after failure",
-    "status": "queued",
-    "created_at": "2026-12-22T16:47:30.438310+00:00",
-    "started_at": null,
+    "id": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e",
+    "name": "Refund for order A-1055",
+    "status": "waiting_approval",
+    "created_at": "2026-12-22T17:04:26.562055+00:00",
+    "started_at": "2026-12-22T17:04:26.567731+00:00",
     "finished_at": null,
     "worker_id": null,
-    "attempt": 0,
-    "cost_used": 0.0,
-    "cost_limit": 10.0,
-    "last_seq": 1,
-    "error": null
-   },
-   "steps": [
-    {
-     "id": "20bd03dc-151a-49bb-9777-9d540e2d373b",
-     "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-     "index": 0,
-     "kind": "llm",
-     "name": "plan",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "goal": "tidy up"
-     },
-     "output": null,
-     "error": null,
-     "cost": 2.0,
-     "idempotency_key": "740e19ff-1773-4aea-86e9-fb07ae6216bc:0",
-     "approval": null
-    },
-    {
-     "id": "c036cd7e-2c77-4189-a316-f6623a6b2edb",
-     "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-     "index": 1,
-     "kind": "tool",
-     "name": "delete_files",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "path": "/tmp/old"
-     },
-     "output": null,
-     "error": null,
-     "cost": 1.0,
-     "idempotency_key": "740e19ff-1773-4aea-86e9-fb07ae6216bc:1",
-     "approval": null
-    },
-    {
-     "id": "086df6ba-61ab-40ac-bb5c-46a78a1d189e",
-     "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-     "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": null,
-     "output": null,
-     "error": null,
-     "cost": 0.5,
-     "idempotency_key": "740e19ff-1773-4aea-86e9-fb07ae6216bc:2",
-     "approval": null
-    }
-   ]
-  },
-  "events": [
-   {
-    "seq": 1,
-    "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-    "step_id": null,
-    "type": "run_queued",
-    "at": "2026-12-22T16:47:30.440259+00:00",
-    "data": {}
-   },
-   {
-    "seq": 2,
-    "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-    "step_id": null,
-    "type": "run_started",
-    "at": "2026-12-22T16:47:30.442313+00:00",
-    "data": {
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 3,
-    "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-    "step_id": "20bd03dc-151a-49bb-9777-9d540e2d373b",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.444318+00:00",
-    "data": {
-     "attempt": 1,
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 4,
-    "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-    "step_id": "20bd03dc-151a-49bb-9777-9d540e2d373b",
-    "type": "step_failed",
-    "at": "2026-12-22T16:47:30.445820+00:00",
-    "data": {
-     "error": {
-      "code": "TimeoutError",
-      "message": "the service did not answer"
-     },
-     "will_retry": true
-    }
-   },
-   {
-    "seq": 5,
-    "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-    "step_id": "20bd03dc-151a-49bb-9777-9d540e2d373b",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.447541+00:00",
-    "data": {
-     "attempt": 2,
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 6,
-    "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-    "step_id": "20bd03dc-151a-49bb-9777-9d540e2d373b",
-    "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.454737+00:00",
-    "data": {
-     "cost": 2.0,
-     "cost_used": 4.0
-    }
-   },
-   {
-    "seq": 7,
-    "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-    "step_id": "c036cd7e-2c77-4189-a316-f6623a6b2edb",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.456440+00:00",
-    "data": {
-     "attempt": 1,
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 8,
-    "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-    "step_id": "c036cd7e-2c77-4189-a316-f6623a6b2edb",
-    "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.457535+00:00",
-    "data": {
-     "cost": 1.0,
-     "cost_used": 5.0
-    }
-   },
-   {
-    "seq": 9,
-    "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-    "step_id": "086df6ba-61ab-40ac-bb5c-46a78a1d189e",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.458828+00:00",
-    "data": {
-     "attempt": 1,
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 10,
-    "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-    "step_id": "086df6ba-61ab-40ac-bb5c-46a78a1d189e",
-    "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.459804+00:00",
-    "data": {
-     "cost": 0.5,
-     "cost_used": 5.5
-    }
-   },
-   {
-    "seq": 11,
-    "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-    "step_id": null,
-    "type": "run_finished",
-    "at": "2026-12-22T16:47:30.461324+00:00",
-    "data": {
-     "error": null,
-     "status": "succeeded"
-    }
-   }
-  ],
-  "final": {
-   "run": {
-    "id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
-    "name": "retry after failure",
-    "status": "succeeded",
-    "created_at": "2026-12-22T16:47:30.438310+00:00",
-    "started_at": "2026-12-22T16:47:30.441908+00:00",
-    "finished_at": "2026-12-22T16:47:30.460723+00:00",
-    "worker_id": null,
     "attempt": 1,
-    "cost_used": 5.5,
-    "cost_limit": 10.0,
-    "last_seq": 11,
+    "cost_used": 2.0,
+    "cost_limit": null,
+    "last_seq": 5,
     "error": null
    },
    "steps": [
     {
-     "id": "20bd03dc-151a-49bb-9777-9d540e2d373b",
-     "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
+     "id": "87b44c3f-9d04-48f3-ada8-b537b5c9783e",
+     "run_id": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e",
      "index": 0,
      "kind": "llm",
-     "name": "plan",
+     "name": "read_request",
      "status": "succeeded",
-     "attempt": 2,
+     "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.443483+00:00",
-     "finished_at": "2026-12-22T16:47:30.454283+00:00",
+     "started_at": "2026-12-22T17:04:26.569352+00:00",
+     "finished_at": "2026-12-22T17:04:26.570783+00:00",
      "input": {
-      "goal": "tidy up"
+      "message": "My lamp arrived broken. I want my 49.90 back."
      },
      "output": {
-      "result": "plan done"
+      "why": "arrived broken",
+      "wants": "refund",
+      "amount": 49.9
      },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "740e19ff-1773-4aea-86e9-fb07ae6216bc:0",
+     "idempotency_key": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e:0",
      "approval": null
     },
     {
-     "id": "c036cd7e-2c77-4189-a316-f6623a6b2edb",
-     "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
+     "id": "20655c4c-2ddc-4334-a055-596bf67c4222",
+     "run_id": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e",
      "index": 1,
      "kind": "tool",
-     "name": "delete_files",
-     "status": "succeeded",
-     "attempt": 1,
-     "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.455862+00:00",
-     "finished_at": "2026-12-22T16:47:30.457220+00:00",
+     "name": "pay_refund",
+     "status": "waiting_approval",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
      "input": {
-      "path": "/tmp/old"
+      "to": "the customer's card",
+      "amount": 49.9
      },
-     "output": {
-      "result": "delete_files done"
-     },
+     "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "740e19ff-1773-4aea-86e9-fb07ae6216bc:1",
-     "approval": null
+     "idempotency_key": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e:1",
+     "approval": {
+      "risk": "high",
+      "reason": null,
+      "summary": "Pay 49.90 back to the customer",
+      "decision": null,
+      "decided_at": null,
+      "decided_by": null,
+      "expires_at": "2026-12-22T17:14:26.572145+00:00",
+      "requested_at": "2026-12-22T17:04:26.572145+00:00"
+     }
     },
     {
-     "id": "086df6ba-61ab-40ac-bb5c-46a78a1d189e",
-     "run_id": "740e19ff-1773-4aea-86e9-fb07ae6216bc",
+     "id": "032308c9-5a9e-4328-8fe7-bc6a81eddcb1",
+     "run_id": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e",
      "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "succeeded",
-     "attempt": 1,
-     "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.458368+00:00",
-     "finished_at": "2026-12-22T16:47:30.459439+00:00",
-     "input": null,
-     "output": {
-      "result": "report done"
-     },
-     "error": null,
-     "cost": 0.5,
-     "idempotency_key": "740e19ff-1773-4aea-86e9-fb07ae6216bc:2",
-     "approval": null
-    }
-   ]
-  }
- },
- {
-  "scenario": "failed",
-  "initial": {
-   "run": {
-    "id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-    "name": "failed",
-    "status": "queued",
-    "created_at": "2026-12-22T16:47:30.462443+00:00",
-    "started_at": null,
-    "finished_at": null,
-    "worker_id": null,
-    "attempt": 0,
-    "cost_used": 0.0,
-    "cost_limit": 10.0,
-    "last_seq": 1,
-    "error": null
-   },
-   "steps": [
-    {
-     "id": "2d1e9fbf-d295-48e9-87a7-5119c3c5834a",
-     "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-     "index": 0,
      "kind": "llm",
-     "name": "plan",
+     "name": "write_reply",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "goal": "tidy up"
+      "tone": "friendly"
      },
-     "output": null,
-     "error": null,
-     "cost": 2.0,
-     "idempotency_key": "6083e7e0-4c18-44a5-a80d-f4475aead53b:0",
-     "approval": null
-    },
-    {
-     "id": "4925777e-feef-483f-a331-5d5d24b849ea",
-     "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-     "index": 1,
-     "kind": "tool",
-     "name": "delete_files",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "path": "/tmp/old"
-     },
-     "output": null,
-     "error": null,
-     "cost": 1.0,
-     "idempotency_key": "6083e7e0-4c18-44a5-a80d-f4475aead53b:1",
-     "approval": null
-    },
-    {
-     "id": "e3590d65-d52c-45f0-9405-738959f40f3b",
-     "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-     "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": null,
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "6083e7e0-4c18-44a5-a80d-f4475aead53b:2",
-     "approval": null
-    }
-   ]
-  },
-  "events": [
-   {
-    "seq": 1,
-    "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-    "step_id": null,
-    "type": "run_queued",
-    "at": "2026-12-22T16:47:30.463810+00:00",
-    "data": {}
-   },
-   {
-    "seq": 2,
-    "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-    "step_id": null,
-    "type": "run_started",
-    "at": "2026-12-22T16:47:30.465849+00:00",
-    "data": {
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 3,
-    "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-    "step_id": "2d1e9fbf-d295-48e9-87a7-5119c3c5834a",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.467321+00:00",
-    "data": {
-     "attempt": 1,
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 4,
-    "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-    "step_id": "2d1e9fbf-d295-48e9-87a7-5119c3c5834a",
-    "type": "step_failed",
-    "at": "2026-12-22T16:47:30.468460+00:00",
-    "data": {
-     "error": {
-      "code": "TimeoutError",
-      "message": "the service did not answer"
-     },
-     "will_retry": true
-    }
-   },
-   {
-    "seq": 5,
-    "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-    "step_id": "2d1e9fbf-d295-48e9-87a7-5119c3c5834a",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.469874+00:00",
-    "data": {
-     "attempt": 2,
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 6,
-    "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-    "step_id": "2d1e9fbf-d295-48e9-87a7-5119c3c5834a",
-    "type": "step_failed",
-    "at": "2026-12-22T16:47:30.470834+00:00",
-    "data": {
-     "error": {
-      "code": "TimeoutError",
-      "message": "the service did not answer"
-     },
-     "will_retry": true
-    }
-   },
-   {
-    "seq": 7,
-    "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-    "step_id": "2d1e9fbf-d295-48e9-87a7-5119c3c5834a",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.472069+00:00",
-    "data": {
-     "attempt": 3,
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 8,
-    "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-    "step_id": "2d1e9fbf-d295-48e9-87a7-5119c3c5834a",
-    "type": "step_failed",
-    "at": "2026-12-22T16:47:30.473437+00:00",
-    "data": {
-     "error": {
-      "code": "TimeoutError",
-      "message": "the service did not answer"
-     },
-     "will_retry": false
-    }
-   },
-   {
-    "seq": 9,
-    "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-    "step_id": null,
-    "type": "run_finished",
-    "at": "2026-12-22T16:47:30.474164+00:00",
-    "data": {
-     "error": {
-      "code": "TimeoutError",
-      "message": "the service did not answer"
-     },
-     "status": "failed"
-    }
-   }
-  ],
-  "final": {
-   "run": {
-    "id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-    "name": "failed",
-    "status": "failed",
-    "created_at": "2026-12-22T16:47:30.462443+00:00",
-    "started_at": "2026-12-22T16:47:30.465365+00:00",
-    "finished_at": "2026-12-22T16:47:30.473615+00:00",
-    "worker_id": null,
-    "attempt": 1,
-    "cost_used": 6.0,
-    "cost_limit": 10.0,
-    "last_seq": 9,
-    "error": {
-     "code": "TimeoutError",
-     "message": "the service did not answer"
-    }
-   },
-   "steps": [
-    {
-     "id": "2d1e9fbf-d295-48e9-87a7-5119c3c5834a",
-     "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-     "index": 0,
-     "kind": "llm",
-     "name": "plan",
-     "status": "failed",
-     "attempt": 3,
-     "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.466789+00:00",
-     "finished_at": "2026-12-22T16:47:30.473121+00:00",
-     "input": {
-      "goal": "tidy up"
-     },
-     "output": null,
-     "error": {
-      "code": "TimeoutError",
-      "message": "the service did not answer"
-     },
-     "cost": 2.0,
-     "idempotency_key": "6083e7e0-4c18-44a5-a80d-f4475aead53b:0",
-     "approval": null
-    },
-    {
-     "id": "4925777e-feef-483f-a331-5d5d24b849ea",
-     "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-     "index": 1,
-     "kind": "tool",
-     "name": "delete_files",
-     "status": "cancelled",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "path": "/tmp/old"
-     },
-     "output": null,
-     "error": null,
-     "cost": 1.0,
-     "idempotency_key": "6083e7e0-4c18-44a5-a80d-f4475aead53b:1",
-     "approval": null
-    },
-    {
-     "id": "e3590d65-d52c-45f0-9405-738959f40f3b",
-     "run_id": "6083e7e0-4c18-44a5-a80d-f4475aead53b",
-     "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "cancelled",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": null,
-     "output": null,
-     "error": null,
-     "cost": 0.5,
-     "idempotency_key": "6083e7e0-4c18-44a5-a80d-f4475aead53b:2",
+     "idempotency_key": "ddf14f2d-5a2a-4941-ade0-f0577f21e46e:2",
      "approval": null
     }
    ]
@@ -814,10 +247,10 @@
   "scenario": "worker_lost_and_resumed",
   "initial": {
    "run": {
-    "id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
-    "name": "worker lost and resumed",
+    "id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
+    "name": "Refund for order A-1054",
     "status": "queued",
-    "created_at": "2026-12-22T16:47:30.475557+00:00",
+    "created_at": "2026-12-22T17:04:26.573754+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -829,61 +262,64 @@
    },
    "steps": [
     {
-     "id": "a8713ee6-bd61-4c13-9b19-ff1992e10487",
-     "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
+     "id": "1bfabfe1-e3b4-4c2b-bb6a-281bbb647041",
+     "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
      "index": 0,
      "kind": "llm",
-     "name": "plan",
+     "name": "read_request",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "goal": "tidy up"
+      "message": "My lamp arrived broken. I want my 49.90 back."
      },
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "537ca844-a3ef-40fd-9915-1037cb289a2d:0",
+     "idempotency_key": "bff7c4d5-aada-453c-aa32-07fb5322b86e:0",
      "approval": null
     },
     {
-     "id": "f228b015-95b1-4134-9ec8-4af4f89730e3",
-     "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
+     "id": "9aca27d8-d321-47ed-be69-c25e5c27d979",
+     "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
      "index": 1,
      "kind": "tool",
-     "name": "delete_files",
+     "name": "pay_refund",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "path": "/tmp/old"
+      "to": "the customer's card",
+      "amount": 49.9
      },
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "537ca844-a3ef-40fd-9915-1037cb289a2d:1",
+     "idempotency_key": "bff7c4d5-aada-453c-aa32-07fb5322b86e:1",
      "approval": null
     },
     {
-     "id": "2fd072de-b6f5-41b5-a1ba-5348e93e62f7",
-     "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
+     "id": "6f931952-4dcf-4e96-9bbc-2f1ed5c2d007",
+     "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
      "index": 2,
-     "kind": "code",
-     "name": "report",
+     "kind": "llm",
+     "name": "write_reply",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
-     "input": null,
+     "input": {
+      "tone": "friendly"
+     },
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "537ca844-a3ef-40fd-9915-1037cb289a2d:2",
+     "idempotency_key": "bff7c4d5-aada-453c-aa32-07fb5322b86e:2",
      "approval": null
     }
    ]
@@ -891,28 +327,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
+    "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T16:47:30.476732+00:00",
+    "at": "2026-12-22T17:04:26.575061+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
+    "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T16:47:30.478455+00:00",
+    "at": "2026-12-22T17:04:26.576453+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
-    "step_id": "a8713ee6-bd61-4c13-9b19-ff1992e10487",
+    "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
+    "step_id": "1bfabfe1-e3b4-4c2b-bb6a-281bbb647041",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.479791+00:00",
+    "at": "2026-12-22T17:04:26.577659+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -920,10 +356,10 @@
    },
    {
     "seq": 4,
-    "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
-    "step_id": "a8713ee6-bd61-4c13-9b19-ff1992e10487",
+    "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
+    "step_id": "1bfabfe1-e3b4-4c2b-bb6a-281bbb647041",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.480840+00:00",
+    "at": "2026-12-22T17:04:26.578472+00:00",
     "data": {
      "cost": 2.0,
      "cost_used": 2.0
@@ -931,10 +367,10 @@
    },
    {
     "seq": 5,
-    "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
-    "step_id": "f228b015-95b1-4134-9ec8-4af4f89730e3",
+    "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
+    "step_id": "9aca27d8-d321-47ed-be69-c25e5c27d979",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.481865+00:00",
+    "at": "2026-12-22T17:04:26.579991+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -942,20 +378,20 @@
    },
    {
     "seq": 6,
-    "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
+    "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
     "step_id": null,
     "type": "worker_lost",
-    "at": "2026-12-22T16:47:30.483970+00:00",
+    "at": "2026-12-22T17:04:26.581494+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 7,
-    "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
+    "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T16:47:30.484819+00:00",
+    "at": "2026-12-22T17:04:26.582284+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-b",
@@ -964,10 +400,10 @@
    },
    {
     "seq": 8,
-    "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
-    "step_id": "f228b015-95b1-4134-9ec8-4af4f89730e3",
+    "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
+    "step_id": "9aca27d8-d321-47ed-be69-c25e5c27d979",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.485990+00:00",
+    "at": "2026-12-22T17:04:26.583585+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-b"
@@ -975,10 +411,10 @@
    },
    {
     "seq": 9,
-    "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
-    "step_id": "f228b015-95b1-4134-9ec8-4af4f89730e3",
+    "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
+    "step_id": "9aca27d8-d321-47ed-be69-c25e5c27d979",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.486820+00:00",
+    "at": "2026-12-22T17:04:26.584441+00:00",
     "data": {
      "cost": 1.0,
      "cost_used": 4.0
@@ -986,10 +422,10 @@
    },
    {
     "seq": 10,
-    "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
-    "step_id": "2fd072de-b6f5-41b5-a1ba-5348e93e62f7",
+    "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
+    "step_id": "6f931952-4dcf-4e96-9bbc-2f1ed5c2d007",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.487925+00:00",
+    "at": "2026-12-22T17:04:26.585687+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-b"
@@ -997,10 +433,10 @@
    },
    {
     "seq": 11,
-    "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
-    "step_id": "2fd072de-b6f5-41b5-a1ba-5348e93e62f7",
+    "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
+    "step_id": "6f931952-4dcf-4e96-9bbc-2f1ed5c2d007",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.489078+00:00",
+    "at": "2026-12-22T17:04:26.586519+00:00",
     "data": {
      "cost": 0.5,
      "cost_used": 4.5
@@ -1008,10 +444,10 @@
    },
    {
     "seq": 12,
-    "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
+    "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T16:47:30.490345+00:00",
+    "at": "2026-12-22T17:04:26.588183+00:00",
     "data": {
      "error": null,
      "status": "succeeded"
@@ -1020,12 +456,12 @@
   ],
   "final": {
    "run": {
-    "id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
-    "name": "worker lost and resumed",
+    "id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
+    "name": "Refund for order A-1054",
     "status": "succeeded",
-    "created_at": "2026-12-22T16:47:30.475557+00:00",
-    "started_at": "2026-12-22T16:47:30.478161+00:00",
-    "finished_at": "2026-12-22T16:47:30.489880+00:00",
+    "created_at": "2026-12-22T17:04:26.573754+00:00",
+    "started_at": "2026-12-22T17:04:26.576162+00:00",
+    "finished_at": "2026-12-22T17:04:26.587538+00:00",
     "worker_id": null,
     "attempt": 2,
     "cost_used": 4.5,
@@ -1035,67 +471,73 @@
    },
    "steps": [
     {
-     "id": "a8713ee6-bd61-4c13-9b19-ff1992e10487",
-     "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
+     "id": "1bfabfe1-e3b4-4c2b-bb6a-281bbb647041",
+     "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
      "index": 0,
      "kind": "llm",
-     "name": "plan",
+     "name": "read_request",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.479233+00:00",
-     "finished_at": "2026-12-22T16:47:30.480505+00:00",
+     "started_at": "2026-12-22T17:04:26.577216+00:00",
+     "finished_at": "2026-12-22T17:04:26.578207+00:00",
      "input": {
-      "goal": "tidy up"
+      "message": "My lamp arrived broken. I want my 49.90 back."
      },
      "output": {
-      "result": "plan done"
+      "why": "arrived broken",
+      "wants": "refund",
+      "amount": 49.9
      },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "537ca844-a3ef-40fd-9915-1037cb289a2d:0",
+     "idempotency_key": "bff7c4d5-aada-453c-aa32-07fb5322b86e:0",
      "approval": null
     },
     {
-     "id": "f228b015-95b1-4134-9ec8-4af4f89730e3",
-     "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
+     "id": "9aca27d8-d321-47ed-be69-c25e5c27d979",
+     "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
      "index": 1,
      "kind": "tool",
-     "name": "delete_files",
+     "name": "pay_refund",
      "status": "succeeded",
      "attempt": 2,
      "worker_id": "worker-b",
-     "started_at": "2026-12-22T16:47:30.481420+00:00",
-     "finished_at": "2026-12-22T16:47:30.486513+00:00",
+     "started_at": "2026-12-22T17:04:26.579352+00:00",
+     "finished_at": "2026-12-22T17:04:26.584199+00:00",
      "input": {
-      "path": "/tmp/old"
+      "to": "the customer's card",
+      "amount": 49.9
      },
      "output": {
-      "result": "delete_files done"
+      "paid": 49.9,
+      "reference": "R-7731"
      },
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "537ca844-a3ef-40fd-9915-1037cb289a2d:1",
+     "idempotency_key": "bff7c4d5-aada-453c-aa32-07fb5322b86e:1",
      "approval": null
     },
     {
-     "id": "2fd072de-b6f5-41b5-a1ba-5348e93e62f7",
-     "run_id": "537ca844-a3ef-40fd-9915-1037cb289a2d",
+     "id": "6f931952-4dcf-4e96-9bbc-2f1ed5c2d007",
+     "run_id": "bff7c4d5-aada-453c-aa32-07fb5322b86e",
      "index": 2,
-     "kind": "code",
-     "name": "report",
+     "kind": "llm",
+     "name": "write_reply",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-b",
-     "started_at": "2026-12-22T16:47:30.487433+00:00",
-     "finished_at": "2026-12-22T16:47:30.488775+00:00",
-     "input": null,
+     "started_at": "2026-12-22T17:04:26.585190+00:00",
+     "finished_at": "2026-12-22T17:04:26.586210+00:00",
+     "input": {
+      "tone": "friendly"
+     },
      "output": {
-      "result": "report done"
+      "text": "Sorry about the lamp! We have paid the 49.90 back to your card."
      },
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "537ca844-a3ef-40fd-9915-1037cb289a2d:2",
+     "idempotency_key": "bff7c4d5-aada-453c-aa32-07fb5322b86e:2",
      "approval": null
     }
    ]
@@ -1105,10 +547,10 @@
   "scenario": "handed_over",
   "initial": {
    "run": {
-    "id": "d5146d0b-9862-474a-927a-d101385e33e1",
-    "name": "handed over",
+    "id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
+    "name": "Refund for order A-1053",
     "status": "queued",
-    "created_at": "2026-12-22T16:47:30.491501+00:00",
+    "created_at": "2026-12-22T17:04:26.589265+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -1120,61 +562,64 @@
    },
    "steps": [
     {
-     "id": "56e90faa-c33d-4645-b470-c79862b6ba66",
-     "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
+     "id": "aa57deee-50cc-43bd-9b3d-9201fa4be9a0",
+     "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
      "index": 0,
      "kind": "llm",
-     "name": "plan",
+     "name": "read_request",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "goal": "tidy up"
+      "message": "My lamp arrived broken. I want my 49.90 back."
      },
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "d5146d0b-9862-474a-927a-d101385e33e1:0",
+     "idempotency_key": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78:0",
      "approval": null
     },
     {
-     "id": "c7e76653-6d98-441f-9279-562e160838d0",
-     "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
+     "id": "8639927e-8478-4723-9e61-7579fa84ca0f",
+     "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
      "index": 1,
      "kind": "tool",
-     "name": "delete_files",
+     "name": "pay_refund",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "path": "/tmp/old"
+      "to": "the customer's card",
+      "amount": 49.9
      },
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "d5146d0b-9862-474a-927a-d101385e33e1:1",
+     "idempotency_key": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78:1",
      "approval": null
     },
     {
-     "id": "6c56a486-0dab-4333-9724-38440c4c4b37",
-     "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
+     "id": "555a9818-bf27-460f-8484-b53fb8448c2d",
+     "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
      "index": 2,
-     "kind": "code",
-     "name": "report",
+     "kind": "llm",
+     "name": "write_reply",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
-     "input": null,
+     "input": {
+      "tone": "friendly"
+     },
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "d5146d0b-9862-474a-927a-d101385e33e1:2",
+     "idempotency_key": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78:2",
      "approval": null
     }
    ]
@@ -1182,28 +627,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
+    "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T16:47:30.493168+00:00",
+    "at": "2026-12-22T17:04:26.590676+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
+    "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T16:47:30.495135+00:00",
+    "at": "2026-12-22T17:04:26.592262+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
-    "step_id": "56e90faa-c33d-4645-b470-c79862b6ba66",
+    "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
+    "step_id": "aa57deee-50cc-43bd-9b3d-9201fa4be9a0",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.496494+00:00",
+    "at": "2026-12-22T17:04:26.593594+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -1211,10 +656,10 @@
    },
    {
     "seq": 4,
-    "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
-    "step_id": "56e90faa-c33d-4645-b470-c79862b6ba66",
+    "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
+    "step_id": "aa57deee-50cc-43bd-9b3d-9201fa4be9a0",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.497470+00:00",
+    "at": "2026-12-22T17:04:26.594503+00:00",
     "data": {
      "cost": 2.0,
      "cost_used": 2.0
@@ -1222,10 +667,10 @@
    },
    {
     "seq": 5,
-    "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
+    "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T16:47:30.498950+00:00",
+    "at": "2026-12-22T17:04:26.596285+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-b",
@@ -1234,10 +679,10 @@
    },
    {
     "seq": 6,
-    "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
-    "step_id": "c7e76653-6d98-441f-9279-562e160838d0",
+    "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
+    "step_id": "8639927e-8478-4723-9e61-7579fa84ca0f",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.500294+00:00",
+    "at": "2026-12-22T17:04:26.597476+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-b"
@@ -1245,10 +690,10 @@
    },
    {
     "seq": 7,
-    "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
-    "step_id": "c7e76653-6d98-441f-9279-562e160838d0",
+    "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
+    "step_id": "8639927e-8478-4723-9e61-7579fa84ca0f",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.501486+00:00",
+    "at": "2026-12-22T17:04:26.598365+00:00",
     "data": {
      "cost": 1.0,
      "cost_used": 3.0
@@ -1256,10 +701,10 @@
    },
    {
     "seq": 8,
-    "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
-    "step_id": "6c56a486-0dab-4333-9724-38440c4c4b37",
+    "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
+    "step_id": "555a9818-bf27-460f-8484-b53fb8448c2d",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.502731+00:00",
+    "at": "2026-12-22T17:04:26.599348+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-b"
@@ -1267,10 +712,10 @@
    },
    {
     "seq": 9,
-    "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
-    "step_id": "6c56a486-0dab-4333-9724-38440c4c4b37",
+    "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
+    "step_id": "555a9818-bf27-460f-8484-b53fb8448c2d",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.503617+00:00",
+    "at": "2026-12-22T17:04:26.600107+00:00",
     "data": {
      "cost": 0.5,
      "cost_used": 3.5
@@ -1278,10 +723,10 @@
    },
    {
     "seq": 10,
-    "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
+    "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T16:47:30.504913+00:00",
+    "at": "2026-12-22T17:04:26.601130+00:00",
     "data": {
      "error": null,
      "status": "succeeded"
@@ -1290,12 +735,12 @@
   ],
   "final": {
    "run": {
-    "id": "d5146d0b-9862-474a-927a-d101385e33e1",
-    "name": "handed over",
+    "id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
+    "name": "Refund for order A-1053",
     "status": "succeeded",
-    "created_at": "2026-12-22T16:47:30.491501+00:00",
-    "started_at": "2026-12-22T16:47:30.494817+00:00",
-    "finished_at": "2026-12-22T16:47:30.504405+00:00",
+    "created_at": "2026-12-22T17:04:26.589265+00:00",
+    "started_at": "2026-12-22T17:04:26.591984+00:00",
+    "finished_at": "2026-12-22T17:04:26.600732+00:00",
     "worker_id": null,
     "attempt": 2,
     "cost_used": 3.5,
@@ -1305,155 +750,155 @@
    },
    "steps": [
     {
-     "id": "56e90faa-c33d-4645-b470-c79862b6ba66",
-     "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
+     "id": "aa57deee-50cc-43bd-9b3d-9201fa4be9a0",
+     "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
      "index": 0,
      "kind": "llm",
-     "name": "plan",
+     "name": "read_request",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.496049+00:00",
-     "finished_at": "2026-12-22T16:47:30.497231+00:00",
+     "started_at": "2026-12-22T17:04:26.593072+00:00",
+     "finished_at": "2026-12-22T17:04:26.594229+00:00",
      "input": {
-      "goal": "tidy up"
+      "message": "My lamp arrived broken. I want my 49.90 back."
      },
      "output": {
-      "result": "plan done"
+      "why": "arrived broken",
+      "wants": "refund",
+      "amount": 49.9
      },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "d5146d0b-9862-474a-927a-d101385e33e1:0",
+     "idempotency_key": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78:0",
      "approval": null
     },
     {
-     "id": "c7e76653-6d98-441f-9279-562e160838d0",
-     "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
+     "id": "8639927e-8478-4723-9e61-7579fa84ca0f",
+     "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
      "index": 1,
      "kind": "tool",
-     "name": "delete_files",
+     "name": "pay_refund",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-b",
-     "started_at": "2026-12-22T16:47:30.499634+00:00",
-     "finished_at": "2026-12-22T16:47:30.501173+00:00",
+     "started_at": "2026-12-22T17:04:26.597055+00:00",
+     "finished_at": "2026-12-22T17:04:26.598088+00:00",
      "input": {
-      "path": "/tmp/old"
+      "to": "the customer's card",
+      "amount": 49.9
      },
      "output": {
-      "result": "delete_files done"
+      "paid": 49.9,
+      "reference": "R-7731"
      },
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "d5146d0b-9862-474a-927a-d101385e33e1:1",
+     "idempotency_key": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78:1",
      "approval": null
     },
     {
-     "id": "6c56a486-0dab-4333-9724-38440c4c4b37",
-     "run_id": "d5146d0b-9862-474a-927a-d101385e33e1",
+     "id": "555a9818-bf27-460f-8484-b53fb8448c2d",
+     "run_id": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78",
      "index": 2,
-     "kind": "code",
-     "name": "report",
+     "kind": "llm",
+     "name": "write_reply",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-b",
-     "started_at": "2026-12-22T16:47:30.502274+00:00",
-     "finished_at": "2026-12-22T16:47:30.503350+00:00",
-     "input": null,
+     "started_at": "2026-12-22T17:04:26.598952+00:00",
+     "finished_at": "2026-12-22T17:04:26.599859+00:00",
+     "input": {
+      "tone": "friendly"
+     },
      "output": {
-      "result": "report done"
+      "text": "Sorry about the lamp! We have paid the 49.90 back to your card."
      },
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "d5146d0b-9862-474a-927a-d101385e33e1:2",
+     "idempotency_key": "a0bf7940-d0dc-4dd0-a6a3-70adbfbedd78:2",
      "approval": null
     }
    ]
   }
  },
  {
-  "scenario": "waiting_approval",
+  "scenario": "retry_after_failure",
   "initial": {
    "run": {
-    "id": "4907764b-0582-4b8b-b970-00179f41c492",
-    "name": "waiting approval",
+    "id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
+    "name": "Refund for order A-1052",
     "status": "queued",
-    "created_at": "2026-12-22T16:47:30.506000+00:00",
+    "created_at": "2026-12-22T17:04:26.602321+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
     "attempt": 0,
     "cost_used": 0.0,
-    "cost_limit": null,
+    "cost_limit": 10.0,
     "last_seq": 1,
     "error": null
    },
    "steps": [
     {
-     "id": "d4bc8d9f-96aa-4a9e-9100-744bba8b90c0",
-     "run_id": "4907764b-0582-4b8b-b970-00179f41c492",
+     "id": "cc6ddc72-0446-46a9-8fa2-e264983bcdec",
+     "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
      "index": 0,
      "kind": "llm",
-     "name": "plan",
+     "name": "read_request",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "goal": "tidy up"
+      "message": "My lamp arrived broken. I want my 49.90 back."
      },
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "4907764b-0582-4b8b-b970-00179f41c492:0",
+     "idempotency_key": "923f802b-4c7e-408f-a32f-5bf4c96e8860:0",
      "approval": null
     },
     {
-     "id": "989ef042-a3cc-49bf-bfd0-b8b2b37c4f13",
-     "run_id": "4907764b-0582-4b8b-b970-00179f41c492",
+     "id": "f0bb7afa-a451-4ade-a91b-4a84ce3c7b50",
+     "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
      "index": 1,
      "kind": "tool",
-     "name": "delete_files",
+     "name": "pay_refund",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "path": "/tmp/old"
+      "to": "the customer's card",
+      "amount": 49.9
      },
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "4907764b-0582-4b8b-b970-00179f41c492:1",
-     "approval": {
-      "risk": "high",
-      "reason": null,
-      "summary": "Delete /tmp/old",
-      "decision": null,
-      "decided_at": null,
-      "decided_by": null,
-      "expires_at": null,
-      "requested_at": null
-     }
+     "idempotency_key": "923f802b-4c7e-408f-a32f-5bf4c96e8860:1",
+     "approval": null
     },
     {
-     "id": "a0e4d6ad-8961-4048-86d9-17d9d3ce3fe1",
-     "run_id": "4907764b-0582-4b8b-b970-00179f41c492",
+     "id": "5bb69b61-7f48-4264-904d-668ec7a7e2a8",
+     "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
      "index": 2,
-     "kind": "code",
-     "name": "report",
+     "kind": "llm",
+     "name": "write_reply",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
-     "input": null,
+     "input": {
+      "tone": "friendly"
+     },
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "4907764b-0582-4b8b-b970-00179f41c492:2",
+     "idempotency_key": "923f802b-4c7e-408f-a32f-5bf4c96e8860:2",
      "approval": null
     }
    ]
@@ -1461,28 +906,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "4907764b-0582-4b8b-b970-00179f41c492",
+    "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T16:47:30.507254+00:00",
+    "at": "2026-12-22T17:04:26.603497+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "4907764b-0582-4b8b-b970-00179f41c492",
+    "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T16:47:30.508530+00:00",
+    "at": "2026-12-22T17:04:26.605129+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "4907764b-0582-4b8b-b970-00179f41c492",
-    "step_id": "d4bc8d9f-96aa-4a9e-9100-744bba8b90c0",
+    "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
+    "step_id": "cc6ddc72-0446-46a9-8fa2-e264983bcdec",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.510113+00:00",
+    "at": "2026-12-22T17:04:26.606233+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -1490,344 +935,90 @@
    },
    {
     "seq": 4,
-    "run_id": "4907764b-0582-4b8b-b970-00179f41c492",
-    "step_id": "d4bc8d9f-96aa-4a9e-9100-744bba8b90c0",
-    "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.511286+00:00",
+    "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
+    "step_id": "cc6ddc72-0446-46a9-8fa2-e264983bcdec",
+    "type": "step_failed",
+    "at": "2026-12-22T17:04:26.607044+00:00",
     "data": {
-     "cost": 2.0,
-     "cost_used": 2.0
+     "error": {
+      "code": "ModelError",
+      "message": "the model did not answer"
+     },
+     "will_retry": true
     }
    },
    {
     "seq": 5,
-    "run_id": "4907764b-0582-4b8b-b970-00179f41c492",
-    "step_id": "989ef042-a3cc-49bf-bfd0-b8b2b37c4f13",
-    "type": "approval_requested",
-    "at": "2026-12-22T16:47:30.513554+00:00",
-    "data": {
-     "approval": {
-      "risk": "high",
-      "reason": null,
-      "summary": "Delete /tmp/old",
-      "decision": null,
-      "decided_at": null,
-      "decided_by": null,
-      "expires_at": "2026-12-22T16:57:30.512483+00:00",
-      "requested_at": "2026-12-22T16:47:30.512483+00:00"
-     }
-    }
-   }
-  ],
-  "final": {
-   "run": {
-    "id": "4907764b-0582-4b8b-b970-00179f41c492",
-    "name": "waiting approval",
-    "status": "waiting_approval",
-    "created_at": "2026-12-22T16:47:30.506000+00:00",
-    "started_at": "2026-12-22T16:47:30.508270+00:00",
-    "finished_at": null,
-    "worker_id": null,
-    "attempt": 1,
-    "cost_used": 2.0,
-    "cost_limit": null,
-    "last_seq": 5,
-    "error": null
-   },
-   "steps": [
-    {
-     "id": "d4bc8d9f-96aa-4a9e-9100-744bba8b90c0",
-     "run_id": "4907764b-0582-4b8b-b970-00179f41c492",
-     "index": 0,
-     "kind": "llm",
-     "name": "plan",
-     "status": "succeeded",
-     "attempt": 1,
-     "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.509585+00:00",
-     "finished_at": "2026-12-22T16:47:30.510807+00:00",
-     "input": {
-      "goal": "tidy up"
-     },
-     "output": {
-      "result": "plan done"
-     },
-     "error": null,
-     "cost": 2.0,
-     "idempotency_key": "4907764b-0582-4b8b-b970-00179f41c492:0",
-     "approval": null
-    },
-    {
-     "id": "989ef042-a3cc-49bf-bfd0-b8b2b37c4f13",
-     "run_id": "4907764b-0582-4b8b-b970-00179f41c492",
-     "index": 1,
-     "kind": "tool",
-     "name": "delete_files",
-     "status": "waiting_approval",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "path": "/tmp/old"
-     },
-     "output": null,
-     "error": null,
-     "cost": 1.0,
-     "idempotency_key": "4907764b-0582-4b8b-b970-00179f41c492:1",
-     "approval": {
-      "risk": "high",
-      "reason": null,
-      "summary": "Delete /tmp/old",
-      "decision": null,
-      "decided_at": null,
-      "decided_by": null,
-      "expires_at": "2026-12-22T16:57:30.512483+00:00",
-      "requested_at": "2026-12-22T16:47:30.512483+00:00"
-     }
-    },
-    {
-     "id": "a0e4d6ad-8961-4048-86d9-17d9d3ce3fe1",
-     "run_id": "4907764b-0582-4b8b-b970-00179f41c492",
-     "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": null,
-     "output": null,
-     "error": null,
-     "cost": 0.5,
-     "idempotency_key": "4907764b-0582-4b8b-b970-00179f41c492:2",
-     "approval": null
-    }
-   ]
-  }
- },
- {
-  "scenario": "approved",
-  "initial": {
-   "run": {
-    "id": "c1f53632-e13b-4be8-bccb-84704531927e",
-    "name": "approved",
-    "status": "queued",
-    "created_at": "2026-12-22T16:47:30.515071+00:00",
-    "started_at": null,
-    "finished_at": null,
-    "worker_id": null,
-    "attempt": 0,
-    "cost_used": 0.0,
-    "cost_limit": null,
-    "last_seq": 1,
-    "error": null
-   },
-   "steps": [
-    {
-     "id": "78097e6d-58fd-4e0e-afa5-9b8180661de0",
-     "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-     "index": 0,
-     "kind": "llm",
-     "name": "plan",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "goal": "tidy up"
-     },
-     "output": null,
-     "error": null,
-     "cost": 2.0,
-     "idempotency_key": "c1f53632-e13b-4be8-bccb-84704531927e:0",
-     "approval": null
-    },
-    {
-     "id": "b98e6ad2-5d15-48c2-a84d-a2882d4e02d7",
-     "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-     "index": 1,
-     "kind": "tool",
-     "name": "delete_files",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "path": "/tmp/old"
-     },
-     "output": null,
-     "error": null,
-     "cost": 1.0,
-     "idempotency_key": "c1f53632-e13b-4be8-bccb-84704531927e:1",
-     "approval": {
-      "risk": "high",
-      "reason": null,
-      "summary": "Delete /tmp/old",
-      "decision": null,
-      "decided_at": null,
-      "decided_by": null,
-      "expires_at": null,
-      "requested_at": null
-     }
-    },
-    {
-     "id": "5e13fac0-34fd-4717-9c79-477628d2d9ce",
-     "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-     "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": null,
-     "output": null,
-     "error": null,
-     "cost": 0.5,
-     "idempotency_key": "c1f53632-e13b-4be8-bccb-84704531927e:2",
-     "approval": null
-    }
-   ]
-  },
-  "events": [
-   {
-    "seq": 1,
-    "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-    "step_id": null,
-    "type": "run_queued",
-    "at": "2026-12-22T16:47:30.516280+00:00",
-    "data": {}
-   },
-   {
-    "seq": 2,
-    "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-    "step_id": null,
-    "type": "run_started",
-    "at": "2026-12-22T16:47:30.517601+00:00",
-    "data": {
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 3,
-    "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-    "step_id": "78097e6d-58fd-4e0e-afa5-9b8180661de0",
+    "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
+    "step_id": "cc6ddc72-0446-46a9-8fa2-e264983bcdec",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.518709+00:00",
+    "at": "2026-12-22T17:04:26.608048+00:00",
     "data": {
-     "attempt": 1,
+     "attempt": 2,
      "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 4,
-    "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-    "step_id": "78097e6d-58fd-4e0e-afa5-9b8180661de0",
-    "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.519888+00:00",
-    "data": {
-     "cost": 2.0,
-     "cost_used": 2.0
-    }
-   },
-   {
-    "seq": 5,
-    "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-    "step_id": "b98e6ad2-5d15-48c2-a84d-a2882d4e02d7",
-    "type": "approval_requested",
-    "at": "2026-12-22T16:47:30.521447+00:00",
-    "data": {
-     "approval": {
-      "risk": "high",
-      "reason": null,
-      "summary": "Delete /tmp/old",
-      "decision": null,
-      "decided_at": null,
-      "decided_by": null,
-      "expires_at": "2026-12-22T16:57:30.520816+00:00",
-      "requested_at": "2026-12-22T16:47:30.520816+00:00"
-     }
     }
    },
    {
     "seq": 6,
-    "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-    "step_id": "b98e6ad2-5d15-48c2-a84d-a2882d4e02d7",
-    "type": "approval_resolved",
-    "at": "2026-12-22T16:47:30.523596+00:00",
+    "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
+    "step_id": "cc6ddc72-0446-46a9-8fa2-e264983bcdec",
+    "type": "step_succeeded",
+    "at": "2026-12-22T17:04:26.608719+00:00",
     "data": {
-     "reason": "checked",
-     "decision": "approve",
-     "decided_by": "ali"
+     "cost": 2.0,
+     "cost_used": 4.0
     }
    },
    {
     "seq": 7,
-    "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-    "step_id": null,
-    "type": "run_resumed",
-    "at": "2026-12-22T16:47:30.525207+00:00",
+    "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
+    "step_id": "f0bb7afa-a451-4ade-a91b-4a84ce3c7b50",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.609754+00:00",
     "data": {
-     "attempt": 2,
-     "worker_id": "worker-b",
-     "from_index": 1
+     "attempt": 1,
+     "worker_id": "worker-a"
     }
    },
    {
     "seq": 8,
-    "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-    "step_id": "b98e6ad2-5d15-48c2-a84d-a2882d4e02d7",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.526137+00:00",
+    "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
+    "step_id": "f0bb7afa-a451-4ade-a91b-4a84ce3c7b50",
+    "type": "step_succeeded",
+    "at": "2026-12-22T17:04:26.611018+00:00",
     "data": {
-     "attempt": 1,
-     "worker_id": "worker-b"
+     "cost": 1.0,
+     "cost_used": 5.0
     }
    },
    {
     "seq": 9,
-    "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-    "step_id": "b98e6ad2-5d15-48c2-a84d-a2882d4e02d7",
-    "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.527053+00:00",
+    "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
+    "step_id": "5bb69b61-7f48-4264-904d-668ec7a7e2a8",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.612790+00:00",
     "data": {
-     "cost": 1.0,
-     "cost_used": 3.0
+     "attempt": 1,
+     "worker_id": "worker-a"
     }
    },
    {
     "seq": 10,
-    "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-    "step_id": "5e13fac0-34fd-4717-9c79-477628d2d9ce",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.528039+00:00",
+    "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
+    "step_id": "5bb69b61-7f48-4264-904d-668ec7a7e2a8",
+    "type": "step_succeeded",
+    "at": "2026-12-22T17:04:26.614088+00:00",
     "data": {
-     "attempt": 1,
-     "worker_id": "worker-b"
+     "cost": 0.5,
+     "cost_used": 5.5
     }
    },
    {
     "seq": 11,
-    "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-    "step_id": "5e13fac0-34fd-4717-9c79-477628d2d9ce",
-    "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.528852+00:00",
-    "data": {
-     "cost": 0.5,
-     "cost_used": 3.5
-    }
-   },
-   {
-    "seq": 12,
-    "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
+    "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T16:47:30.530053+00:00",
+    "at": "2026-12-22T17:04:26.615409+00:00",
     "data": {
      "error": null,
      "status": "succeeded"
@@ -1836,837 +1027,88 @@
   ],
   "final": {
    "run": {
-    "id": "c1f53632-e13b-4be8-bccb-84704531927e",
-    "name": "approved",
+    "id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
+    "name": "Refund for order A-1052",
     "status": "succeeded",
-    "created_at": "2026-12-22T16:47:30.515071+00:00",
-    "started_at": "2026-12-22T16:47:30.517310+00:00",
-    "finished_at": "2026-12-22T16:47:30.529519+00:00",
-    "worker_id": null,
-    "attempt": 2,
-    "cost_used": 3.5,
-    "cost_limit": null,
-    "last_seq": 12,
-    "error": null
-   },
-   "steps": [
-    {
-     "id": "78097e6d-58fd-4e0e-afa5-9b8180661de0",
-     "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-     "index": 0,
-     "kind": "llm",
-     "name": "plan",
-     "status": "succeeded",
-     "attempt": 1,
-     "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.518292+00:00",
-     "finished_at": "2026-12-22T16:47:30.519510+00:00",
-     "input": {
-      "goal": "tidy up"
-     },
-     "output": {
-      "result": "plan done"
-     },
-     "error": null,
-     "cost": 2.0,
-     "idempotency_key": "c1f53632-e13b-4be8-bccb-84704531927e:0",
-     "approval": null
-    },
-    {
-     "id": "b98e6ad2-5d15-48c2-a84d-a2882d4e02d7",
-     "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-     "index": 1,
-     "kind": "tool",
-     "name": "delete_files",
-     "status": "succeeded",
-     "attempt": 1,
-     "worker_id": "worker-b",
-     "started_at": "2026-12-22T16:47:30.525801+00:00",
-     "finished_at": "2026-12-22T16:47:30.526816+00:00",
-     "input": {
-      "path": "/tmp/old"
-     },
-     "output": {
-      "result": "delete_files done"
-     },
-     "error": null,
-     "cost": 1.0,
-     "idempotency_key": "c1f53632-e13b-4be8-bccb-84704531927e:1",
-     "approval": {
-      "risk": "high",
-      "reason": "checked",
-      "summary": "Delete /tmp/old",
-      "decision": "approve",
-      "decided_at": "2026-12-22T16:47:30.523236+00:00",
-      "decided_by": "ali",
-      "expires_at": "2026-12-22T16:57:30.520816+00:00",
-      "requested_at": "2026-12-22T16:47:30.520816+00:00"
-     }
-    },
-    {
-     "id": "5e13fac0-34fd-4717-9c79-477628d2d9ce",
-     "run_id": "c1f53632-e13b-4be8-bccb-84704531927e",
-     "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "succeeded",
-     "attempt": 1,
-     "worker_id": "worker-b",
-     "started_at": "2026-12-22T16:47:30.527588+00:00",
-     "finished_at": "2026-12-22T16:47:30.528568+00:00",
-     "input": null,
-     "output": {
-      "result": "report done"
-     },
-     "error": null,
-     "cost": 0.5,
-     "idempotency_key": "c1f53632-e13b-4be8-bccb-84704531927e:2",
-     "approval": null
-    }
-   ]
-  }
- },
- {
-  "scenario": "rejected",
-  "initial": {
-   "run": {
-    "id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-    "name": "rejected",
-    "status": "queued",
-    "created_at": "2026-12-22T16:47:30.531088+00:00",
-    "started_at": null,
-    "finished_at": null,
-    "worker_id": null,
-    "attempt": 0,
-    "cost_used": 0.0,
-    "cost_limit": null,
-    "last_seq": 1,
-    "error": null
-   },
-   "steps": [
-    {
-     "id": "4352581e-c4ed-4038-8922-db87bbe23d34",
-     "run_id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-     "index": 0,
-     "kind": "llm",
-     "name": "plan",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "goal": "tidy up"
-     },
-     "output": null,
-     "error": null,
-     "cost": 2.0,
-     "idempotency_key": "8c6c306b-40a6-423a-be81-0f2d5d38539e:0",
-     "approval": null
-    },
-    {
-     "id": "32edc82e-994c-4207-99b9-ec225a9a9c73",
-     "run_id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-     "index": 1,
-     "kind": "tool",
-     "name": "delete_files",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "path": "/tmp/old"
-     },
-     "output": null,
-     "error": null,
-     "cost": 1.0,
-     "idempotency_key": "8c6c306b-40a6-423a-be81-0f2d5d38539e:1",
-     "approval": {
-      "risk": "high",
-      "reason": null,
-      "summary": "Delete /tmp/old",
-      "decision": null,
-      "decided_at": null,
-      "decided_by": null,
-      "expires_at": null,
-      "requested_at": null
-     }
-    },
-    {
-     "id": "6dbb823e-76bb-4786-98f8-d8ea09d41ee7",
-     "run_id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-     "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": null,
-     "output": null,
-     "error": null,
-     "cost": 0.5,
-     "idempotency_key": "8c6c306b-40a6-423a-be81-0f2d5d38539e:2",
-     "approval": null
-    }
-   ]
-  },
-  "events": [
-   {
-    "seq": 1,
-    "run_id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-    "step_id": null,
-    "type": "run_queued",
-    "at": "2026-12-22T16:47:30.532091+00:00",
-    "data": {}
-   },
-   {
-    "seq": 2,
-    "run_id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-    "step_id": null,
-    "type": "run_started",
-    "at": "2026-12-22T16:47:30.533188+00:00",
-    "data": {
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 3,
-    "run_id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-    "step_id": "4352581e-c4ed-4038-8922-db87bbe23d34",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.534313+00:00",
-    "data": {
-     "attempt": 1,
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 4,
-    "run_id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-    "step_id": "4352581e-c4ed-4038-8922-db87bbe23d34",
-    "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.535145+00:00",
-    "data": {
-     "cost": 2.0,
-     "cost_used": 2.0
-    }
-   },
-   {
-    "seq": 5,
-    "run_id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-    "step_id": "32edc82e-994c-4207-99b9-ec225a9a9c73",
-    "type": "approval_requested",
-    "at": "2026-12-22T16:47:30.536550+00:00",
-    "data": {
-     "approval": {
-      "risk": "high",
-      "reason": null,
-      "summary": "Delete /tmp/old",
-      "decision": null,
-      "decided_at": null,
-      "decided_by": null,
-      "expires_at": "2026-12-22T16:57:30.535928+00:00",
-      "requested_at": "2026-12-22T16:47:30.535928+00:00"
-     }
-    }
-   },
-   {
-    "seq": 6,
-    "run_id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-    "step_id": "32edc82e-994c-4207-99b9-ec225a9a9c73",
-    "type": "approval_resolved",
-    "at": "2026-12-22T16:47:30.538516+00:00",
-    "data": {
-     "reason": "too risky",
-     "decision": "reject",
-     "decided_by": "ali"
-    }
-   },
-   {
-    "seq": 7,
-    "run_id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-    "step_id": null,
-    "type": "run_finished",
-    "at": "2026-12-22T16:47:30.539330+00:00",
-    "data": {
-     "error": {
-      "code": "approval_rejected",
-      "message": "too risky"
-     },
-     "status": "failed"
-    }
-   }
-  ],
-  "final": {
-   "run": {
-    "id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-    "name": "rejected",
-    "status": "failed",
-    "created_at": "2026-12-22T16:47:30.531088+00:00",
-    "started_at": "2026-12-22T16:47:30.532943+00:00",
-    "finished_at": "2026-12-22T16:47:30.538791+00:00",
+    "created_at": "2026-12-22T17:04:26.602321+00:00",
+    "started_at": "2026-12-22T17:04:26.604849+00:00",
+    "finished_at": "2026-12-22T17:04:26.614873+00:00",
     "worker_id": null,
     "attempt": 1,
-    "cost_used": 2.0,
-    "cost_limit": null,
-    "last_seq": 7,
-    "error": {
-     "code": "approval_rejected",
-     "message": "too risky"
-    }
-   },
-   "steps": [
-    {
-     "id": "4352581e-c4ed-4038-8922-db87bbe23d34",
-     "run_id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-     "index": 0,
-     "kind": "llm",
-     "name": "plan",
-     "status": "succeeded",
-     "attempt": 1,
-     "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.533741+00:00",
-     "finished_at": "2026-12-22T16:47:30.534811+00:00",
-     "input": {
-      "goal": "tidy up"
-     },
-     "output": {
-      "result": "plan done"
-     },
-     "error": null,
-     "cost": 2.0,
-     "idempotency_key": "8c6c306b-40a6-423a-be81-0f2d5d38539e:0",
-     "approval": null
-    },
-    {
-     "id": "32edc82e-994c-4207-99b9-ec225a9a9c73",
-     "run_id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-     "index": 1,
-     "kind": "tool",
-     "name": "delete_files",
-     "status": "cancelled",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "path": "/tmp/old"
-     },
-     "output": null,
-     "error": null,
-     "cost": 1.0,
-     "idempotency_key": "8c6c306b-40a6-423a-be81-0f2d5d38539e:1",
-     "approval": {
-      "risk": "high",
-      "reason": "too risky",
-      "summary": "Delete /tmp/old",
-      "decision": "reject",
-      "decided_at": "2026-12-22T16:47:30.538185+00:00",
-      "decided_by": "ali",
-      "expires_at": "2026-12-22T16:57:30.535928+00:00",
-      "requested_at": "2026-12-22T16:47:30.535928+00:00"
-     }
-    },
-    {
-     "id": "6dbb823e-76bb-4786-98f8-d8ea09d41ee7",
-     "run_id": "8c6c306b-40a6-423a-be81-0f2d5d38539e",
-     "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "cancelled",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": null,
-     "output": null,
-     "error": null,
-     "cost": 0.5,
-     "idempotency_key": "8c6c306b-40a6-423a-be81-0f2d5d38539e:2",
-     "approval": null
-    }
-   ]
-  }
- },
- {
-  "scenario": "expired",
-  "initial": {
-   "run": {
-    "id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
-    "name": "expired",
-    "status": "queued",
-    "created_at": "2026-12-22T16:47:30.540294+00:00",
-    "started_at": null,
-    "finished_at": null,
-    "worker_id": null,
-    "attempt": 0,
-    "cost_used": 0.0,
-    "cost_limit": null,
-    "last_seq": 1,
+    "cost_used": 5.5,
+    "cost_limit": 10.0,
+    "last_seq": 11,
     "error": null
    },
    "steps": [
     {
-     "id": "86056271-b8f3-4a0a-89c5-7bbb5047e776",
-     "run_id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
+     "id": "cc6ddc72-0446-46a9-8fa2-e264983bcdec",
+     "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
      "index": 0,
      "kind": "llm",
-     "name": "plan",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
+     "name": "read_request",
+     "status": "succeeded",
+     "attempt": 2,
+     "worker_id": "worker-a",
+     "started_at": "2026-12-22T17:04:26.605755+00:00",
+     "finished_at": "2026-12-22T17:04:26.608494+00:00",
      "input": {
-      "goal": "tidy up"
+      "message": "My lamp arrived broken. I want my 49.90 back."
      },
-     "output": null,
+     "output": {
+      "why": "arrived broken",
+      "wants": "refund",
+      "amount": 49.9
+     },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "01bdf7e3-a286-4353-941a-25f8d666e59b:0",
+     "idempotency_key": "923f802b-4c7e-408f-a32f-5bf4c96e8860:0",
      "approval": null
     },
     {
-     "id": "b7b76e22-470d-4b18-b429-9286703b03b0",
-     "run_id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
+     "id": "f0bb7afa-a451-4ade-a91b-4a84ce3c7b50",
+     "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
      "index": 1,
      "kind": "tool",
-     "name": "delete_files",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "path": "/tmp/old"
-     },
-     "output": null,
-     "error": null,
-     "cost": 1.0,
-     "idempotency_key": "01bdf7e3-a286-4353-941a-25f8d666e59b:1",
-     "approval": {
-      "risk": "high",
-      "reason": null,
-      "summary": "Delete /tmp/old",
-      "decision": null,
-      "decided_at": null,
-      "decided_by": null,
-      "expires_at": null,
-      "requested_at": null
-     }
-    },
-    {
-     "id": "11449c62-33f3-4a57-8d85-9ce64f5234f3",
-     "run_id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
-     "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": null,
-     "output": null,
-     "error": null,
-     "cost": 0.5,
-     "idempotency_key": "01bdf7e3-a286-4353-941a-25f8d666e59b:2",
-     "approval": null
-    }
-   ]
-  },
-  "events": [
-   {
-    "seq": 1,
-    "run_id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
-    "step_id": null,
-    "type": "run_queued",
-    "at": "2026-12-22T16:47:30.541278+00:00",
-    "data": {}
-   },
-   {
-    "seq": 2,
-    "run_id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
-    "step_id": null,
-    "type": "run_started",
-    "at": "2026-12-22T16:47:30.542415+00:00",
-    "data": {
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 3,
-    "run_id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
-    "step_id": "86056271-b8f3-4a0a-89c5-7bbb5047e776",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.543422+00:00",
-    "data": {
-     "attempt": 1,
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 4,
-    "run_id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
-    "step_id": "86056271-b8f3-4a0a-89c5-7bbb5047e776",
-    "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.544344+00:00",
-    "data": {
-     "cost": 2.0,
-     "cost_used": 2.0
-    }
-   },
-   {
-    "seq": 5,
-    "run_id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
-    "step_id": "b7b76e22-470d-4b18-b429-9286703b03b0",
-    "type": "approval_requested",
-    "at": "2026-12-22T16:47:30.545569+00:00",
-    "data": {
-     "approval": {
-      "risk": "high",
-      "reason": null,
-      "summary": "Delete /tmp/old",
-      "decision": null,
-      "decided_at": null,
-      "decided_by": null,
-      "expires_at": "2026-12-22T16:57:30.545073+00:00",
-      "requested_at": "2026-12-22T16:47:30.545073+00:00"
-     }
-    }
-   },
-   {
-    "seq": 6,
-    "run_id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
-    "step_id": "b7b76e22-470d-4b18-b429-9286703b03b0",
-    "type": "approval_resolved",
-    "at": "2026-12-22T16:47:30.547391+00:00",
-    "data": {
-     "reason": null,
-     "decision": "expired",
-     "decided_by": null
-    }
-   },
-   {
-    "seq": 7,
-    "run_id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
-    "step_id": null,
-    "type": "run_finished",
-    "at": "2026-12-22T16:47:30.548140+00:00",
-    "data": {
-     "error": {
-      "code": "approval_expired",
-      "message": "nobody decided in time"
-     },
-     "status": "failed"
-    }
-   }
-  ],
-  "final": {
-   "run": {
-    "id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
-    "name": "expired",
-    "status": "failed",
-    "created_at": "2026-12-22T16:47:30.540294+00:00",
-    "started_at": "2026-12-22T16:47:30.542174+00:00",
-    "finished_at": "2026-12-22T16:47:30.547523+00:00",
-    "worker_id": null,
-    "attempt": 1,
-    "cost_used": 2.0,
-    "cost_limit": null,
-    "last_seq": 7,
-    "error": {
-     "code": "approval_expired",
-     "message": "nobody decided in time"
-    }
-   },
-   "steps": [
-    {
-     "id": "86056271-b8f3-4a0a-89c5-7bbb5047e776",
-     "run_id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
-     "index": 0,
-     "kind": "llm",
-     "name": "plan",
+     "name": "pay_refund",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.542966+00:00",
-     "finished_at": "2026-12-22T16:47:30.544029+00:00",
+     "started_at": "2026-12-22T17:04:26.609329+00:00",
+     "finished_at": "2026-12-22T17:04:26.610264+00:00",
      "input": {
-      "goal": "tidy up"
+      "to": "the customer's card",
+      "amount": 49.9
      },
      "output": {
-      "result": "plan done"
+      "paid": 49.9,
+      "reference": "R-7731"
      },
-     "error": null,
-     "cost": 2.0,
-     "idempotency_key": "01bdf7e3-a286-4353-941a-25f8d666e59b:0",
-     "approval": null
-    },
-    {
-     "id": "b7b76e22-470d-4b18-b429-9286703b03b0",
-     "run_id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
-     "index": 1,
-     "kind": "tool",
-     "name": "delete_files",
-     "status": "cancelled",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "path": "/tmp/old"
-     },
-     "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "01bdf7e3-a286-4353-941a-25f8d666e59b:1",
-     "approval": {
-      "risk": "high",
-      "reason": null,
-      "summary": "Delete /tmp/old",
-      "decision": "expired",
-      "decided_at": "2026-12-22T16:47:30.547162+00:00",
-      "decided_by": null,
-      "expires_at": "2000-01-01T00:00:00+00:00",
-      "requested_at": "2026-12-22T16:47:30.545073+00:00"
-     }
+     "idempotency_key": "923f802b-4c7e-408f-a32f-5bf4c96e8860:1",
+     "approval": null
     },
     {
-     "id": "11449c62-33f3-4a57-8d85-9ce64f5234f3",
-     "run_id": "01bdf7e3-a286-4353-941a-25f8d666e59b",
+     "id": "5bb69b61-7f48-4264-904d-668ec7a7e2a8",
+     "run_id": "923f802b-4c7e-408f-a32f-5bf4c96e8860",
      "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "cancelled",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": null,
-     "output": null,
-     "error": null,
-     "cost": 0.5,
-     "idempotency_key": "01bdf7e3-a286-4353-941a-25f8d666e59b:2",
-     "approval": null
-    }
-   ]
-  }
- },
- {
-  "scenario": "budget_exceeded",
-  "initial": {
-   "run": {
-    "id": "8697f1d5-5cfe-4f58-8330-c2639324b8ca",
-    "name": "budget exceeded",
-    "status": "queued",
-    "created_at": "2026-12-22T16:47:30.549028+00:00",
-    "started_at": null,
-    "finished_at": null,
-    "worker_id": null,
-    "attempt": 0,
-    "cost_used": 0.0,
-    "cost_limit": 2.5,
-    "last_seq": 1,
-    "error": null
-   },
-   "steps": [
-    {
-     "id": "a3bd756d-2a33-4b64-b29c-19c38f2c6e35",
-     "run_id": "8697f1d5-5cfe-4f58-8330-c2639324b8ca",
-     "index": 0,
      "kind": "llm",
-     "name": "plan",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "goal": "tidy up"
-     },
-     "output": null,
-     "error": null,
-     "cost": 2.0,
-     "idempotency_key": "8697f1d5-5cfe-4f58-8330-c2639324b8ca:0",
-     "approval": null
-    },
-    {
-     "id": "26c9ba71-4c26-45e7-bde8-ea5ff3deefc7",
-     "run_id": "8697f1d5-5cfe-4f58-8330-c2639324b8ca",
-     "index": 1,
-     "kind": "tool",
-     "name": "delete_files",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "path": "/tmp/old"
-     },
-     "output": null,
-     "error": null,
-     "cost": 1.0,
-     "idempotency_key": "8697f1d5-5cfe-4f58-8330-c2639324b8ca:1",
-     "approval": null
-    },
-    {
-     "id": "9f9cb4af-6bd6-4dfb-bfda-11e590578544",
-     "run_id": "8697f1d5-5cfe-4f58-8330-c2639324b8ca",
-     "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "pending",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": null,
-     "output": null,
-     "error": null,
-     "cost": 0.5,
-     "idempotency_key": "8697f1d5-5cfe-4f58-8330-c2639324b8ca:2",
-     "approval": null
-    }
-   ]
-  },
-  "events": [
-   {
-    "seq": 1,
-    "run_id": "8697f1d5-5cfe-4f58-8330-c2639324b8ca",
-    "step_id": null,
-    "type": "run_queued",
-    "at": "2026-12-22T16:47:30.549871+00:00",
-    "data": {}
-   },
-   {
-    "seq": 2,
-    "run_id": "8697f1d5-5cfe-4f58-8330-c2639324b8ca",
-    "step_id": null,
-    "type": "run_started",
-    "at": "2026-12-22T16:47:30.550674+00:00",
-    "data": {
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 3,
-    "run_id": "8697f1d5-5cfe-4f58-8330-c2639324b8ca",
-    "step_id": "a3bd756d-2a33-4b64-b29c-19c38f2c6e35",
-    "type": "step_started",
-    "at": "2026-12-22T16:47:30.551632+00:00",
-    "data": {
-     "attempt": 1,
-     "worker_id": "worker-a"
-    }
-   },
-   {
-    "seq": 4,
-    "run_id": "8697f1d5-5cfe-4f58-8330-c2639324b8ca",
-    "step_id": "a3bd756d-2a33-4b64-b29c-19c38f2c6e35",
-    "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.552708+00:00",
-    "data": {
-     "cost": 2.0,
-     "cost_used": 2.0
-    }
-   },
-   {
-    "seq": 5,
-    "run_id": "8697f1d5-5cfe-4f58-8330-c2639324b8ca",
-    "step_id": null,
-    "type": "run_finished",
-    "at": "2026-12-22T16:47:30.553869+00:00",
-    "data": {
-     "error": {
-      "code": "budget_exceeded",
-      "message": "delete_files would exceed the cost limit"
-     },
-     "status": "failed"
-    }
-   }
-  ],
-  "final": {
-   "run": {
-    "id": "8697f1d5-5cfe-4f58-8330-c2639324b8ca",
-    "name": "budget exceeded",
-    "status": "failed",
-    "created_at": "2026-12-22T16:47:30.549028+00:00",
-    "started_at": "2026-12-22T16:47:30.550456+00:00",
-    "finished_at": "2026-12-22T16:47:30.553450+00:00",
-    "worker_id": null,
-    "attempt": 1,
-    "cost_used": 2.0,
-    "cost_limit": 2.5,
-    "last_seq": 5,
-    "error": {
-     "code": "budget_exceeded",
-     "message": "delete_files would exceed the cost limit"
-    }
-   },
-   "steps": [
-    {
-     "id": "a3bd756d-2a33-4b64-b29c-19c38f2c6e35",
-     "run_id": "8697f1d5-5cfe-4f58-8330-c2639324b8ca",
-     "index": 0,
-     "kind": "llm",
-     "name": "plan",
+     "name": "write_reply",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.551216+00:00",
-     "finished_at": "2026-12-22T16:47:30.552286+00:00",
+     "started_at": "2026-12-22T17:04:26.612179+00:00",
+     "finished_at": "2026-12-22T17:04:26.613664+00:00",
      "input": {
-      "goal": "tidy up"
+      "tone": "friendly"
      },
      "output": {
-      "result": "plan done"
+      "text": "Sorry about the lamp! We have paid the 49.90 back to your card."
      },
-     "error": null,
-     "cost": 2.0,
-     "idempotency_key": "8697f1d5-5cfe-4f58-8330-c2639324b8ca:0",
-     "approval": null
-    },
-    {
-     "id": "26c9ba71-4c26-45e7-bde8-ea5ff3deefc7",
-     "run_id": "8697f1d5-5cfe-4f58-8330-c2639324b8ca",
-     "index": 1,
-     "kind": "tool",
-     "name": "delete_files",
-     "status": "cancelled",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": {
-      "path": "/tmp/old"
-     },
-     "output": null,
-     "error": null,
-     "cost": 1.0,
-     "idempotency_key": "8697f1d5-5cfe-4f58-8330-c2639324b8ca:1",
-     "approval": null
-    },
-    {
-     "id": "9f9cb4af-6bd6-4dfb-bfda-11e590578544",
-     "run_id": "8697f1d5-5cfe-4f58-8330-c2639324b8ca",
-     "index": 2,
-     "kind": "code",
-     "name": "report",
-     "status": "cancelled",
-     "attempt": 0,
-     "worker_id": null,
-     "started_at": null,
-     "finished_at": null,
-     "input": null,
-     "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "8697f1d5-5cfe-4f58-8330-c2639324b8ca:2",
+     "idempotency_key": "923f802b-4c7e-408f-a32f-5bf4c96e8860:2",
      "approval": null
     }
    ]
@@ -2676,10 +1118,10 @@
   "scenario": "worker_crash_limit",
   "initial": {
    "run": {
-    "id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
-    "name": "worker crash limit",
+    "id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
+    "name": "Refund for order A-1051",
     "status": "queued",
-    "created_at": "2026-12-22T16:47:30.554605+00:00",
+    "created_at": "2026-12-22T17:04:26.616908+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -2691,61 +1133,64 @@
    },
    "steps": [
     {
-     "id": "be43f7f4-2be7-4665-b5bf-f50efd4ac869",
-     "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+     "id": "4ad8fa69-452e-41b5-a543-c212403dda51",
+     "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
      "index": 0,
      "kind": "llm",
-     "name": "plan",
+     "name": "read_request",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "goal": "tidy up"
+      "message": "My lamp arrived broken. I want my 49.90 back."
      },
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0:0",
+     "idempotency_key": "0eea94f4-2f4a-447c-97af-f81f54104ad8:0",
      "approval": null
     },
     {
-     "id": "59d60e80-b5ae-4853-add7-93811710f9d8",
-     "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+     "id": "bad17b0d-6371-412f-b1e7-cc5a81a52152",
+     "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
      "index": 1,
      "kind": "tool",
-     "name": "delete_files",
+     "name": "pay_refund",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "path": "/tmp/old"
+      "to": "the customer's card",
+      "amount": 49.9
      },
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0:1",
+     "idempotency_key": "0eea94f4-2f4a-447c-97af-f81f54104ad8:1",
      "approval": null
     },
     {
-     "id": "f91cb94f-68a6-4808-941a-50663534cffb",
-     "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+     "id": "49eba9a1-a543-47c1-9e76-6fe562524112",
+     "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
      "index": 2,
-     "kind": "code",
-     "name": "report",
+     "kind": "llm",
+     "name": "write_reply",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
-     "input": null,
+     "input": {
+      "tone": "friendly"
+     },
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0:2",
+     "idempotency_key": "0eea94f4-2f4a-447c-97af-f81f54104ad8:2",
      "approval": null
     }
    ]
@@ -2753,28 +1198,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T16:47:30.555397+00:00",
+    "at": "2026-12-22T17:04:26.617981+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T16:47:30.556268+00:00",
+    "at": "2026-12-22T17:04:26.619096+00:00",
     "data": {
      "worker_id": "worker-0"
     }
    },
    {
     "seq": 3,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
-    "step_id": "be43f7f4-2be7-4665-b5bf-f50efd4ac869",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
+    "step_id": "4ad8fa69-452e-41b5-a543-c212403dda51",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.557094+00:00",
+    "at": "2026-12-22T17:04:26.620092+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-0"
@@ -2782,20 +1227,20 @@
    },
    {
     "seq": 4,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
     "step_id": null,
     "type": "worker_lost",
-    "at": "2026-12-22T16:47:30.557879+00:00",
+    "at": "2026-12-22T17:04:26.621200+00:00",
     "data": {
      "worker_id": "worker-0"
     }
    },
    {
     "seq": 5,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T16:47:30.558355+00:00",
+    "at": "2026-12-22T17:04:26.621843+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-1",
@@ -2804,10 +1249,10 @@
    },
    {
     "seq": 6,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
-    "step_id": "be43f7f4-2be7-4665-b5bf-f50efd4ac869",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
+    "step_id": "4ad8fa69-452e-41b5-a543-c212403dda51",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.559151+00:00",
+    "at": "2026-12-22T17:04:26.622750+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-1"
@@ -2815,20 +1260,20 @@
    },
    {
     "seq": 7,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
     "step_id": null,
     "type": "worker_lost",
-    "at": "2026-12-22T16:47:30.560093+00:00",
+    "at": "2026-12-22T17:04:26.623762+00:00",
     "data": {
      "worker_id": "worker-1"
     }
    },
    {
     "seq": 8,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T16:47:30.560596+00:00",
+    "at": "2026-12-22T17:04:26.624364+00:00",
     "data": {
      "attempt": 3,
      "worker_id": "worker-2",
@@ -2837,10 +1282,10 @@
    },
    {
     "seq": 9,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
-    "step_id": "be43f7f4-2be7-4665-b5bf-f50efd4ac869",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
+    "step_id": "4ad8fa69-452e-41b5-a543-c212403dda51",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.561485+00:00",
+    "at": "2026-12-22T17:04:26.625432+00:00",
     "data": {
      "attempt": 3,
      "worker_id": "worker-2"
@@ -2848,20 +1293,20 @@
    },
    {
     "seq": 10,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
     "step_id": null,
     "type": "worker_lost",
-    "at": "2026-12-22T16:47:30.562212+00:00",
+    "at": "2026-12-22T17:04:26.626340+00:00",
     "data": {
      "worker_id": "worker-2"
     }
    },
    {
     "seq": 11,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T16:47:30.562882+00:00",
+    "at": "2026-12-22T17:04:26.626946+00:00",
     "data": {
      "attempt": 4,
      "worker_id": "worker-3",
@@ -2870,10 +1315,10 @@
    },
    {
     "seq": 12,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
-    "step_id": "be43f7f4-2be7-4665-b5bf-f50efd4ac869",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
+    "step_id": "4ad8fa69-452e-41b5-a543-c212403dda51",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.563989+00:00",
+    "at": "2026-12-22T17:04:26.628009+00:00",
     "data": {
      "attempt": 4,
      "worker_id": "worker-3"
@@ -2881,20 +1326,20 @@
    },
    {
     "seq": 13,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
     "step_id": null,
     "type": "worker_lost",
-    "at": "2026-12-22T16:47:30.564985+00:00",
+    "at": "2026-12-22T17:04:26.629067+00:00",
     "data": {
      "worker_id": "worker-3"
     }
    },
    {
     "seq": 14,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T16:47:30.565654+00:00",
+    "at": "2026-12-22T17:04:26.629664+00:00",
     "data": {
      "attempt": 5,
      "worker_id": "worker-4",
@@ -2903,10 +1348,10 @@
    },
    {
     "seq": 15,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
-    "step_id": "be43f7f4-2be7-4665-b5bf-f50efd4ac869",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
+    "step_id": "4ad8fa69-452e-41b5-a543-c212403dda51",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.566716+00:00",
+    "at": "2026-12-22T17:04:26.630558+00:00",
     "data": {
      "attempt": 5,
      "worker_id": "worker-4"
@@ -2914,20 +1359,20 @@
    },
    {
     "seq": 16,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
     "step_id": null,
     "type": "worker_lost",
-    "at": "2026-12-22T16:47:30.568117+00:00",
+    "at": "2026-12-22T17:04:26.631490+00:00",
     "data": {
      "worker_id": "worker-4"
     }
    },
    {
     "seq": 17,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T16:47:30.568821+00:00",
+    "at": "2026-12-22T17:04:26.632150+00:00",
     "data": {
      "attempt": 6,
      "worker_id": "worker-5",
@@ -2936,28 +1381,28 @@
    },
    {
     "seq": 18,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
-    "step_id": "be43f7f4-2be7-4665-b5bf-f50efd4ac869",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
+    "step_id": "4ad8fa69-452e-41b5-a543-c212403dda51",
     "type": "step_failed",
-    "at": "2026-12-22T16:47:30.570511+00:00",
+    "at": "2026-12-22T17:04:26.633078+00:00",
     "data": {
      "error": {
       "code": "worker_crash_limit",
-      "message": "5 workers in a row were lost while running plan"
+      "message": "5 workers in a row were lost while running read_request"
      },
      "will_retry": false
     }
    },
    {
     "seq": 19,
-    "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+    "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T16:47:30.571243+00:00",
+    "at": "2026-12-22T17:04:26.633718+00:00",
     "data": {
      "error": {
       "code": "worker_crash_limit",
-      "message": "5 workers in a row were lost while running plan"
+      "message": "5 workers in a row were lost while running read_request"
      },
      "status": "failed"
     }
@@ -2965,12 +1410,12 @@
   ],
   "final": {
    "run": {
-    "id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
-    "name": "worker crash limit",
+    "id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
+    "name": "Refund for order A-1051",
     "status": "failed",
-    "created_at": "2026-12-22T16:47:30.554605+00:00",
-    "started_at": "2026-12-22T16:47:30.556075+00:00",
-    "finished_at": "2026-12-22T16:47:30.570706+00:00",
+    "created_at": "2026-12-22T17:04:26.616908+00:00",
+    "started_at": "2026-12-22T17:04:26.618830+00:00",
+    "finished_at": "2026-12-22T17:04:26.633266+00:00",
     "worker_id": null,
     "attempt": 6,
     "cost_used": 10.0,
@@ -2978,148 +1423,154 @@
     "last_seq": 19,
     "error": {
      "code": "worker_crash_limit",
-     "message": "5 workers in a row were lost while running plan"
+     "message": "5 workers in a row were lost while running read_request"
     }
    },
    "steps": [
     {
-     "id": "be43f7f4-2be7-4665-b5bf-f50efd4ac869",
-     "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+     "id": "4ad8fa69-452e-41b5-a543-c212403dda51",
+     "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
      "index": 0,
      "kind": "llm",
-     "name": "plan",
+     "name": "read_request",
      "status": "failed",
      "attempt": 5,
      "worker_id": "worker-4",
-     "started_at": "2026-12-22T16:47:30.556781+00:00",
-     "finished_at": "2026-12-22T16:47:30.570182+00:00",
+     "started_at": "2026-12-22T17:04:26.619688+00:00",
+     "finished_at": "2026-12-22T17:04:26.632819+00:00",
      "input": {
-      "goal": "tidy up"
+      "message": "My lamp arrived broken. I want my 49.90 back."
      },
      "output": null,
      "error": {
       "code": "worker_crash_limit",
-      "message": "5 workers in a row were lost while running plan"
+      "message": "5 workers in a row were lost while running read_request"
      },
      "cost": 2.0,
-     "idempotency_key": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0:0",
+     "idempotency_key": "0eea94f4-2f4a-447c-97af-f81f54104ad8:0",
      "approval": null
     },
     {
-     "id": "59d60e80-b5ae-4853-add7-93811710f9d8",
-     "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+     "id": "bad17b0d-6371-412f-b1e7-cc5a81a52152",
+     "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
      "index": 1,
      "kind": "tool",
-     "name": "delete_files",
+     "name": "pay_refund",
      "status": "cancelled",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "path": "/tmp/old"
+      "to": "the customer's card",
+      "amount": 49.9
      },
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0:1",
+     "idempotency_key": "0eea94f4-2f4a-447c-97af-f81f54104ad8:1",
      "approval": null
     },
     {
-     "id": "f91cb94f-68a6-4808-941a-50663534cffb",
-     "run_id": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0",
+     "id": "49eba9a1-a543-47c1-9e76-6fe562524112",
+     "run_id": "0eea94f4-2f4a-447c-97af-f81f54104ad8",
      "index": 2,
-     "kind": "code",
-     "name": "report",
+     "kind": "llm",
+     "name": "write_reply",
      "status": "cancelled",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
-     "input": null,
+     "input": {
+      "tone": "friendly"
+     },
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "92d634aa-5fda-43c4-99fb-bcfbd5e80ac0:2",
+     "idempotency_key": "0eea94f4-2f4a-447c-97af-f81f54104ad8:2",
      "approval": null
     }
    ]
   }
  },
  {
-  "scenario": "cancelled",
+  "scenario": "budget_exceeded",
   "initial": {
    "run": {
-    "id": "40f62c2b-38fd-4782-9956-669d092f2ac4",
-    "name": "cancelled",
+    "id": "03be0144-5310-4c75-916b-5137ef1d8694",
+    "name": "Refund for order A-1050",
     "status": "queued",
-    "created_at": "2026-12-22T16:47:30.572704+00:00",
+    "created_at": "2026-12-22T17:04:26.634722+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
     "attempt": 0,
     "cost_used": 0.0,
-    "cost_limit": 10.0,
+    "cost_limit": 2.5,
     "last_seq": 1,
     "error": null
    },
    "steps": [
     {
-     "id": "4313022b-d7c7-4014-b81d-50f3a5be0c31",
-     "run_id": "40f62c2b-38fd-4782-9956-669d092f2ac4",
+     "id": "e29f2baa-96b2-4626-8e1e-c78318cece9e",
+     "run_id": "03be0144-5310-4c75-916b-5137ef1d8694",
      "index": 0,
      "kind": "llm",
-     "name": "plan",
+     "name": "read_request",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "goal": "tidy up"
+      "message": "My lamp arrived broken. I want my 49.90 back."
      },
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "40f62c2b-38fd-4782-9956-669d092f2ac4:0",
+     "idempotency_key": "03be0144-5310-4c75-916b-5137ef1d8694:0",
      "approval": null
     },
     {
-     "id": "634fa5e1-425e-424c-a9d0-7bb259c33d8a",
-     "run_id": "40f62c2b-38fd-4782-9956-669d092f2ac4",
+     "id": "cd2650ca-ed90-4cec-b9da-fcefb8dec8be",
+     "run_id": "03be0144-5310-4c75-916b-5137ef1d8694",
      "index": 1,
      "kind": "tool",
-     "name": "delete_files",
+     "name": "pay_refund",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "path": "/tmp/old"
+      "to": "the customer's card",
+      "amount": 49.9
      },
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "40f62c2b-38fd-4782-9956-669d092f2ac4:1",
+     "idempotency_key": "03be0144-5310-4c75-916b-5137ef1d8694:1",
      "approval": null
     },
     {
-     "id": "d7090d0b-1847-4fff-852f-b53a2977a173",
-     "run_id": "40f62c2b-38fd-4782-9956-669d092f2ac4",
+     "id": "fd60cee4-c270-4735-9a01-8afa127a17c0",
+     "run_id": "03be0144-5310-4c75-916b-5137ef1d8694",
      "index": 2,
-     "kind": "code",
-     "name": "report",
+     "kind": "llm",
+     "name": "write_reply",
      "status": "pending",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
-     "input": null,
+     "input": {
+      "tone": "friendly"
+     },
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "40f62c2b-38fd-4782-9956-669d092f2ac4:2",
+     "idempotency_key": "03be0144-5310-4c75-916b-5137ef1d8694:2",
      "approval": null
     }
    ]
@@ -3127,28 +1578,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "40f62c2b-38fd-4782-9956-669d092f2ac4",
+    "run_id": "03be0144-5310-4c75-916b-5137ef1d8694",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T16:47:30.573964+00:00",
+    "at": "2026-12-22T17:04:26.635887+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "40f62c2b-38fd-4782-9956-669d092f2ac4",
+    "run_id": "03be0144-5310-4c75-916b-5137ef1d8694",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T16:47:30.575316+00:00",
+    "at": "2026-12-22T17:04:26.636910+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "40f62c2b-38fd-4782-9956-669d092f2ac4",
-    "step_id": "4313022b-d7c7-4014-b81d-50f3a5be0c31",
+    "run_id": "03be0144-5310-4c75-916b-5137ef1d8694",
+    "step_id": "e29f2baa-96b2-4626-8e1e-c78318cece9e",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.576692+00:00",
+    "at": "2026-12-22T17:04:26.637754+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -3156,10 +1607,10 @@
    },
    {
     "seq": 4,
-    "run_id": "40f62c2b-38fd-4782-9956-669d092f2ac4",
-    "step_id": "4313022b-d7c7-4014-b81d-50f3a5be0c31",
+    "run_id": "03be0144-5310-4c75-916b-5137ef1d8694",
+    "step_id": "e29f2baa-96b2-4626-8e1e-c78318cece9e",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.577572+00:00",
+    "at": "2026-12-22T17:04:26.638716+00:00",
     "data": {
      "cost": 2.0,
      "cost_used": 2.0
@@ -3167,90 +1618,101 @@
    },
    {
     "seq": 5,
-    "run_id": "40f62c2b-38fd-4782-9956-669d092f2ac4",
+    "run_id": "03be0144-5310-4c75-916b-5137ef1d8694",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T16:47:30.579586+00:00",
+    "at": "2026-12-22T17:04:26.639927+00:00",
     "data": {
-     "error": null,
-     "status": "cancelled"
+     "error": {
+      "code": "budget_exceeded",
+      "message": "pay_refund would exceed the cost limit"
+     },
+     "status": "failed"
     }
    }
   ],
   "final": {
    "run": {
-    "id": "40f62c2b-38fd-4782-9956-669d092f2ac4",
-    "name": "cancelled",
-    "status": "cancelled",
-    "created_at": "2026-12-22T16:47:30.572704+00:00",
-    "started_at": "2026-12-22T16:47:30.575002+00:00",
-    "finished_at": "2026-12-22T16:47:30.579077+00:00",
+    "id": "03be0144-5310-4c75-916b-5137ef1d8694",
+    "name": "Refund for order A-1050",
+    "status": "failed",
+    "created_at": "2026-12-22T17:04:26.634722+00:00",
+    "started_at": "2026-12-22T17:04:26.636657+00:00",
+    "finished_at": "2026-12-22T17:04:26.639435+00:00",
     "worker_id": null,
     "attempt": 1,
     "cost_used": 2.0,
-    "cost_limit": 10.0,
+    "cost_limit": 2.5,
     "last_seq": 5,
-    "error": null
+    "error": {
+     "code": "budget_exceeded",
+     "message": "pay_refund would exceed the cost limit"
+    }
    },
    "steps": [
     {
-     "id": "4313022b-d7c7-4014-b81d-50f3a5be0c31",
-     "run_id": "40f62c2b-38fd-4782-9956-669d092f2ac4",
+     "id": "e29f2baa-96b2-4626-8e1e-c78318cece9e",
+     "run_id": "03be0144-5310-4c75-916b-5137ef1d8694",
      "index": 0,
      "kind": "llm",
-     "name": "plan",
+     "name": "read_request",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.576224+00:00",
-     "finished_at": "2026-12-22T16:47:30.577285+00:00",
+     "started_at": "2026-12-22T17:04:26.637406+00:00",
+     "finished_at": "2026-12-22T17:04:26.638460+00:00",
      "input": {
-      "goal": "tidy up"
+      "message": "My lamp arrived broken. I want my 49.90 back."
      },
      "output": {
-      "result": "plan done"
+      "why": "arrived broken",
+      "wants": "refund",
+      "amount": 49.9
      },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "40f62c2b-38fd-4782-9956-669d092f2ac4:0",
+     "idempotency_key": "03be0144-5310-4c75-916b-5137ef1d8694:0",
      "approval": null
     },
     {
-     "id": "634fa5e1-425e-424c-a9d0-7bb259c33d8a",
-     "run_id": "40f62c2b-38fd-4782-9956-669d092f2ac4",
+     "id": "cd2650ca-ed90-4cec-b9da-fcefb8dec8be",
+     "run_id": "03be0144-5310-4c75-916b-5137ef1d8694",
      "index": 1,
      "kind": "tool",
-     "name": "delete_files",
+     "name": "pay_refund",
      "status": "cancelled",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
      "input": {
-      "path": "/tmp/old"
+      "to": "the customer's card",
+      "amount": 49.9
      },
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "40f62c2b-38fd-4782-9956-669d092f2ac4:1",
+     "idempotency_key": "03be0144-5310-4c75-916b-5137ef1d8694:1",
      "approval": null
     },
     {
-     "id": "d7090d0b-1847-4fff-852f-b53a2977a173",
-     "run_id": "40f62c2b-38fd-4782-9956-669d092f2ac4",
+     "id": "fd60cee4-c270-4735-9a01-8afa127a17c0",
+     "run_id": "03be0144-5310-4c75-916b-5137ef1d8694",
      "index": 2,
-     "kind": "code",
-     "name": "report",
+     "kind": "llm",
+     "name": "write_reply",
      "status": "cancelled",
      "attempt": 0,
      "worker_id": null,
      "started_at": null,
      "finished_at": null,
-     "input": null,
+     "input": {
+      "tone": "friendly"
+     },
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "40f62c2b-38fd-4782-9956-669d092f2ac4:2",
+     "idempotency_key": "03be0144-5310-4c75-916b-5137ef1d8694:2",
      "approval": null
     }
    ]
@@ -3260,10 +1722,10 @@
   "scenario": "scripted_agent_writes_a_report",
   "initial": {
    "run": {
-    "id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "name": "scripted agent writes a report",
+    "id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "name": "Sales by region",
     "status": "queued",
-    "created_at": "2026-12-22T16:47:30.580455+00:00",
+    "created_at": "2026-12-22T17:04:26.640852+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -3275,8 +1737,8 @@
    },
    "steps": [
     {
-     "id": "a4031eab-4a13-41cb-a527-e15bd5266dce",
-     "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+     "id": "ebb06cde-e1c4-4c7e-acb9-3fe13eadab57",
+     "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
      "index": 0,
      "kind": "llm",
      "name": "agent",
@@ -3291,7 +1753,7 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:0",
+     "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:0",
      "approval": null
     }
    ]
@@ -3299,28 +1761,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T16:47:30.581107+00:00",
+    "at": "2026-12-22T17:04:26.641371+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T16:47:30.582853+00:00",
+    "at": "2026-12-22T17:04:26.643058+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "a4031eab-4a13-41cb-a527-e15bd5266dce",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "ebb06cde-e1c4-4c7e-acb9-3fe13eadab57",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.584179+00:00",
+    "at": "2026-12-22T17:04:26.644099+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -3328,10 +1790,10 @@
    },
    {
     "seq": 4,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "a4031eab-4a13-41cb-a527-e15bd5266dce",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "ebb06cde-e1c4-4c7e-acb9-3fe13eadab57",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.585568+00:00",
+    "at": "2026-12-22T17:04:26.645997+00:00",
     "data": {
      "cost": 1.0,
      "cost_used": 1.0
@@ -3339,14 +1801,14 @@
    },
    {
     "seq": 5,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "a4031eab-4a13-41cb-a527-e15bd5266dce",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "ebb06cde-e1c4-4c7e-acb9-3fe13eadab57",
     "type": "steps_added",
-    "at": "2026-12-22T16:47:30.587314+00:00",
+    "at": "2026-12-22T17:04:26.647273+00:00",
     "data": {
      "steps": [
       {
-       "id": "03fcbc32-110d-4d83-ab1c-1f46a2b7de5d",
+       "id": "64767de2-02ff-473d-a6a7-a1e07bfe3b58",
        "cost": 0.0,
        "kind": "tool",
        "name": "read_file",
@@ -3356,17 +1818,17 @@
         "name": "sales.csv"
        },
        "output": null,
-       "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+       "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
        "status": "pending",
        "attempt": 0,
        "approval": null,
        "worker_id": null,
        "started_at": null,
        "finished_at": null,
-       "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:1"
+       "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:1"
       },
       {
-       "id": "1352757d-dc6a-4df3-98d1-4607e16840b0",
+       "id": "d1bbd784-20a5-473f-a95c-1ceb7aa4f083",
        "cost": 1.0,
        "kind": "llm",
        "name": "agent",
@@ -3376,24 +1838,24 @@
         "goal": "Add up sales.csv by region and save the result as report.md."
        },
        "output": null,
-       "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+       "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
        "status": "pending",
        "attempt": 0,
        "approval": null,
        "worker_id": null,
        "started_at": null,
        "finished_at": null,
-       "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:2"
+       "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:2"
       }
      ]
     }
    },
    {
     "seq": 6,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "03fcbc32-110d-4d83-ab1c-1f46a2b7de5d",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "64767de2-02ff-473d-a6a7-a1e07bfe3b58",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.589776+00:00",
+    "at": "2026-12-22T17:04:26.648581+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -3401,10 +1863,10 @@
    },
    {
     "seq": 7,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "03fcbc32-110d-4d83-ab1c-1f46a2b7de5d",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "64767de2-02ff-473d-a6a7-a1e07bfe3b58",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.590735+00:00",
+    "at": "2026-12-22T17:04:26.649561+00:00",
     "data": {
      "cost": 0.0,
      "cost_used": 1.0
@@ -3412,10 +1874,10 @@
    },
    {
     "seq": 8,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "1352757d-dc6a-4df3-98d1-4607e16840b0",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "d1bbd784-20a5-473f-a95c-1ceb7aa4f083",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.591820+00:00",
+    "at": "2026-12-22T17:04:26.650422+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -3423,10 +1885,10 @@
    },
    {
     "seq": 9,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "1352757d-dc6a-4df3-98d1-4607e16840b0",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "d1bbd784-20a5-473f-a95c-1ceb7aa4f083",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.593136+00:00",
+    "at": "2026-12-22T17:04:26.651512+00:00",
     "data": {
      "cost": 1.0,
      "cost_used": 2.0
@@ -3434,14 +1896,14 @@
    },
    {
     "seq": 10,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "1352757d-dc6a-4df3-98d1-4607e16840b0",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "d1bbd784-20a5-473f-a95c-1ceb7aa4f083",
     "type": "steps_added",
-    "at": "2026-12-22T16:47:30.594498+00:00",
+    "at": "2026-12-22T17:04:26.652790+00:00",
     "data": {
      "steps": [
       {
-       "id": "bf4c09da-ce1a-4892-9797-56a060793429",
+       "id": "a7a05f0d-2a77-4915-8a7f-286a9f76b940",
        "cost": 0.0,
        "kind": "code",
        "name": "run_python",
@@ -3451,17 +1913,17 @@
         "code": "import csv\n\ntotals = {}\nwith open(\"sales.csv\") as f:\n    for row in csv.DictReader(f):\n        totals[row[\"region\"]] = totals.get(row[\"region\"], 0) + int(row[\"amount\"])\nfor region, total in totals.items():\n    print(region, total)\n"
        },
        "output": null,
-       "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+       "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
        "status": "pending",
        "attempt": 0,
        "approval": null,
        "worker_id": null,
        "started_at": null,
        "finished_at": null,
-       "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:3"
+       "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:3"
       },
       {
-       "id": "21b50b18-1f6a-4b5a-adc1-4160ae9ce1ee",
+       "id": "2e4f51da-ef33-4304-9e70-d64ec54aafa0",
        "cost": 1.0,
        "kind": "llm",
        "name": "agent",
@@ -3471,24 +1933,24 @@
         "goal": "Add up sales.csv by region and save the result as report.md."
        },
        "output": null,
-       "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+       "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
        "status": "pending",
        "attempt": 0,
        "approval": null,
        "worker_id": null,
        "started_at": null,
        "finished_at": null,
-       "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:4"
+       "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:4"
       }
      ]
     }
    },
    {
     "seq": 11,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "bf4c09da-ce1a-4892-9797-56a060793429",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "a7a05f0d-2a77-4915-8a7f-286a9f76b940",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.595538+00:00",
+    "at": "2026-12-22T17:04:26.654162+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -3496,20 +1958,20 @@
    },
    {
     "seq": 12,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
     "step_id": null,
     "type": "worker_lost",
-    "at": "2026-12-22T16:47:30.596644+00:00",
+    "at": "2026-12-22T17:04:26.655523+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 13,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T16:47:30.597200+00:00",
+    "at": "2026-12-22T17:04:26.656757+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-b",
@@ -3518,10 +1980,10 @@
    },
    {
     "seq": 14,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "bf4c09da-ce1a-4892-9797-56a060793429",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "a7a05f0d-2a77-4915-8a7f-286a9f76b940",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.598114+00:00",
+    "at": "2026-12-22T17:04:26.657781+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-b"
@@ -3529,10 +1991,10 @@
    },
    {
     "seq": 15,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "bf4c09da-ce1a-4892-9797-56a060793429",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "a7a05f0d-2a77-4915-8a7f-286a9f76b940",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.600632+00:00",
+    "at": "2026-12-22T17:04:26.661204+00:00",
     "data": {
      "cost": 0.0,
      "cost_used": 2.0
@@ -3540,10 +2002,10 @@
    },
    {
     "seq": 16,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "21b50b18-1f6a-4b5a-adc1-4160ae9ce1ee",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "2e4f51da-ef33-4304-9e70-d64ec54aafa0",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.601722+00:00",
+    "at": "2026-12-22T17:04:26.662258+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-b"
@@ -3551,10 +2013,10 @@
    },
    {
     "seq": 17,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "21b50b18-1f6a-4b5a-adc1-4160ae9ce1ee",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "2e4f51da-ef33-4304-9e70-d64ec54aafa0",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.603016+00:00",
+    "at": "2026-12-22T17:04:26.663985+00:00",
     "data": {
      "cost": 1.0,
      "cost_used": 3.0
@@ -3562,14 +2024,14 @@
    },
    {
     "seq": 18,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "21b50b18-1f6a-4b5a-adc1-4160ae9ce1ee",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "2e4f51da-ef33-4304-9e70-d64ec54aafa0",
     "type": "steps_added",
-    "at": "2026-12-22T16:47:30.604470+00:00",
+    "at": "2026-12-22T17:04:26.665509+00:00",
     "data": {
      "steps": [
       {
-       "id": "a0aa30d2-d48d-44c6-8057-268435ba33c4",
+       "id": "0c266d27-d42a-4fb4-b57f-7860ad695c43",
        "cost": 0.0,
        "kind": "tool",
        "name": "save_file",
@@ -3580,7 +2042,7 @@
         "text": "# Sales by region\n\n- north: 165\n- south: 80\n- west: 60\n"
        },
        "output": null,
-       "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+       "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
        "status": "pending",
        "attempt": 0,
        "approval": {
@@ -3596,10 +2058,10 @@
        "worker_id": null,
        "started_at": null,
        "finished_at": null,
-       "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:5"
+       "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:5"
       },
       {
-       "id": "c5364e18-dcbe-4573-ae9c-f44b087db8e0",
+       "id": "a704ae66-8674-4cb2-ac5d-dd108011a6a9",
        "cost": 1.0,
        "kind": "llm",
        "name": "agent",
@@ -3609,24 +2071,24 @@
         "goal": "Add up sales.csv by region and save the result as report.md."
        },
        "output": null,
-       "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+       "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
        "status": "pending",
        "attempt": 0,
        "approval": null,
        "worker_id": null,
        "started_at": null,
        "finished_at": null,
-       "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:6"
+       "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:6"
       }
      ]
     }
    },
    {
     "seq": 19,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "a0aa30d2-d48d-44c6-8057-268435ba33c4",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "0c266d27-d42a-4fb4-b57f-7860ad695c43",
     "type": "approval_requested",
-    "at": "2026-12-22T16:47:30.606198+00:00",
+    "at": "2026-12-22T17:04:26.668217+00:00",
     "data": {
      "approval": {
       "risk": "medium",
@@ -3635,17 +2097,17 @@
       "decision": null,
       "decided_at": null,
       "decided_by": null,
-      "expires_at": "2026-12-23T16:47:30.605519+00:00",
-      "requested_at": "2026-12-22T16:47:30.605519+00:00"
+      "expires_at": "2026-12-23T17:04:26.667304+00:00",
+      "requested_at": "2026-12-22T17:04:26.667303+00:00"
      }
     }
    },
    {
     "seq": 20,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "a0aa30d2-d48d-44c6-8057-268435ba33c4",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "0c266d27-d42a-4fb4-b57f-7860ad695c43",
     "type": "approval_resolved",
-    "at": "2026-12-22T16:47:30.607557+00:00",
+    "at": "2026-12-22T17:04:26.670961+00:00",
     "data": {
      "reason": "looks right",
      "decision": "approve",
@@ -3654,10 +2116,10 @@
    },
    {
     "seq": 21,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T16:47:30.608735+00:00",
+    "at": "2026-12-22T17:04:26.672414+00:00",
     "data": {
      "attempt": 3,
      "worker_id": "worker-b",
@@ -3666,10 +2128,10 @@
    },
    {
     "seq": 22,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "a0aa30d2-d48d-44c6-8057-268435ba33c4",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "0c266d27-d42a-4fb4-b57f-7860ad695c43",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.609971+00:00",
+    "at": "2026-12-22T17:04:26.673571+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-b"
@@ -3677,10 +2139,10 @@
    },
    {
     "seq": 23,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "a0aa30d2-d48d-44c6-8057-268435ba33c4",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "0c266d27-d42a-4fb4-b57f-7860ad695c43",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.611015+00:00",
+    "at": "2026-12-22T17:04:26.674656+00:00",
     "data": {
      "cost": 0.0,
      "cost_used": 3.0
@@ -3688,10 +2150,10 @@
    },
    {
     "seq": 24,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "c5364e18-dcbe-4573-ae9c-f44b087db8e0",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "a704ae66-8674-4cb2-ac5d-dd108011a6a9",
     "type": "step_started",
-    "at": "2026-12-22T16:47:30.612355+00:00",
+    "at": "2026-12-22T17:04:26.675738+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-b"
@@ -3699,10 +2161,10 @@
    },
    {
     "seq": 25,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "step_id": "c5364e18-dcbe-4573-ae9c-f44b087db8e0",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "step_id": "a704ae66-8674-4cb2-ac5d-dd108011a6a9",
     "type": "step_succeeded",
-    "at": "2026-12-22T16:47:30.613841+00:00",
+    "at": "2026-12-22T17:04:26.676998+00:00",
     "data": {
      "cost": 1.0,
      "cost_used": 4.0
@@ -3710,10 +2172,10 @@
    },
    {
     "seq": 26,
-    "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+    "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T16:47:30.615337+00:00",
+    "at": "2026-12-22T17:04:26.678101+00:00",
     "data": {
      "error": null,
      "status": "succeeded"
@@ -3722,12 +2184,12 @@
   ],
   "final": {
    "run": {
-    "id": "e069e174-ea1a-45de-a5ac-75c616246692",
-    "name": "scripted agent writes a report",
+    "id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
+    "name": "Sales by region",
     "status": "succeeded",
-    "created_at": "2026-12-22T16:47:30.580455+00:00",
-    "started_at": "2026-12-22T16:47:30.582534+00:00",
-    "finished_at": "2026-12-22T16:47:30.614714+00:00",
+    "created_at": "2026-12-22T17:04:26.640852+00:00",
+    "started_at": "2026-12-22T17:04:26.642755+00:00",
+    "finished_at": "2026-12-22T17:04:26.677609+00:00",
     "worker_id": null,
     "attempt": 3,
     "cost_used": 4.0,
@@ -3737,16 +2199,16 @@
    },
    "steps": [
     {
-     "id": "a4031eab-4a13-41cb-a527-e15bd5266dce",
-     "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+     "id": "ebb06cde-e1c4-4c7e-acb9-3fe13eadab57",
+     "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
      "index": 0,
      "kind": "llm",
      "name": "agent",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.583440+00:00",
-     "finished_at": "2026-12-22T16:47:30.585268+00:00",
+     "started_at": "2026-12-22T17:04:26.643645+00:00",
+     "finished_at": "2026-12-22T17:04:26.645630+00:00",
      "input": {
       "goal": "Add up sales.csv by region and save the result as report.md."
      },
@@ -3759,20 +2221,20 @@
      },
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:0",
+     "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:0",
      "approval": null
     },
     {
-     "id": "03fcbc32-110d-4d83-ab1c-1f46a2b7de5d",
-     "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+     "id": "64767de2-02ff-473d-a6a7-a1e07bfe3b58",
+     "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
      "index": 1,
      "kind": "tool",
      "name": "read_file",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.589286+00:00",
-     "finished_at": "2026-12-22T16:47:30.590464+00:00",
+     "started_at": "2026-12-22T17:04:26.648134+00:00",
+     "finished_at": "2026-12-22T17:04:26.649318+00:00",
      "input": {
       "name": "sales.csv"
      },
@@ -3781,20 +2243,20 @@
      },
      "error": null,
      "cost": 0.0,
-     "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:1",
+     "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:1",
      "approval": null
     },
     {
-     "id": "1352757d-dc6a-4df3-98d1-4607e16840b0",
-     "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+     "id": "d1bbd784-20a5-473f-a95c-1ceb7aa4f083",
+     "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
      "index": 2,
      "kind": "llm",
      "name": "agent",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T16:47:30.591327+00:00",
-     "finished_at": "2026-12-22T16:47:30.592794+00:00",
+     "started_at": "2026-12-22T17:04:26.650076+00:00",
+     "finished_at": "2026-12-22T17:04:26.651268+00:00",
      "input": {
       "goal": "Add up sales.csv by region and save the result as report.md."
      },
@@ -3807,20 +2269,20 @@
      },
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:2",
+     "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:2",
      "approval": null
     },
     {
-     "id": "bf4c09da-ce1a-4892-9797-56a060793429",
-     "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+     "id": "a7a05f0d-2a77-4915-8a7f-286a9f76b940",
+     "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
      "index": 3,
      "kind": "code",
      "name": "run_python",
      "status": "succeeded",
      "attempt": 2,
      "worker_id": "worker-b",
-     "started_at": "2026-12-22T16:47:30.595141+00:00",
-     "finished_at": "2026-12-22T16:47:30.600316+00:00",
+     "started_at": "2026-12-22T17:04:26.653604+00:00",
+     "finished_at": "2026-12-22T17:04:26.660883+00:00",
      "input": {
       "code": "import csv\n\ntotals = {}\nwith open(\"sales.csv\") as f:\n    for row in csv.DictReader(f):\n        totals[row[\"region\"]] = totals.get(row[\"region\"], 0) + int(row[\"amount\"])\nfor region, total in totals.items():\n    print(region, total)\n"
      },
@@ -3829,20 +2291,20 @@
      },
      "error": null,
      "cost": 0.0,
-     "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:3",
+     "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:3",
      "approval": null
     },
     {
-     "id": "21b50b18-1f6a-4b5a-adc1-4160ae9ce1ee",
-     "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+     "id": "2e4f51da-ef33-4304-9e70-d64ec54aafa0",
+     "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
      "index": 4,
      "kind": "llm",
      "name": "agent",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-b",
-     "started_at": "2026-12-22T16:47:30.601306+00:00",
-     "finished_at": "2026-12-22T16:47:30.602691+00:00",
+     "started_at": "2026-12-22T17:04:26.661901+00:00",
+     "finished_at": "2026-12-22T17:04:26.663561+00:00",
      "input": {
       "goal": "Add up sales.csv by region and save the result as report.md."
      },
@@ -3856,20 +2318,20 @@
      },
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:4",
+     "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:4",
      "approval": null
     },
     {
-     "id": "a0aa30d2-d48d-44c6-8057-268435ba33c4",
-     "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+     "id": "0c266d27-d42a-4fb4-b57f-7860ad695c43",
+     "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
      "index": 5,
      "kind": "tool",
      "name": "save_file",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-b",
-     "started_at": "2026-12-22T16:47:30.609475+00:00",
-     "finished_at": "2026-12-22T16:47:30.610699+00:00",
+     "started_at": "2026-12-22T17:04:26.673105+00:00",
+     "finished_at": "2026-12-22T17:04:26.674402+00:00",
      "input": {
       "name": "report.md",
       "text": "# Sales by region\n\n- north: 165\n- south: 80\n- west: 60\n"
@@ -3880,29 +2342,29 @@
      },
      "error": null,
      "cost": 0.0,
-     "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:5",
+     "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:5",
      "approval": {
       "risk": "medium",
       "reason": "looks right",
       "summary": "Save a new file report.md",
       "decision": "approve",
-      "decided_at": "2026-12-22T16:47:30.607277+00:00",
+      "decided_at": "2026-12-22T17:04:26.670477+00:00",
       "decided_by": "ali",
-      "expires_at": "2026-12-23T16:47:30.605519+00:00",
-      "requested_at": "2026-12-22T16:47:30.605519+00:00"
+      "expires_at": "2026-12-23T17:04:26.667304+00:00",
+      "requested_at": "2026-12-22T17:04:26.667303+00:00"
      }
     },
     {
-     "id": "c5364e18-dcbe-4573-ae9c-f44b087db8e0",
-     "run_id": "e069e174-ea1a-45de-a5ac-75c616246692",
+     "id": "a704ae66-8674-4cb2-ac5d-dd108011a6a9",
+     "run_id": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51",
      "index": 6,
      "kind": "llm",
      "name": "agent",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-b",
-     "started_at": "2026-12-22T16:47:30.611779+00:00",
-     "finished_at": "2026-12-22T16:47:30.613405+00:00",
+     "started_at": "2026-12-22T17:04:26.675314+00:00",
+     "finished_at": "2026-12-22T17:04:26.676701+00:00",
      "input": {
       "goal": "Add up sales.csv by region and save the result as report.md."
      },
@@ -3911,7 +2373,1642 @@
      },
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "e069e174-ea1a-45de-a5ac-75c616246692:6",
+     "idempotency_key": "f5970b20-6adf-41be-a8ec-6ab8c4df4f51:6",
+     "approval": null
+    }
+   ]
+  }
+ },
+ {
+  "scenario": "approved",
+  "initial": {
+   "run": {
+    "id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "name": "Refund for order A-1048",
+    "status": "queued",
+    "created_at": "2026-12-22T17:04:26.679648+00:00",
+    "started_at": null,
+    "finished_at": null,
+    "worker_id": null,
+    "attempt": 0,
+    "cost_used": 0.0,
+    "cost_limit": null,
+    "last_seq": 1,
+    "error": null
+   },
+   "steps": [
+    {
+     "id": "3de1157a-04bb-4187-a4cf-df6ac5bdff00",
+     "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+     "index": 0,
+     "kind": "llm",
+     "name": "read_request",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "message": "My lamp arrived broken. I want my 49.90 back."
+     },
+     "output": null,
+     "error": null,
+     "cost": 2.0,
+     "idempotency_key": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70:0",
+     "approval": null
+    },
+    {
+     "id": "0dcc89e8-da60-4152-9312-5584049c3444",
+     "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+     "index": 1,
+     "kind": "tool",
+     "name": "pay_refund",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "to": "the customer's card",
+      "amount": 49.9
+     },
+     "output": null,
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70:1",
+     "approval": {
+      "risk": "high",
+      "reason": null,
+      "summary": "Pay 49.90 back to the customer",
+      "decision": null,
+      "decided_at": null,
+      "decided_by": null,
+      "expires_at": null,
+      "requested_at": null
+     }
+    },
+    {
+     "id": "6d963e93-3417-4d7e-a4f2-77ad463300fc",
+     "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+     "index": 2,
+     "kind": "llm",
+     "name": "write_reply",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "tone": "friendly"
+     },
+     "output": null,
+     "error": null,
+     "cost": 0.5,
+     "idempotency_key": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70:2",
+     "approval": null
+    }
+   ]
+  },
+  "events": [
+   {
+    "seq": 1,
+    "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "step_id": null,
+    "type": "run_queued",
+    "at": "2026-12-22T17:04:26.680699+00:00",
+    "data": {}
+   },
+   {
+    "seq": 2,
+    "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "step_id": null,
+    "type": "run_started",
+    "at": "2026-12-22T17:04:26.681717+00:00",
+    "data": {
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 3,
+    "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "step_id": "3de1157a-04bb-4187-a4cf-df6ac5bdff00",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.682629+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 4,
+    "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "step_id": "3de1157a-04bb-4187-a4cf-df6ac5bdff00",
+    "type": "step_succeeded",
+    "at": "2026-12-22T17:04:26.683326+00:00",
+    "data": {
+     "cost": 2.0,
+     "cost_used": 2.0
+    }
+   },
+   {
+    "seq": 5,
+    "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "step_id": "0dcc89e8-da60-4152-9312-5584049c3444",
+    "type": "approval_requested",
+    "at": "2026-12-22T17:04:26.684723+00:00",
+    "data": {
+     "approval": {
+      "risk": "high",
+      "reason": null,
+      "summary": "Pay 49.90 back to the customer",
+      "decision": null,
+      "decided_at": null,
+      "decided_by": null,
+      "expires_at": "2026-12-22T17:14:26.684137+00:00",
+      "requested_at": "2026-12-22T17:04:26.684137+00:00"
+     }
+    }
+   },
+   {
+    "seq": 6,
+    "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "step_id": "0dcc89e8-da60-4152-9312-5584049c3444",
+    "type": "approval_resolved",
+    "at": "2026-12-22T17:04:26.686090+00:00",
+    "data": {
+     "reason": "checked",
+     "decision": "approve",
+     "decided_by": "ali"
+    }
+   },
+   {
+    "seq": 7,
+    "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "step_id": null,
+    "type": "run_resumed",
+    "at": "2026-12-22T17:04:26.687105+00:00",
+    "data": {
+     "attempt": 2,
+     "worker_id": "worker-b",
+     "from_index": 1
+    }
+   },
+   {
+    "seq": 8,
+    "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "step_id": "0dcc89e8-da60-4152-9312-5584049c3444",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.688207+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-b"
+    }
+   },
+   {
+    "seq": 9,
+    "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "step_id": "0dcc89e8-da60-4152-9312-5584049c3444",
+    "type": "step_succeeded",
+    "at": "2026-12-22T17:04:26.688965+00:00",
+    "data": {
+     "cost": 1.0,
+     "cost_used": 3.0
+    }
+   },
+   {
+    "seq": 10,
+    "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "step_id": "6d963e93-3417-4d7e-a4f2-77ad463300fc",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.689881+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-b"
+    }
+   },
+   {
+    "seq": 11,
+    "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "step_id": "6d963e93-3417-4d7e-a4f2-77ad463300fc",
+    "type": "step_succeeded",
+    "at": "2026-12-22T17:04:26.690550+00:00",
+    "data": {
+     "cost": 0.5,
+     "cost_used": 3.5
+    }
+   },
+   {
+    "seq": 12,
+    "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "step_id": null,
+    "type": "run_finished",
+    "at": "2026-12-22T17:04:26.691529+00:00",
+    "data": {
+     "error": null,
+     "status": "succeeded"
+    }
+   }
+  ],
+  "final": {
+   "run": {
+    "id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+    "name": "Refund for order A-1048",
+    "status": "succeeded",
+    "created_at": "2026-12-22T17:04:26.679648+00:00",
+    "started_at": "2026-12-22T17:04:26.681485+00:00",
+    "finished_at": "2026-12-22T17:04:26.691172+00:00",
+    "worker_id": null,
+    "attempt": 2,
+    "cost_used": 3.5,
+    "cost_limit": null,
+    "last_seq": 12,
+    "error": null
+   },
+   "steps": [
+    {
+     "id": "3de1157a-04bb-4187-a4cf-df6ac5bdff00",
+     "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+     "index": 0,
+     "kind": "llm",
+     "name": "read_request",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-a",
+     "started_at": "2026-12-22T17:04:26.682259+00:00",
+     "finished_at": "2026-12-22T17:04:26.683090+00:00",
+     "input": {
+      "message": "My lamp arrived broken. I want my 49.90 back."
+     },
+     "output": {
+      "why": "arrived broken",
+      "wants": "refund",
+      "amount": 49.9
+     },
+     "error": null,
+     "cost": 2.0,
+     "idempotency_key": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70:0",
+     "approval": null
+    },
+    {
+     "id": "0dcc89e8-da60-4152-9312-5584049c3444",
+     "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+     "index": 1,
+     "kind": "tool",
+     "name": "pay_refund",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-b",
+     "started_at": "2026-12-22T17:04:26.687744+00:00",
+     "finished_at": "2026-12-22T17:04:26.688704+00:00",
+     "input": {
+      "to": "the customer's card",
+      "amount": 49.9
+     },
+     "output": {
+      "paid": 49.9,
+      "reference": "R-7731"
+     },
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70:1",
+     "approval": {
+      "risk": "high",
+      "reason": "checked",
+      "summary": "Pay 49.90 back to the customer",
+      "decision": "approve",
+      "decided_at": "2026-12-22T17:04:26.685818+00:00",
+      "decided_by": "ali",
+      "expires_at": "2026-12-22T17:14:26.684137+00:00",
+      "requested_at": "2026-12-22T17:04:26.684137+00:00"
+     }
+    },
+    {
+     "id": "6d963e93-3417-4d7e-a4f2-77ad463300fc",
+     "run_id": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70",
+     "index": 2,
+     "kind": "llm",
+     "name": "write_reply",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-b",
+     "started_at": "2026-12-22T17:04:26.689470+00:00",
+     "finished_at": "2026-12-22T17:04:26.690314+00:00",
+     "input": {
+      "tone": "friendly"
+     },
+     "output": {
+      "text": "Sorry about the lamp! We have paid the 49.90 back to your card."
+     },
+     "error": null,
+     "cost": 0.5,
+     "idempotency_key": "d7d394a8-354d-4b29-9a12-1b1da1eb2e70:2",
+     "approval": null
+    }
+   ]
+  }
+ },
+ {
+  "scenario": "rejected",
+  "initial": {
+   "run": {
+    "id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+    "name": "Refund for order A-1047",
+    "status": "queued",
+    "created_at": "2026-12-22T17:04:26.692683+00:00",
+    "started_at": null,
+    "finished_at": null,
+    "worker_id": null,
+    "attempt": 0,
+    "cost_used": 0.0,
+    "cost_limit": null,
+    "last_seq": 1,
+    "error": null
+   },
+   "steps": [
+    {
+     "id": "c935c888-924f-44c3-9f9d-42b400bab0bd",
+     "run_id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+     "index": 0,
+     "kind": "llm",
+     "name": "read_request",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "message": "My lamp arrived broken. I want my 49.90 back."
+     },
+     "output": null,
+     "error": null,
+     "cost": 2.0,
+     "idempotency_key": "ee351097-1d02-491d-b8e8-1884ba37fc02:0",
+     "approval": null
+    },
+    {
+     "id": "bd224519-36de-4528-905c-590d560629ba",
+     "run_id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+     "index": 1,
+     "kind": "tool",
+     "name": "pay_refund",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "to": "the customer's card",
+      "amount": 49.9
+     },
+     "output": null,
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "ee351097-1d02-491d-b8e8-1884ba37fc02:1",
+     "approval": {
+      "risk": "high",
+      "reason": null,
+      "summary": "Pay 49.90 back to the customer",
+      "decision": null,
+      "decided_at": null,
+      "decided_by": null,
+      "expires_at": null,
+      "requested_at": null
+     }
+    },
+    {
+     "id": "1050c420-9637-4577-aa00-cd4d576daf4c",
+     "run_id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+     "index": 2,
+     "kind": "llm",
+     "name": "write_reply",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "tone": "friendly"
+     },
+     "output": null,
+     "error": null,
+     "cost": 0.5,
+     "idempotency_key": "ee351097-1d02-491d-b8e8-1884ba37fc02:2",
+     "approval": null
+    }
+   ]
+  },
+  "events": [
+   {
+    "seq": 1,
+    "run_id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+    "step_id": null,
+    "type": "run_queued",
+    "at": "2026-12-22T17:04:26.693670+00:00",
+    "data": {}
+   },
+   {
+    "seq": 2,
+    "run_id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+    "step_id": null,
+    "type": "run_started",
+    "at": "2026-12-22T17:04:26.694846+00:00",
+    "data": {
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 3,
+    "run_id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+    "step_id": "c935c888-924f-44c3-9f9d-42b400bab0bd",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.696213+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 4,
+    "run_id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+    "step_id": "c935c888-924f-44c3-9f9d-42b400bab0bd",
+    "type": "step_succeeded",
+    "at": "2026-12-22T17:04:26.697055+00:00",
+    "data": {
+     "cost": 2.0,
+     "cost_used": 2.0
+    }
+   },
+   {
+    "seq": 5,
+    "run_id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+    "step_id": "bd224519-36de-4528-905c-590d560629ba",
+    "type": "approval_requested",
+    "at": "2026-12-22T17:04:26.698354+00:00",
+    "data": {
+     "approval": {
+      "risk": "high",
+      "reason": null,
+      "summary": "Pay 49.90 back to the customer",
+      "decision": null,
+      "decided_at": null,
+      "decided_by": null,
+      "expires_at": "2026-12-22T17:14:26.697768+00:00",
+      "requested_at": "2026-12-22T17:04:26.697768+00:00"
+     }
+    }
+   },
+   {
+    "seq": 6,
+    "run_id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+    "step_id": "bd224519-36de-4528-905c-590d560629ba",
+    "type": "approval_resolved",
+    "at": "2026-12-22T17:04:26.699608+00:00",
+    "data": {
+     "reason": "the photo shows no damage",
+     "decision": "reject",
+     "decided_by": "ali"
+    }
+   },
+   {
+    "seq": 7,
+    "run_id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+    "step_id": null,
+    "type": "run_finished",
+    "at": "2026-12-22T17:04:26.700343+00:00",
+    "data": {
+     "error": {
+      "code": "approval_rejected",
+      "message": "the photo shows no damage"
+     },
+     "status": "failed"
+    }
+   }
+  ],
+  "final": {
+   "run": {
+    "id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+    "name": "Refund for order A-1047",
+    "status": "failed",
+    "created_at": "2026-12-22T17:04:26.692683+00:00",
+    "started_at": "2026-12-22T17:04:26.694559+00:00",
+    "finished_at": "2026-12-22T17:04:26.699889+00:00",
+    "worker_id": null,
+    "attempt": 1,
+    "cost_used": 2.0,
+    "cost_limit": null,
+    "last_seq": 7,
+    "error": {
+     "code": "approval_rejected",
+     "message": "the photo shows no damage"
+    }
+   },
+   "steps": [
+    {
+     "id": "c935c888-924f-44c3-9f9d-42b400bab0bd",
+     "run_id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+     "index": 0,
+     "kind": "llm",
+     "name": "read_request",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-a",
+     "started_at": "2026-12-22T17:04:26.695593+00:00",
+     "finished_at": "2026-12-22T17:04:26.696783+00:00",
+     "input": {
+      "message": "My lamp arrived broken. I want my 49.90 back."
+     },
+     "output": {
+      "why": "arrived broken",
+      "wants": "refund",
+      "amount": 49.9
+     },
+     "error": null,
+     "cost": 2.0,
+     "idempotency_key": "ee351097-1d02-491d-b8e8-1884ba37fc02:0",
+     "approval": null
+    },
+    {
+     "id": "bd224519-36de-4528-905c-590d560629ba",
+     "run_id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+     "index": 1,
+     "kind": "tool",
+     "name": "pay_refund",
+     "status": "cancelled",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "to": "the customer's card",
+      "amount": 49.9
+     },
+     "output": null,
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "ee351097-1d02-491d-b8e8-1884ba37fc02:1",
+     "approval": {
+      "risk": "high",
+      "reason": "the photo shows no damage",
+      "summary": "Pay 49.90 back to the customer",
+      "decision": "reject",
+      "decided_at": "2026-12-22T17:04:26.699338+00:00",
+      "decided_by": "ali",
+      "expires_at": "2026-12-22T17:14:26.697768+00:00",
+      "requested_at": "2026-12-22T17:04:26.697768+00:00"
+     }
+    },
+    {
+     "id": "1050c420-9637-4577-aa00-cd4d576daf4c",
+     "run_id": "ee351097-1d02-491d-b8e8-1884ba37fc02",
+     "index": 2,
+     "kind": "llm",
+     "name": "write_reply",
+     "status": "cancelled",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "tone": "friendly"
+     },
+     "output": null,
+     "error": null,
+     "cost": 0.5,
+     "idempotency_key": "ee351097-1d02-491d-b8e8-1884ba37fc02:2",
+     "approval": null
+    }
+   ]
+  }
+ },
+ {
+  "scenario": "expired",
+  "initial": {
+   "run": {
+    "id": "59383dd7-9895-4c33-b315-63976b30830e",
+    "name": "Refund for order A-1046",
+    "status": "queued",
+    "created_at": "2026-12-22T17:04:26.701360+00:00",
+    "started_at": null,
+    "finished_at": null,
+    "worker_id": null,
+    "attempt": 0,
+    "cost_used": 0.0,
+    "cost_limit": null,
+    "last_seq": 1,
+    "error": null
+   },
+   "steps": [
+    {
+     "id": "2a550901-4e4a-40e0-834b-52e60e882f5c",
+     "run_id": "59383dd7-9895-4c33-b315-63976b30830e",
+     "index": 0,
+     "kind": "llm",
+     "name": "read_request",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "message": "My lamp arrived broken. I want my 49.90 back."
+     },
+     "output": null,
+     "error": null,
+     "cost": 2.0,
+     "idempotency_key": "59383dd7-9895-4c33-b315-63976b30830e:0",
+     "approval": null
+    },
+    {
+     "id": "b06f9572-2bca-4ef2-8531-3e122dadeffb",
+     "run_id": "59383dd7-9895-4c33-b315-63976b30830e",
+     "index": 1,
+     "kind": "tool",
+     "name": "pay_refund",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "to": "the customer's card",
+      "amount": 49.9
+     },
+     "output": null,
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "59383dd7-9895-4c33-b315-63976b30830e:1",
+     "approval": {
+      "risk": "high",
+      "reason": null,
+      "summary": "Pay 49.90 back to the customer",
+      "decision": null,
+      "decided_at": null,
+      "decided_by": null,
+      "expires_at": null,
+      "requested_at": null
+     }
+    },
+    {
+     "id": "90017c39-6686-4830-92ac-834a0f163c9e",
+     "run_id": "59383dd7-9895-4c33-b315-63976b30830e",
+     "index": 2,
+     "kind": "llm",
+     "name": "write_reply",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "tone": "friendly"
+     },
+     "output": null,
+     "error": null,
+     "cost": 0.5,
+     "idempotency_key": "59383dd7-9895-4c33-b315-63976b30830e:2",
+     "approval": null
+    }
+   ]
+  },
+  "events": [
+   {
+    "seq": 1,
+    "run_id": "59383dd7-9895-4c33-b315-63976b30830e",
+    "step_id": null,
+    "type": "run_queued",
+    "at": "2026-12-22T17:04:26.703255+00:00",
+    "data": {}
+   },
+   {
+    "seq": 2,
+    "run_id": "59383dd7-9895-4c33-b315-63976b30830e",
+    "step_id": null,
+    "type": "run_started",
+    "at": "2026-12-22T17:04:26.704438+00:00",
+    "data": {
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 3,
+    "run_id": "59383dd7-9895-4c33-b315-63976b30830e",
+    "step_id": "2a550901-4e4a-40e0-834b-52e60e882f5c",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.705612+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 4,
+    "run_id": "59383dd7-9895-4c33-b315-63976b30830e",
+    "step_id": "2a550901-4e4a-40e0-834b-52e60e882f5c",
+    "type": "step_succeeded",
+    "at": "2026-12-22T17:04:26.706496+00:00",
+    "data": {
+     "cost": 2.0,
+     "cost_used": 2.0
+    }
+   },
+   {
+    "seq": 5,
+    "run_id": "59383dd7-9895-4c33-b315-63976b30830e",
+    "step_id": "b06f9572-2bca-4ef2-8531-3e122dadeffb",
+    "type": "approval_requested",
+    "at": "2026-12-22T17:04:26.707877+00:00",
+    "data": {
+     "approval": {
+      "risk": "high",
+      "reason": null,
+      "summary": "Pay 49.90 back to the customer",
+      "decision": null,
+      "decided_at": null,
+      "decided_by": null,
+      "expires_at": "2026-12-22T17:14:26.707241+00:00",
+      "requested_at": "2026-12-22T17:04:26.707241+00:00"
+     }
+    }
+   },
+   {
+    "seq": 6,
+    "run_id": "59383dd7-9895-4c33-b315-63976b30830e",
+    "step_id": "b06f9572-2bca-4ef2-8531-3e122dadeffb",
+    "type": "approval_resolved",
+    "at": "2026-12-22T17:04:26.709613+00:00",
+    "data": {
+     "reason": null,
+     "decision": "expired",
+     "decided_by": null
+    }
+   },
+   {
+    "seq": 7,
+    "run_id": "59383dd7-9895-4c33-b315-63976b30830e",
+    "step_id": null,
+    "type": "run_finished",
+    "at": "2026-12-22T17:04:26.710344+00:00",
+    "data": {
+     "error": {
+      "code": "approval_expired",
+      "message": "nobody decided in time"
+     },
+     "status": "failed"
+    }
+   }
+  ],
+  "final": {
+   "run": {
+    "id": "59383dd7-9895-4c33-b315-63976b30830e",
+    "name": "Refund for order A-1046",
+    "status": "failed",
+    "created_at": "2026-12-22T17:04:26.701360+00:00",
+    "started_at": "2026-12-22T17:04:26.704181+00:00",
+    "finished_at": "2026-12-22T17:04:26.709921+00:00",
+    "worker_id": null,
+    "attempt": 1,
+    "cost_used": 2.0,
+    "cost_limit": null,
+    "last_seq": 7,
+    "error": {
+     "code": "approval_expired",
+     "message": "nobody decided in time"
+    }
+   },
+   "steps": [
+    {
+     "id": "2a550901-4e4a-40e0-834b-52e60e882f5c",
+     "run_id": "59383dd7-9895-4c33-b315-63976b30830e",
+     "index": 0,
+     "kind": "llm",
+     "name": "read_request",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-a",
+     "started_at": "2026-12-22T17:04:26.705210+00:00",
+     "finished_at": "2026-12-22T17:04:26.706256+00:00",
+     "input": {
+      "message": "My lamp arrived broken. I want my 49.90 back."
+     },
+     "output": {
+      "why": "arrived broken",
+      "wants": "refund",
+      "amount": 49.9
+     },
+     "error": null,
+     "cost": 2.0,
+     "idempotency_key": "59383dd7-9895-4c33-b315-63976b30830e:0",
+     "approval": null
+    },
+    {
+     "id": "b06f9572-2bca-4ef2-8531-3e122dadeffb",
+     "run_id": "59383dd7-9895-4c33-b315-63976b30830e",
+     "index": 1,
+     "kind": "tool",
+     "name": "pay_refund",
+     "status": "cancelled",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "to": "the customer's card",
+      "amount": 49.9
+     },
+     "output": null,
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "59383dd7-9895-4c33-b315-63976b30830e:1",
+     "approval": {
+      "risk": "high",
+      "reason": null,
+      "summary": "Pay 49.90 back to the customer",
+      "decision": "expired",
+      "decided_at": "2026-12-22T17:04:26.709337+00:00",
+      "decided_by": null,
+      "expires_at": "2000-01-01T00:00:00+00:00",
+      "requested_at": "2026-12-22T17:04:26.707241+00:00"
+     }
+    },
+    {
+     "id": "90017c39-6686-4830-92ac-834a0f163c9e",
+     "run_id": "59383dd7-9895-4c33-b315-63976b30830e",
+     "index": 2,
+     "kind": "llm",
+     "name": "write_reply",
+     "status": "cancelled",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "tone": "friendly"
+     },
+     "output": null,
+     "error": null,
+     "cost": 0.5,
+     "idempotency_key": "59383dd7-9895-4c33-b315-63976b30830e:2",
+     "approval": null
+    }
+   ]
+  }
+ },
+ {
+  "scenario": "success",
+  "initial": {
+   "run": {
+    "id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+    "name": "Refund for order A-1045",
+    "status": "queued",
+    "created_at": "2026-12-22T17:04:26.711298+00:00",
+    "started_at": null,
+    "finished_at": null,
+    "worker_id": null,
+    "attempt": 0,
+    "cost_used": 0.0,
+    "cost_limit": 10.0,
+    "last_seq": 1,
+    "error": null
+   },
+   "steps": [
+    {
+     "id": "6ca8b920-06a2-441c-ad86-4c960aefac22",
+     "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+     "index": 0,
+     "kind": "llm",
+     "name": "read_request",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "message": "My lamp arrived broken. I want my 49.90 back."
+     },
+     "output": null,
+     "error": null,
+     "cost": 2.0,
+     "idempotency_key": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9:0",
+     "approval": null
+    },
+    {
+     "id": "efa8bbe7-d952-40b3-9891-cf3a15190859",
+     "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+     "index": 1,
+     "kind": "tool",
+     "name": "pay_refund",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "to": "the customer's card",
+      "amount": 49.9
+     },
+     "output": null,
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9:1",
+     "approval": null
+    },
+    {
+     "id": "efe53688-4193-4ee2-a807-aac196ed8e6d",
+     "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+     "index": 2,
+     "kind": "llm",
+     "name": "write_reply",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "tone": "friendly"
+     },
+     "output": null,
+     "error": null,
+     "cost": 0.5,
+     "idempotency_key": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9:2",
+     "approval": null
+    }
+   ]
+  },
+  "events": [
+   {
+    "seq": 1,
+    "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+    "step_id": null,
+    "type": "run_queued",
+    "at": "2026-12-22T17:04:26.712287+00:00",
+    "data": {}
+   },
+   {
+    "seq": 2,
+    "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+    "step_id": null,
+    "type": "run_started",
+    "at": "2026-12-22T17:04:26.713394+00:00",
+    "data": {
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 3,
+    "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+    "step_id": "6ca8b920-06a2-441c-ad86-4c960aefac22",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.714442+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 4,
+    "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+    "step_id": "6ca8b920-06a2-441c-ad86-4c960aefac22",
+    "type": "step_succeeded",
+    "at": "2026-12-22T17:04:26.715164+00:00",
+    "data": {
+     "cost": 2.0,
+     "cost_used": 2.0
+    }
+   },
+   {
+    "seq": 5,
+    "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+    "step_id": "efa8bbe7-d952-40b3-9891-cf3a15190859",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.716261+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 6,
+    "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+    "step_id": "efa8bbe7-d952-40b3-9891-cf3a15190859",
+    "type": "step_succeeded",
+    "at": "2026-12-22T17:04:26.717035+00:00",
+    "data": {
+     "cost": 1.0,
+     "cost_used": 3.0
+    }
+   },
+   {
+    "seq": 7,
+    "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+    "step_id": "efe53688-4193-4ee2-a807-aac196ed8e6d",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.718104+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 8,
+    "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+    "step_id": "efe53688-4193-4ee2-a807-aac196ed8e6d",
+    "type": "step_succeeded",
+    "at": "2026-12-22T17:04:26.718755+00:00",
+    "data": {
+     "cost": 0.5,
+     "cost_used": 3.5
+    }
+   },
+   {
+    "seq": 9,
+    "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+    "step_id": null,
+    "type": "run_finished",
+    "at": "2026-12-22T17:04:26.719890+00:00",
+    "data": {
+     "error": null,
+     "status": "succeeded"
+    }
+   }
+  ],
+  "final": {
+   "run": {
+    "id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+    "name": "Refund for order A-1045",
+    "status": "succeeded",
+    "created_at": "2026-12-22T17:04:26.711298+00:00",
+    "started_at": "2026-12-22T17:04:26.713145+00:00",
+    "finished_at": "2026-12-22T17:04:26.719443+00:00",
+    "worker_id": null,
+    "attempt": 1,
+    "cost_used": 3.5,
+    "cost_limit": 10.0,
+    "last_seq": 9,
+    "error": null
+   },
+   "steps": [
+    {
+     "id": "6ca8b920-06a2-441c-ad86-4c960aefac22",
+     "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+     "index": 0,
+     "kind": "llm",
+     "name": "read_request",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-a",
+     "started_at": "2026-12-22T17:04:26.714073+00:00",
+     "finished_at": "2026-12-22T17:04:26.714930+00:00",
+     "input": {
+      "message": "My lamp arrived broken. I want my 49.90 back."
+     },
+     "output": {
+      "why": "arrived broken",
+      "wants": "refund",
+      "amount": 49.9
+     },
+     "error": null,
+     "cost": 2.0,
+     "idempotency_key": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9:0",
+     "approval": null
+    },
+    {
+     "id": "efa8bbe7-d952-40b3-9891-cf3a15190859",
+     "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+     "index": 1,
+     "kind": "tool",
+     "name": "pay_refund",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-a",
+     "started_at": "2026-12-22T17:04:26.715832+00:00",
+     "finished_at": "2026-12-22T17:04:26.716786+00:00",
+     "input": {
+      "to": "the customer's card",
+      "amount": 49.9
+     },
+     "output": {
+      "paid": 49.9,
+      "reference": "R-7731"
+     },
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9:1",
+     "approval": null
+    },
+    {
+     "id": "efe53688-4193-4ee2-a807-aac196ed8e6d",
+     "run_id": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9",
+     "index": 2,
+     "kind": "llm",
+     "name": "write_reply",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-a",
+     "started_at": "2026-12-22T17:04:26.717608+00:00",
+     "finished_at": "2026-12-22T17:04:26.718529+00:00",
+     "input": {
+      "tone": "friendly"
+     },
+     "output": {
+      "text": "Sorry about the lamp! We have paid the 49.90 back to your card."
+     },
+     "error": null,
+     "cost": 0.5,
+     "idempotency_key": "72c657c0-89ee-4e57-b88d-bf99dfe2f4e9:2",
+     "approval": null
+    }
+   ]
+  }
+ },
+ {
+  "scenario": "failed",
+  "initial": {
+   "run": {
+    "id": "c22d13ac-3380-4348-abff-4643020ec442",
+    "name": "Refund for order A-1044",
+    "status": "queued",
+    "created_at": "2026-12-22T17:04:26.720774+00:00",
+    "started_at": null,
+    "finished_at": null,
+    "worker_id": null,
+    "attempt": 0,
+    "cost_used": 0.0,
+    "cost_limit": 10.0,
+    "last_seq": 1,
+    "error": null
+   },
+   "steps": [
+    {
+     "id": "1d062e07-4567-4e1b-a3f3-ced483a9f0c8",
+     "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+     "index": 0,
+     "kind": "llm",
+     "name": "read_request",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "message": "My lamp arrived broken. I want my 49.90 back."
+     },
+     "output": null,
+     "error": null,
+     "cost": 2.0,
+     "idempotency_key": "c22d13ac-3380-4348-abff-4643020ec442:0",
+     "approval": null
+    },
+    {
+     "id": "78284d3d-e93f-4b03-b4dc-68b62305228c",
+     "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+     "index": 1,
+     "kind": "tool",
+     "name": "pay_refund",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "to": "the customer's card",
+      "amount": 49.9
+     },
+     "output": null,
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "c22d13ac-3380-4348-abff-4643020ec442:1",
+     "approval": null
+    },
+    {
+     "id": "4dc0541e-d59e-40ef-9c8a-9fad692fe5ea",
+     "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+     "index": 2,
+     "kind": "llm",
+     "name": "write_reply",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "tone": "friendly"
+     },
+     "output": null,
+     "error": null,
+     "cost": 0.5,
+     "idempotency_key": "c22d13ac-3380-4348-abff-4643020ec442:2",
+     "approval": null
+    }
+   ]
+  },
+  "events": [
+   {
+    "seq": 1,
+    "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+    "step_id": null,
+    "type": "run_queued",
+    "at": "2026-12-22T17:04:26.721729+00:00",
+    "data": {}
+   },
+   {
+    "seq": 2,
+    "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+    "step_id": null,
+    "type": "run_started",
+    "at": "2026-12-22T17:04:26.722680+00:00",
+    "data": {
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 3,
+    "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+    "step_id": "1d062e07-4567-4e1b-a3f3-ced483a9f0c8",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.723640+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 4,
+    "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+    "step_id": "1d062e07-4567-4e1b-a3f3-ced483a9f0c8",
+    "type": "step_failed",
+    "at": "2026-12-22T17:04:26.724658+00:00",
+    "data": {
+     "error": {
+      "code": "ModelError",
+      "message": "the model did not answer"
+     },
+     "will_retry": true
+    }
+   },
+   {
+    "seq": 5,
+    "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+    "step_id": "1d062e07-4567-4e1b-a3f3-ced483a9f0c8",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.725660+00:00",
+    "data": {
+     "attempt": 2,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 6,
+    "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+    "step_id": "1d062e07-4567-4e1b-a3f3-ced483a9f0c8",
+    "type": "step_failed",
+    "at": "2026-12-22T17:04:26.726448+00:00",
+    "data": {
+     "error": {
+      "code": "ModelError",
+      "message": "the model did not answer"
+     },
+     "will_retry": true
+    }
+   },
+   {
+    "seq": 7,
+    "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+    "step_id": "1d062e07-4567-4e1b-a3f3-ced483a9f0c8",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.727404+00:00",
+    "data": {
+     "attempt": 3,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 8,
+    "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+    "step_id": "1d062e07-4567-4e1b-a3f3-ced483a9f0c8",
+    "type": "step_failed",
+    "at": "2026-12-22T17:04:26.728441+00:00",
+    "data": {
+     "error": {
+      "code": "ModelError",
+      "message": "the model did not answer"
+     },
+     "will_retry": false
+    }
+   },
+   {
+    "seq": 9,
+    "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+    "step_id": null,
+    "type": "run_finished",
+    "at": "2026-12-22T17:04:26.728989+00:00",
+    "data": {
+     "error": {
+      "code": "ModelError",
+      "message": "the model did not answer"
+     },
+     "status": "failed"
+    }
+   }
+  ],
+  "final": {
+   "run": {
+    "id": "c22d13ac-3380-4348-abff-4643020ec442",
+    "name": "Refund for order A-1044",
+    "status": "failed",
+    "created_at": "2026-12-22T17:04:26.720774+00:00",
+    "started_at": "2026-12-22T17:04:26.722452+00:00",
+    "finished_at": "2026-12-22T17:04:26.728596+00:00",
+    "worker_id": null,
+    "attempt": 1,
+    "cost_used": 6.0,
+    "cost_limit": 10.0,
+    "last_seq": 9,
+    "error": {
+     "code": "ModelError",
+     "message": "the model did not answer"
+    }
+   },
+   "steps": [
+    {
+     "id": "1d062e07-4567-4e1b-a3f3-ced483a9f0c8",
+     "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+     "index": 0,
+     "kind": "llm",
+     "name": "read_request",
+     "status": "failed",
+     "attempt": 3,
+     "worker_id": "worker-a",
+     "started_at": "2026-12-22T17:04:26.723243+00:00",
+     "finished_at": "2026-12-22T17:04:26.728194+00:00",
+     "input": {
+      "message": "My lamp arrived broken. I want my 49.90 back."
+     },
+     "output": null,
+     "error": {
+      "code": "ModelError",
+      "message": "the model did not answer"
+     },
+     "cost": 2.0,
+     "idempotency_key": "c22d13ac-3380-4348-abff-4643020ec442:0",
+     "approval": null
+    },
+    {
+     "id": "78284d3d-e93f-4b03-b4dc-68b62305228c",
+     "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+     "index": 1,
+     "kind": "tool",
+     "name": "pay_refund",
+     "status": "cancelled",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "to": "the customer's card",
+      "amount": 49.9
+     },
+     "output": null,
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "c22d13ac-3380-4348-abff-4643020ec442:1",
+     "approval": null
+    },
+    {
+     "id": "4dc0541e-d59e-40ef-9c8a-9fad692fe5ea",
+     "run_id": "c22d13ac-3380-4348-abff-4643020ec442",
+     "index": 2,
+     "kind": "llm",
+     "name": "write_reply",
+     "status": "cancelled",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "tone": "friendly"
+     },
+     "output": null,
+     "error": null,
+     "cost": 0.5,
+     "idempotency_key": "c22d13ac-3380-4348-abff-4643020ec442:2",
+     "approval": null
+    }
+   ]
+  }
+ },
+ {
+  "scenario": "cancelled",
+  "initial": {
+   "run": {
+    "id": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3",
+    "name": "Refund for order A-1043",
+    "status": "queued",
+    "created_at": "2026-12-22T17:04:26.729856+00:00",
+    "started_at": null,
+    "finished_at": null,
+    "worker_id": null,
+    "attempt": 0,
+    "cost_used": 0.0,
+    "cost_limit": 10.0,
+    "last_seq": 1,
+    "error": null
+   },
+   "steps": [
+    {
+     "id": "7392f75f-3d05-4b4c-81f2-f706f404771e",
+     "run_id": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3",
+     "index": 0,
+     "kind": "llm",
+     "name": "read_request",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "message": "My lamp arrived broken. I want my 49.90 back."
+     },
+     "output": null,
+     "error": null,
+     "cost": 2.0,
+     "idempotency_key": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3:0",
+     "approval": null
+    },
+    {
+     "id": "1d08462e-ed91-4161-bb46-d64f8349fe63",
+     "run_id": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3",
+     "index": 1,
+     "kind": "tool",
+     "name": "pay_refund",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "to": "the customer's card",
+      "amount": 49.9
+     },
+     "output": null,
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3:1",
+     "approval": null
+    },
+    {
+     "id": "fdc8768b-9bda-4836-be12-4e4e66d04ca4",
+     "run_id": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3",
+     "index": 2,
+     "kind": "llm",
+     "name": "write_reply",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "tone": "friendly"
+     },
+     "output": null,
+     "error": null,
+     "cost": 0.5,
+     "idempotency_key": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3:2",
+     "approval": null
+    }
+   ]
+  },
+  "events": [
+   {
+    "seq": 1,
+    "run_id": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3",
+    "step_id": null,
+    "type": "run_queued",
+    "at": "2026-12-22T17:04:26.730625+00:00",
+    "data": {}
+   },
+   {
+    "seq": 2,
+    "run_id": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3",
+    "step_id": null,
+    "type": "run_started",
+    "at": "2026-12-22T17:04:26.731602+00:00",
+    "data": {
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 3,
+    "run_id": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3",
+    "step_id": "7392f75f-3d05-4b4c-81f2-f706f404771e",
+    "type": "step_started",
+    "at": "2026-12-22T17:04:26.733025+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 4,
+    "run_id": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3",
+    "step_id": "7392f75f-3d05-4b4c-81f2-f706f404771e",
+    "type": "step_succeeded",
+    "at": "2026-12-22T17:04:26.733722+00:00",
+    "data": {
+     "cost": 2.0,
+     "cost_used": 2.0
+    }
+   },
+   {
+    "seq": 5,
+    "run_id": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3",
+    "step_id": null,
+    "type": "run_finished",
+    "at": "2026-12-22T17:04:26.736192+00:00",
+    "data": {
+     "error": null,
+     "status": "cancelled"
+    }
+   }
+  ],
+  "final": {
+   "run": {
+    "id": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3",
+    "name": "Refund for order A-1043",
+    "status": "cancelled",
+    "created_at": "2026-12-22T17:04:26.729856+00:00",
+    "started_at": "2026-12-22T17:04:26.731365+00:00",
+    "finished_at": "2026-12-22T17:04:26.735781+00:00",
+    "worker_id": null,
+    "attempt": 1,
+    "cost_used": 2.0,
+    "cost_limit": 10.0,
+    "last_seq": 5,
+    "error": null
+   },
+   "steps": [
+    {
+     "id": "7392f75f-3d05-4b4c-81f2-f706f404771e",
+     "run_id": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3",
+     "index": 0,
+     "kind": "llm",
+     "name": "read_request",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-a",
+     "started_at": "2026-12-22T17:04:26.732548+00:00",
+     "finished_at": "2026-12-22T17:04:26.733475+00:00",
+     "input": {
+      "message": "My lamp arrived broken. I want my 49.90 back."
+     },
+     "output": {
+      "why": "arrived broken",
+      "wants": "refund",
+      "amount": 49.9
+     },
+     "error": null,
+     "cost": 2.0,
+     "idempotency_key": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3:0",
+     "approval": null
+    },
+    {
+     "id": "1d08462e-ed91-4161-bb46-d64f8349fe63",
+     "run_id": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3",
+     "index": 1,
+     "kind": "tool",
+     "name": "pay_refund",
+     "status": "cancelled",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "to": "the customer's card",
+      "amount": 49.9
+     },
+     "output": null,
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3:1",
+     "approval": null
+    },
+    {
+     "id": "fdc8768b-9bda-4836-be12-4e4e66d04ca4",
+     "run_id": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3",
+     "index": 2,
+     "kind": "llm",
+     "name": "write_reply",
+     "status": "cancelled",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "tone": "friendly"
+     },
+     "output": null,
+     "error": null,
+     "cost": 0.5,
+     "idempotency_key": "f3cbfd8f-7e56-4cbe-9b43-3356fbe627a3:2",
      "approval": null
     }
    ]

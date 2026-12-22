@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
 
-export function Top({ home }: { home: string }) {
+export const SOURCE = "https://github.com/alitopraktug/yedican";
+
+export function Top({ home }: { home: "/" | "/demo" }) {
   return (
     <header className="top">
-      <Link href={home} className="brand" aria-label="YediCan, all runs">
+      <Link href={home} className="brand" aria-label={home === "/" ? "YediCan, all runs" : "YediCan, start page"}>
         {/* Seven lives, the third one lost. */}
         <svg viewBox="0 0 44 16" aria-hidden="true">
           {[0, 1, 2, 3, 4, 5, 6].map((i) => (
@@ -14,6 +16,7 @@ export function Top({ home }: { home: string }) {
         </svg>
         YediCan
       </Link>
+      <a href={SOURCE} className="source">GitHub</a>
       <ThemeToggle />
     </header>
   );

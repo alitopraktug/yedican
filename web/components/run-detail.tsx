@@ -22,8 +22,7 @@ const STREAM: Record<StreamStatus, string> = {
 };
 
 export function RunDetail({ runId }: { runId: string }) {
-  const { client, base } = usePanel();
-  const home = base || "/";
+  const { client, list } = usePanel();
   const { live, status, error, reload } = useRun(client, runId);
   const [replaySeq, setReplaySeq] = useState<number | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -40,7 +39,7 @@ export function RunDetail({ runId }: { runId: string }) {
       <div className="empty">
         <h1>This run cannot be shown</h1>
         <p role="alert">{error}</p>
-        <button type="button" onClick={reload}>Try again</button> <Link href={home}>All runs</Link>
+        <button type="button" onClick={reload}>Try again</button> <Link href={list}>All runs</Link>
       </div>
     );
   }
@@ -58,7 +57,7 @@ export function RunDetail({ runId }: { runId: string }) {
 
   return (
     <>
-      <Link href={home} className="up">All runs</Link>
+      <Link href={list} className="up">All runs</Link>
       <div className="title-row">
         <h1>{run.name}</h1>
         <Status status={run.status} />

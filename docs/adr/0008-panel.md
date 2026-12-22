@@ -19,6 +19,21 @@ result with what the API says about the same run after a worker died in it.
 - A connection can die without a word, for example when the server hangs. Every 20 seconds the panel also reads the events
   over HTTP, with a limit of 10 seconds. With a frozen server it took 30 seconds until the panel said so.
 
+## The start page of the demo
+
+A list of recorded runs tells a visitor nothing. The start page lets them kill a worker instead. That cannot happen for
+real on a page without a server, so it is played from recordings, and the page says so.
+
+- `engine/tests/record_rescue.py` lets a real model work on one goal once and keeps its replies with their times. Then it
+  does the run again for every step, with these replies, and kills the worker process in that step. Waiting for the model
+  seven more times would only add noise: the steps before the crash would differ from one recording to the next.
+- A click picks the recording for the step on screen and jumps to the moment of its kill, which is near the end of the
+  step. A test checks that the recordings are the same up to there.
+- The time of "starting over" is calculated: the time until the crash plus one whole run. It is the best case for starting
+  over, because it assumes that somebody notices the crash at once.
+
+With `YEDICAN_DEMO_ONLY=1` the panel shows only the demo, for a public site without an API.
+
 ## The list
 
 The contract has no events for the list of all runs. The panel asks for the newest page every 3 seconds, and for up to
@@ -29,5 +44,4 @@ The contract has no events for the list of all runs. The panel asks for the newe
 - The longest possible run, 1,000 steps and 2,003 events, works but is not fast: 0.2 to 0.4 seconds for a jump in replay
   and 1.4 to 1.9 seconds to load, in three tries in Chromium on 4 cores. Everything is drawn at once, so much longer runs
   would need another way to draw.
-- The panel cannot start runs. That takes a request to `POST /runs`.
 - There is no login. The name of the person who approves is what they typed.

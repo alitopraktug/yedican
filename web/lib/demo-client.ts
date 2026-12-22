@@ -1,5 +1,6 @@
 import { ApiError, type Client, type SocketHandlers } from "./client.ts";
 import { createInitialRunState, reduceEvents, type RunState } from "./reducer.ts";
+import { RESCUES } from "./rescue.ts";
 import recordings from "./runs.json" with { type: "json" };
 import type { Run, RunEvent, Step } from "./types.ts";
 
@@ -13,6 +14,7 @@ export interface Recording {
 export const RECORDINGS = recordings as unknown as Recording[];
 
 interface DemoRun {
+  listed: boolean;
   initial: { run: Run; steps: Step[] };
   events: RunEvent[];
   outputs: unknown[]; // by step index
@@ -32,13 +34,14 @@ const MINUTE = 60_000;
 export function createDemoClient(eventDelayMs = 900, now = Date.now()): Client & { dropConnections(): void } {
   const runs = new Map<string, DemoRun>();
 
-  RECORDINGS.forEach((recording, i) => {
-    // All recordings are from the same second. Spread them out, with the one waiting for a decision as the newest.
-    const age = recording.scenario === "waiting_approval" ? 0.2 : 7 + i * 13;
+  // All recordings are from the same few minutes. Spread them out, with the one waiting for a decision as the newest.
+  [...RECORDINGS, ...RESCUES].forEach((recording, i) => {
+    const age = i === 0 ? 0.2 : 7 + i * 13;
     const offset = now - age * MINUTE - Date.parse(recording.initial.run.created_at);
     const moved = shiftTimes({ initial: recording.initial, events: recording.events }, offset);
     runs.set(recording.initial.run.id, {
       ...moved,
+      listed: i < RECORDINGS.length, // the others are the same goal again and again, see components/experiment.tsx
       outputs: recording.final.steps.map((s) => s.output),
       sockets: new Map(),
       coming: [],
@@ -98,7 +101,7 @@ export function createDemoClient(eventDelayMs = 900, now = Date.now()): Client &
 
   return {
     async listRuns(limit, cursor) {
-      const all = [...runs.values()].map((r) => stateOf(r).run)
+      const all = [...runs.values()].filter((r) => r.listed).map((r) => stateOf(r).run)
         .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
       const start = cursor ? all.findIndex((r) => r.id === cursor) + 1 : 0;
       const items = all.slice(start, start + limit);

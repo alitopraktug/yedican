@@ -121,6 +121,13 @@ export interface ListEventsResponse {
   last_seq: number;
 }
 
+/** What POST /runs takes. */
+export interface NewRunBody {
+  name: string;
+  cost_limit: number | null;
+  steps: { kind: Step["kind"]; name: string; input?: unknown; cost?: number; approval?: object | null }[];
+}
+
 export interface ApprovalRequestBody {
   decision: "approve" | "reject";
   decided_by: string;

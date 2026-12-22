@@ -59,28 +59,39 @@ export function RunList() {
     }
   }
 
+  if (!list && error instanceof ApiError && error.code === UNREACHABLE) {
+    return (
+      <section role="alert" className="panel offline">
+        <h1>The engine is not running</h1>
+        <p>{error.message} This page tries again every few seconds and goes on by itself.</p>
+        <p className="quiet">
+          How to start it is in the README. If it does run, it may not know this panel: allow{" "}
+          <span className="mono">{location.origin}</span> with <span className="mono">--origin</span>.
+        </p>
+        <Link href="/demo" className="button primary">Try the demo instead</Link>
+      </section>
+    );
+  }
   return (
     <>
-      <h1>Runs</h1>
+      <div className="title-row">
+        <h1>Runs</h1>
+        {client.createRun && <Link href="/new" className="button primary">New run</Link>}
+      </div>
       {error !== null && (
         <div role="alert" className="notice bad">
           <p>
             {error instanceof Error ? error.message : "The runs could not be loaded."} Trying again…
             {list && " The list below may be out of date."}
           </p>
-          {!list && error instanceof ApiError && error.code === UNREACHABLE && (
-            <p>
-              Start it as described in the README. It also refuses panels at an address it was not told about, here{" "}
-              <span className="mono">{location.origin}</span>. Without it, you can look at{" "}
-              <Link href="/demo">recorded runs</Link>.
-            </p>
-          )}
         </div>
       )}
       {list === null ? (
         error === null && <p className="quiet">Loading runs…</p>
       ) : list.items.length === 0 ? (
-        <p className="empty">No runs yet. A run appears here as soon as it is added to the queue.</p>
+        <p className="empty">
+          No runs yet. {client.createRun && <Link href="/new">Start the first one</Link>} It appears here at once.
+        </p>
       ) : (
         <div className="table-box">
           <table className="runs">

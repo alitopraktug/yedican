@@ -9,8 +9,9 @@ Speak Turkish with the user, in plain words. Code, commits and repository docs a
 ## Status
 
 Phases 1 (engine and crash test) and 2 (sandbox) are done, except that the sandbox was not tried on the user's own
-computer yet. Phases 3 (API and agent), 4 (panel on the real API) and 5 (Kubernetes and monitoring) are built. On
-2026-12-22 the user asked for the rest: the best version, useful for a job search, with a good interface.
+computer yet. Phases 3 (API and agent), 4 (panel on the real API), 5 (Kubernetes and monitoring) and 6
+(measurements, demo, README) are built. On 2026-12-22 the user asked for the best version, useful for a job search, with
+a good interface. Open: a public address for the demo, and the interview questions of phases 1 to 6.
 
 Phases: 1 engine and crash test, 2 sandbox, 3 FastAPI + WebSocket + agent, 4 panel on the real API and
 replay, 5 Kubernetes and monitoring, 6 measurements, demo and README.
@@ -39,7 +40,8 @@ cd engine                                                         # with the dat
 
 cd engine                                                         # the long crash test, database running
 ..\.venv\Scripts\python -m tests.crash --kills 1000
-..\.venv\Scripts\python -m tests.export_examples                 # rewrite docs/examples after an engine change
+..\.venv\Scripts\python -m tests.export_examples                 # rewrite docs/examples/runs.json after an engine change
+..\.venv\Scripts\python -m tests.record_rescue                   # rewrite rescue.json: needs Ollama and Docker
 
 .venv\Scripts\python deploy/local.py up                          # everything in Kubernetes: Docker, kind and kubectl
 cd engine                                                         # then kill pods while runs go on, and check them
@@ -74,9 +76,10 @@ repeats the plan. If the long version finds a violation, it keeps its databases 
 
 ## The panel
 
-`web/` is a Next.js app. `/` shows the runs of the API (`YEDICAN_API_URL`, by default http://127.0.0.1:8000), `/demo`
-plays back `docs/examples/runs.json`. Pages and components are shared: they only know the calls in `lib/client.ts`,
-which are those of `docs/API.md`, and get their client from `usePanel()`.
+`web/` is a Next.js app. `/` shows the runs of the API (`YEDICAN_API_URL`, by default http://127.0.0.1:8000). `/demo` is
+the public start page with the crash experiment, and `/demo/runs` plays back `docs/examples/runs.json`. Pages and
+components are shared: they only know the calls in `lib/client.ts`, which are those of `docs/API.md`, and get their
+client from `usePanel()`.
 
 ```
 npm ci --prefix web
@@ -88,7 +91,9 @@ npm run e2e --prefix web                # /demo in a browser, after a build; onc
 npm run e2e:live --prefix web           # the same with the real API, workers and database, started by the test
 ```
 
-- `web/lib/runs.json` is a copy of `docs/examples/runs.json`. Copy it again after an export; a test compares them.
+- `web/lib/runs.json` and `rescue.json` are copies of those in `docs/examples/`. Copy them again after an export; tests
+  compare them.
+- `YEDICAN_DEMO_ONLY=1` shows only the demo, for a public site.
 - Colour means a worker or a state, nothing else. A state always has an icon and a word too.
 - Everything from a run is untrusted text. Never render it as HTML.
 
