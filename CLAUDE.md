@@ -27,9 +27,13 @@ node dev/postgres.mjs                                             # database on 
 .venv\Scripts\python -m pytest engine                             # tests, while the database runs
 node dev/postgres.mjs .venv\Scripts\python -m pytest engine       # both in one command
 .venv\Scripts\ruff check engine
+
+cd engine                                                         # the long crash test, database running
+..\.venv\Scripts\python -m tests.crash --kills 1000
 ```
 
-Tests create their own database and drop it. CI runs the same commands on Ubuntu and Windows.
+Tests create their own databases and drop them. The crash test prints its seed; `CRASH_SEED` (pytest) or `--seed`
+repeats the plan. If the long version finds a violation, it keeps its databases and prints their names. CI runs the same commands on Ubuntu and Windows.
 
 ## Architecture rules
 
