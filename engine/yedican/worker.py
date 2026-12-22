@@ -8,7 +8,7 @@ import threading
 import time
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import psycopg
@@ -49,9 +49,19 @@ class StepContext:
     idempotency_key: str  # pass this to every outside system you change
     attempt: int
     lease: Lease  # long handlers should check `lease.lost` and stop early
+    cost: float = 0
+    history: Callable[[], list[store.Row]] = list  # the steps before this one, with their outputs
 
 
-Handler = Callable[[StepContext], Any]
+@dataclass(frozen=True)
+class Continue:
+    """Returned by a handler that wants more steps: they go to the end of the run, recorded with the output."""
+
+    output: Any
+    next_steps: list[dict] = field(default_factory=list)  # as in POST /runs
+
+
+Handler = Callable[[StepContext], Any]  # returns the output, or Continue
 
 
 def _describe(e: Exception) -> dict:
@@ -121,7 +131,8 @@ class Worker:
 
     def _execute(self, claim: store.Claim, step: store.Row, lease: Lease) -> bool:
         """Run one step and record the result. False if the run has failed for good."""
-        ctx = StepContext(step["input"], step["idempotency_key"], step["attempt"], lease)
+        ctx = StepContext(step["input"], step["idempotency_key"], step["attempt"], lease, float(step["cost"]),
+                          lambda: store.finished_steps(self.conn, step))
         output, error = None, None
         try:
             handler = self.handlers.get(step["name"])
@@ -136,8 +147,9 @@ class Worker:
         if lease.lost:
             raise store.LeaseLost(claim.run_id)  # the handler may have stopped early: do not trust its output
         if error is None:
+            result = output if isinstance(output, Continue) else Continue(output)
             try:
-                store.complete_step(self.conn, claim, step, output)
+                store.complete_step(self.conn, claim, step, result.output, result.next_steps)
                 return True
             except store.OutputRejected as e:
                 error = e
@@ -191,4 +203,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    # Python runs this file as "__main__" and would load it again as "yedican.worker" for the handlers. Their Continue
+    # would then be a different class from ours, so use that second copy from the start.
+    from yedican import worker
+
+    worker.main()

@@ -54,8 +54,9 @@ def _read_cursor(cursor: str) -> tuple[datetime, UUID]:
     return datetime.fromisoformat(at), UUID(run_id)
 
 
-def steps(conn, run_id) -> list[Row]:
-    return conn.execute(f"SELECT {STEP} FROM steps WHERE run_id = %s ORDER BY index", (run_id,)).fetchall()
+def steps(conn, run_id, first_index: int = 0) -> list[Row]:
+    return conn.execute(f"SELECT {STEP} FROM steps WHERE run_id = %s AND index >= %s ORDER BY index",
+                        (run_id, first_index)).fetchall()
 
 
 def step(conn, step_id) -> Row | None:

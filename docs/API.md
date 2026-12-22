@@ -55,6 +55,7 @@ interface Event { seq: number; run_id: string; step_id: string | null; type: Eve
 | `run_resumed` | `{ worker_id, attempt, from_index }` |
 | `approval_requested` | `{ approval }` |
 | `approval_resolved` | `{ decision, decided_by, reason }` |
+| `steps_added` | `{ steps }`: the `Step[]` that the step `step_id` added to the end of the run |
 | `run_finished` | `{ status, error }`, status is `succeeded`, `failed` or `cancelled` |
 
 ## Endpoints

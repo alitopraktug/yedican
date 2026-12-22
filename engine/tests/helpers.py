@@ -1,6 +1,7 @@
 """Small helpers that keep the engine tests readable."""
 
 from yedican import store
+from yedican.ollama import Reply
 
 
 def step(name="work", **fields):
@@ -38,3 +39,16 @@ def claim(conn, worker_id="w1", lease_s=60):
     c = store.claim_run(conn, worker_id, lease_s)
     assert c is not None
     return c
+
+
+class Script:
+    """A model that gives prepared replies, one per turn, and remembers what it was asked."""
+
+    def __init__(self, *replies: Reply):
+        self.replies, self.asked, self.tools = replies, [], []
+
+    def __call__(self, messages, tools, stopped):
+        self.asked.append(messages)
+        self.tools.append([t["function"]["name"] for t in tools])
+        turn = sum(m["role"] == "assistant" for m in messages)  # from the conversation: any worker may ask
+        return self.replies[min(turn, len(self.replies) - 1)]

@@ -3,10 +3,10 @@
   "scenario": "success",
   "initial": {
    "run": {
-    "id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
+    "id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
     "name": "success",
     "status": "queued",
-    "created_at": "2026-12-22T12:06:21.082400+00:00",
+    "created_at": "2026-12-22T12:40:12.896720+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -18,8 +18,8 @@
    },
    "steps": [
     {
-     "id": "5f62c366-2bd6-4625-8848-cae3d46b516b",
-     "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
+     "id": "2bd25df3-de5d-434e-ba69-4bc20f391472",
+     "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
      "index": 0,
      "kind": "llm",
      "name": "plan",
@@ -34,12 +34,12 @@
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "c192c9f7-1f4f-4363-8829-5ddd44c2336c:0",
+     "idempotency_key": "6194b6f6-44ef-418f-a75d-01064d8348a0:0",
      "approval": null
     },
     {
-     "id": "b9946113-a198-48ee-9b32-7e261ba48a43",
-     "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
+     "id": "5675916a-f389-4fe6-91f6-bebe0ac2bdc8",
+     "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -54,12 +54,12 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "c192c9f7-1f4f-4363-8829-5ddd44c2336c:1",
+     "idempotency_key": "6194b6f6-44ef-418f-a75d-01064d8348a0:1",
      "approval": null
     },
     {
-     "id": "e8cc5f4b-6b95-4dfe-b295-0713ae91c22a",
-     "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
+     "id": "50d320c4-1547-4f13-8126-64461c8de40a",
+     "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -72,7 +72,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "c192c9f7-1f4f-4363-8829-5ddd44c2336c:2",
+     "idempotency_key": "6194b6f6-44ef-418f-a75d-01064d8348a0:2",
      "approval": null
     }
    ]
@@ -80,28 +80,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
+    "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T12:06:21.086406+00:00",
+    "at": "2026-12-22T12:40:12.901811+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
+    "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T12:06:21.088953+00:00",
+    "at": "2026-12-22T12:40:12.907930+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
-    "step_id": "5f62c366-2bd6-4625-8848-cae3d46b516b",
+    "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
+    "step_id": "2bd25df3-de5d-434e-ba69-4bc20f391472",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.090432+00:00",
+    "at": "2026-12-22T12:40:12.910980+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -109,10 +109,10 @@
    },
    {
     "seq": 4,
-    "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
-    "step_id": "5f62c366-2bd6-4625-8848-cae3d46b516b",
+    "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
+    "step_id": "2bd25df3-de5d-434e-ba69-4bc20f391472",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.091279+00:00",
+    "at": "2026-12-22T12:40:12.913434+00:00",
     "data": {
      "cost": 2.0,
      "cost_used": 2.0
@@ -120,10 +120,10 @@
    },
    {
     "seq": 5,
-    "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
-    "step_id": "b9946113-a198-48ee-9b32-7e261ba48a43",
+    "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
+    "step_id": "5675916a-f389-4fe6-91f6-bebe0ac2bdc8",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.092336+00:00",
+    "at": "2026-12-22T12:40:12.921617+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -131,10 +131,10 @@
    },
    {
     "seq": 6,
-    "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
-    "step_id": "b9946113-a198-48ee-9b32-7e261ba48a43",
+    "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
+    "step_id": "5675916a-f389-4fe6-91f6-bebe0ac2bdc8",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.093238+00:00",
+    "at": "2026-12-22T12:40:12.923183+00:00",
     "data": {
      "cost": 1.0,
      "cost_used": 3.0
@@ -142,10 +142,10 @@
    },
    {
     "seq": 7,
-    "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
-    "step_id": "e8cc5f4b-6b95-4dfe-b295-0713ae91c22a",
+    "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
+    "step_id": "50d320c4-1547-4f13-8126-64461c8de40a",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.094439+00:00",
+    "at": "2026-12-22T12:40:12.925198+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -153,10 +153,10 @@
    },
    {
     "seq": 8,
-    "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
-    "step_id": "e8cc5f4b-6b95-4dfe-b295-0713ae91c22a",
+    "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
+    "step_id": "50d320c4-1547-4f13-8126-64461c8de40a",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.095298+00:00",
+    "at": "2026-12-22T12:40:12.926536+00:00",
     "data": {
      "cost": 0.5,
      "cost_used": 3.5
@@ -164,10 +164,10 @@
    },
    {
     "seq": 9,
-    "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
+    "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T12:06:21.096319+00:00",
+    "at": "2026-12-22T12:40:12.928258+00:00",
     "data": {
      "error": null,
      "status": "succeeded"
@@ -176,12 +176,12 @@
   ],
   "final": {
    "run": {
-    "id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
+    "id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
     "name": "success",
     "status": "succeeded",
-    "created_at": "2026-12-22T12:06:21.082400+00:00",
-    "started_at": "2026-12-22T12:06:21.088574+00:00",
-    "finished_at": "2026-12-22T12:06:21.095905+00:00",
+    "created_at": "2026-12-22T12:40:12.896720+00:00",
+    "started_at": "2026-12-22T12:40:12.907450+00:00",
+    "finished_at": "2026-12-22T12:40:12.927606+00:00",
     "worker_id": null,
     "attempt": 1,
     "cost_used": 3.5,
@@ -191,16 +191,16 @@
    },
    "steps": [
     {
-     "id": "5f62c366-2bd6-4625-8848-cae3d46b516b",
-     "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
+     "id": "2bd25df3-de5d-434e-ba69-4bc20f391472",
+     "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
      "index": 0,
      "kind": "llm",
      "name": "plan",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.089906+00:00",
-     "finished_at": "2026-12-22T12:06:21.090974+00:00",
+     "started_at": "2026-12-22T12:40:12.909649+00:00",
+     "finished_at": "2026-12-22T12:40:12.912626+00:00",
      "input": {
       "goal": "tidy up"
      },
@@ -209,20 +209,20 @@
      },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "c192c9f7-1f4f-4363-8829-5ddd44c2336c:0",
+     "idempotency_key": "6194b6f6-44ef-418f-a75d-01064d8348a0:0",
      "approval": null
     },
     {
-     "id": "b9946113-a198-48ee-9b32-7e261ba48a43",
-     "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
+     "id": "5675916a-f389-4fe6-91f6-bebe0ac2bdc8",
+     "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.091910+00:00",
-     "finished_at": "2026-12-22T12:06:21.092845+00:00",
+     "started_at": "2026-12-22T12:40:12.914851+00:00",
+     "finished_at": "2026-12-22T12:40:12.922602+00:00",
      "input": {
       "path": "/tmp/old"
      },
@@ -231,27 +231,27 @@
      },
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "c192c9f7-1f4f-4363-8829-5ddd44c2336c:1",
+     "idempotency_key": "6194b6f6-44ef-418f-a75d-01064d8348a0:1",
      "approval": null
     },
     {
-     "id": "e8cc5f4b-6b95-4dfe-b295-0713ae91c22a",
-     "run_id": "c192c9f7-1f4f-4363-8829-5ddd44c2336c",
+     "id": "50d320c4-1547-4f13-8126-64461c8de40a",
+     "run_id": "6194b6f6-44ef-418f-a75d-01064d8348a0",
      "index": 2,
      "kind": "code",
      "name": "report",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.093970+00:00",
-     "finished_at": "2026-12-22T12:06:21.094971+00:00",
+     "started_at": "2026-12-22T12:40:12.924356+00:00",
+     "finished_at": "2026-12-22T12:40:12.926068+00:00",
      "input": null,
      "output": {
       "result": "report done"
      },
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "c192c9f7-1f4f-4363-8829-5ddd44c2336c:2",
+     "idempotency_key": "6194b6f6-44ef-418f-a75d-01064d8348a0:2",
      "approval": null
     }
    ]
@@ -261,10 +261,10 @@
   "scenario": "retry_after_failure",
   "initial": {
    "run": {
-    "id": "d8d9a865-9674-461d-837e-cf372b704fbf",
+    "id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
     "name": "retry after failure",
     "status": "queued",
-    "created_at": "2026-12-22T12:06:21.097421+00:00",
+    "created_at": "2026-12-22T12:40:12.929848+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -276,8 +276,8 @@
    },
    "steps": [
     {
-     "id": "f0696035-d27a-453f-a51f-f35a2fe4004b",
-     "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
+     "id": "8600e4c0-3eda-4884-be25-f36e4e1ad089",
+     "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
      "index": 0,
      "kind": "llm",
      "name": "plan",
@@ -292,12 +292,12 @@
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "d8d9a865-9674-461d-837e-cf372b704fbf:0",
+     "idempotency_key": "9e5381e7-d314-4110-a4f8-59965b27d93f:0",
      "approval": null
     },
     {
-     "id": "b37574a1-2bb8-4f74-9fd4-819a9806f676",
-     "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
+     "id": "2d652014-c2f3-4a76-9467-e79c917b47e2",
+     "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -312,12 +312,12 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "d8d9a865-9674-461d-837e-cf372b704fbf:1",
+     "idempotency_key": "9e5381e7-d314-4110-a4f8-59965b27d93f:1",
      "approval": null
     },
     {
-     "id": "cc65fa98-6b27-4933-8423-caae20942acb",
-     "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
+     "id": "3398cdcc-56f1-4e65-8e28-5a580c4f9d7b",
+     "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -330,7 +330,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "d8d9a865-9674-461d-837e-cf372b704fbf:2",
+     "idempotency_key": "9e5381e7-d314-4110-a4f8-59965b27d93f:2",
      "approval": null
     }
    ]
@@ -338,28 +338,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
+    "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T12:06:21.098385+00:00",
+    "at": "2026-12-22T12:40:12.931386+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
+    "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T12:06:21.099474+00:00",
+    "at": "2026-12-22T12:40:12.934484+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
-    "step_id": "f0696035-d27a-453f-a51f-f35a2fe4004b",
+    "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
+    "step_id": "8600e4c0-3eda-4884-be25-f36e4e1ad089",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.100479+00:00",
+    "at": "2026-12-22T12:40:12.936202+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -367,10 +367,10 @@
    },
    {
     "seq": 4,
-    "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
-    "step_id": "f0696035-d27a-453f-a51f-f35a2fe4004b",
+    "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
+    "step_id": "8600e4c0-3eda-4884-be25-f36e4e1ad089",
     "type": "step_failed",
-    "at": "2026-12-22T12:06:21.101214+00:00",
+    "at": "2026-12-22T12:40:12.937474+00:00",
     "data": {
      "error": {
       "code": "TimeoutError",
@@ -381,10 +381,10 @@
    },
    {
     "seq": 5,
-    "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
-    "step_id": "f0696035-d27a-453f-a51f-f35a2fe4004b",
+    "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
+    "step_id": "8600e4c0-3eda-4884-be25-f36e4e1ad089",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.102281+00:00",
+    "at": "2026-12-22T12:40:12.939409+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-a"
@@ -392,10 +392,10 @@
    },
    {
     "seq": 6,
-    "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
-    "step_id": "f0696035-d27a-453f-a51f-f35a2fe4004b",
+    "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
+    "step_id": "8600e4c0-3eda-4884-be25-f36e4e1ad089",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.102942+00:00",
+    "at": "2026-12-22T12:40:12.940598+00:00",
     "data": {
      "cost": 2.0,
      "cost_used": 4.0
@@ -403,10 +403,10 @@
    },
    {
     "seq": 7,
-    "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
-    "step_id": "b37574a1-2bb8-4f74-9fd4-819a9806f676",
+    "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
+    "step_id": "2d652014-c2f3-4a76-9467-e79c917b47e2",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.104208+00:00",
+    "at": "2026-12-22T12:40:12.942089+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -414,10 +414,10 @@
    },
    {
     "seq": 8,
-    "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
-    "step_id": "b37574a1-2bb8-4f74-9fd4-819a9806f676",
+    "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
+    "step_id": "2d652014-c2f3-4a76-9467-e79c917b47e2",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.104845+00:00",
+    "at": "2026-12-22T12:40:12.943169+00:00",
     "data": {
      "cost": 1.0,
      "cost_used": 5.0
@@ -425,10 +425,10 @@
    },
    {
     "seq": 9,
-    "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
-    "step_id": "cc65fa98-6b27-4933-8423-caae20942acb",
+    "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
+    "step_id": "3398cdcc-56f1-4e65-8e28-5a580c4f9d7b",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.105826+00:00",
+    "at": "2026-12-22T12:40:12.944583+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -436,10 +436,10 @@
    },
    {
     "seq": 10,
-    "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
-    "step_id": "cc65fa98-6b27-4933-8423-caae20942acb",
+    "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
+    "step_id": "3398cdcc-56f1-4e65-8e28-5a580c4f9d7b",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.106490+00:00",
+    "at": "2026-12-22T12:40:12.945633+00:00",
     "data": {
      "cost": 0.5,
      "cost_used": 5.5
@@ -447,10 +447,10 @@
    },
    {
     "seq": 11,
-    "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
+    "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T12:06:21.107400+00:00",
+    "at": "2026-12-22T12:40:12.947074+00:00",
     "data": {
      "error": null,
      "status": "succeeded"
@@ -459,12 +459,12 @@
   ],
   "final": {
    "run": {
-    "id": "d8d9a865-9674-461d-837e-cf372b704fbf",
+    "id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
     "name": "retry after failure",
     "status": "succeeded",
-    "created_at": "2026-12-22T12:06:21.097421+00:00",
-    "started_at": "2026-12-22T12:06:21.099233+00:00",
-    "finished_at": "2026-12-22T12:06:21.106991+00:00",
+    "created_at": "2026-12-22T12:40:12.929848+00:00",
+    "started_at": "2026-12-22T12:40:12.934085+00:00",
+    "finished_at": "2026-12-22T12:40:12.946500+00:00",
     "worker_id": null,
     "attempt": 1,
     "cost_used": 5.5,
@@ -474,16 +474,16 @@
    },
    "steps": [
     {
-     "id": "f0696035-d27a-453f-a51f-f35a2fe4004b",
-     "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
+     "id": "8600e4c0-3eda-4884-be25-f36e4e1ad089",
+     "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
      "index": 0,
      "kind": "llm",
      "name": "plan",
      "status": "succeeded",
      "attempt": 2,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.100112+00:00",
-     "finished_at": "2026-12-22T12:06:21.102723+00:00",
+     "started_at": "2026-12-22T12:40:12.935504+00:00",
+     "finished_at": "2026-12-22T12:40:12.940200+00:00",
      "input": {
       "goal": "tidy up"
      },
@@ -492,20 +492,20 @@
      },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "d8d9a865-9674-461d-837e-cf372b704fbf:0",
+     "idempotency_key": "9e5381e7-d314-4110-a4f8-59965b27d93f:0",
      "approval": null
     },
     {
-     "id": "b37574a1-2bb8-4f74-9fd4-819a9806f676",
-     "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
+     "id": "2d652014-c2f3-4a76-9467-e79c917b47e2",
+     "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.103736+00:00",
-     "finished_at": "2026-12-22T12:06:21.104633+00:00",
+     "started_at": "2026-12-22T12:40:12.941504+00:00",
+     "finished_at": "2026-12-22T12:40:12.942795+00:00",
      "input": {
       "path": "/tmp/old"
      },
@@ -514,27 +514,27 @@
      },
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "d8d9a865-9674-461d-837e-cf372b704fbf:1",
+     "idempotency_key": "9e5381e7-d314-4110-a4f8-59965b27d93f:1",
      "approval": null
     },
     {
-     "id": "cc65fa98-6b27-4933-8423-caae20942acb",
-     "run_id": "d8d9a865-9674-461d-837e-cf372b704fbf",
+     "id": "3398cdcc-56f1-4e65-8e28-5a580c4f9d7b",
+     "run_id": "9e5381e7-d314-4110-a4f8-59965b27d93f",
      "index": 2,
      "kind": "code",
      "name": "report",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.105477+00:00",
-     "finished_at": "2026-12-22T12:06:21.106282+00:00",
+     "started_at": "2026-12-22T12:40:12.943940+00:00",
+     "finished_at": "2026-12-22T12:40:12.945339+00:00",
      "input": null,
      "output": {
       "result": "report done"
      },
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "d8d9a865-9674-461d-837e-cf372b704fbf:2",
+     "idempotency_key": "9e5381e7-d314-4110-a4f8-59965b27d93f:2",
      "approval": null
     }
    ]
@@ -544,10 +544,10 @@
   "scenario": "failed",
   "initial": {
    "run": {
-    "id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
+    "id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
     "name": "failed",
     "status": "queued",
-    "created_at": "2026-12-22T12:06:21.108161+00:00",
+    "created_at": "2026-12-22T12:40:12.948436+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -559,8 +559,8 @@
    },
    "steps": [
     {
-     "id": "f0ed068e-f3b5-4a04-b9d9-7003587b2140",
-     "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
+     "id": "6f5575af-1cee-49ce-98e5-52847fd0f751",
+     "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
      "index": 0,
      "kind": "llm",
      "name": "plan",
@@ -575,12 +575,12 @@
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "4df6ce5d-c156-4720-b49c-47e38c0854db:0",
+     "idempotency_key": "68f495b4-20ca-4a3f-b365-0b37e7294cf1:0",
      "approval": null
     },
     {
-     "id": "137bed80-75c8-4779-939b-5046230ed88f",
-     "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
+     "id": "95e4c07a-a096-4745-8770-124f216f1417",
+     "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -595,12 +595,12 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "4df6ce5d-c156-4720-b49c-47e38c0854db:1",
+     "idempotency_key": "68f495b4-20ca-4a3f-b365-0b37e7294cf1:1",
      "approval": null
     },
     {
-     "id": "b32c3d31-a2eb-4b51-bfe2-b8b939978c76",
-     "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
+     "id": "806a8df5-6122-495c-b3d9-39a4a1aaa63a",
+     "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -613,7 +613,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "4df6ce5d-c156-4720-b49c-47e38c0854db:2",
+     "idempotency_key": "68f495b4-20ca-4a3f-b365-0b37e7294cf1:2",
      "approval": null
     }
    ]
@@ -621,28 +621,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
+    "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T12:06:21.109086+00:00",
+    "at": "2026-12-22T12:40:12.949979+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
+    "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T12:06:21.110170+00:00",
+    "at": "2026-12-22T12:40:12.951763+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
-    "step_id": "f0ed068e-f3b5-4a04-b9d9-7003587b2140",
+    "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
+    "step_id": "6f5575af-1cee-49ce-98e5-52847fd0f751",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.111044+00:00",
+    "at": "2026-12-22T12:40:12.953298+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -650,10 +650,10 @@
    },
    {
     "seq": 4,
-    "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
-    "step_id": "f0ed068e-f3b5-4a04-b9d9-7003587b2140",
+    "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
+    "step_id": "6f5575af-1cee-49ce-98e5-52847fd0f751",
     "type": "step_failed",
-    "at": "2026-12-22T12:06:21.111656+00:00",
+    "at": "2026-12-22T12:40:12.954323+00:00",
     "data": {
      "error": {
       "code": "TimeoutError",
@@ -664,10 +664,10 @@
    },
    {
     "seq": 5,
-    "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
-    "step_id": "f0ed068e-f3b5-4a04-b9d9-7003587b2140",
+    "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
+    "step_id": "6f5575af-1cee-49ce-98e5-52847fd0f751",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.112634+00:00",
+    "at": "2026-12-22T12:40:12.955671+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-a"
@@ -675,10 +675,10 @@
    },
    {
     "seq": 6,
-    "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
-    "step_id": "f0ed068e-f3b5-4a04-b9d9-7003587b2140",
+    "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
+    "step_id": "6f5575af-1cee-49ce-98e5-52847fd0f751",
     "type": "step_failed",
-    "at": "2026-12-22T12:06:21.113330+00:00",
+    "at": "2026-12-22T12:40:12.956697+00:00",
     "data": {
      "error": {
       "code": "TimeoutError",
@@ -689,10 +689,10 @@
    },
    {
     "seq": 7,
-    "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
-    "step_id": "f0ed068e-f3b5-4a04-b9d9-7003587b2140",
+    "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
+    "step_id": "6f5575af-1cee-49ce-98e5-52847fd0f751",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.114269+00:00",
+    "at": "2026-12-22T12:40:12.961829+00:00",
     "data": {
      "attempt": 3,
      "worker_id": "worker-a"
@@ -700,10 +700,10 @@
    },
    {
     "seq": 8,
-    "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
-    "step_id": "f0ed068e-f3b5-4a04-b9d9-7003587b2140",
+    "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
+    "step_id": "6f5575af-1cee-49ce-98e5-52847fd0f751",
     "type": "step_failed",
-    "at": "2026-12-22T12:06:21.115078+00:00",
+    "at": "2026-12-22T12:40:12.963234+00:00",
     "data": {
      "error": {
       "code": "TimeoutError",
@@ -714,10 +714,10 @@
    },
    {
     "seq": 9,
-    "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
+    "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T12:06:21.115553+00:00",
+    "at": "2026-12-22T12:40:12.963950+00:00",
     "data": {
      "error": {
       "code": "TimeoutError",
@@ -729,12 +729,12 @@
   ],
   "final": {
    "run": {
-    "id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
+    "id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
     "name": "failed",
     "status": "failed",
-    "created_at": "2026-12-22T12:06:21.108161+00:00",
-    "started_at": "2026-12-22T12:06:21.109911+00:00",
-    "finished_at": "2026-12-22T12:06:21.115204+00:00",
+    "created_at": "2026-12-22T12:40:12.948436+00:00",
+    "started_at": "2026-12-22T12:40:12.951430+00:00",
+    "finished_at": "2026-12-22T12:40:12.963454+00:00",
     "worker_id": null,
     "attempt": 1,
     "cost_used": 6.0,
@@ -747,16 +747,16 @@
    },
    "steps": [
     {
-     "id": "f0ed068e-f3b5-4a04-b9d9-7003587b2140",
-     "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
+     "id": "6f5575af-1cee-49ce-98e5-52847fd0f751",
+     "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
      "index": 0,
      "kind": "llm",
      "name": "plan",
      "status": "failed",
      "attempt": 3,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.110689+00:00",
-     "finished_at": "2026-12-22T12:06:21.114843+00:00",
+     "started_at": "2026-12-22T12:40:12.952637+00:00",
+     "finished_at": "2026-12-22T12:40:12.962823+00:00",
      "input": {
       "goal": "tidy up"
      },
@@ -766,12 +766,12 @@
       "message": "the service did not answer"
      },
      "cost": 2.0,
-     "idempotency_key": "4df6ce5d-c156-4720-b49c-47e38c0854db:0",
+     "idempotency_key": "68f495b4-20ca-4a3f-b365-0b37e7294cf1:0",
      "approval": null
     },
     {
-     "id": "137bed80-75c8-4779-939b-5046230ed88f",
-     "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
+     "id": "95e4c07a-a096-4745-8770-124f216f1417",
+     "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -786,12 +786,12 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "4df6ce5d-c156-4720-b49c-47e38c0854db:1",
+     "idempotency_key": "68f495b4-20ca-4a3f-b365-0b37e7294cf1:1",
      "approval": null
     },
     {
-     "id": "b32c3d31-a2eb-4b51-bfe2-b8b939978c76",
-     "run_id": "4df6ce5d-c156-4720-b49c-47e38c0854db",
+     "id": "806a8df5-6122-495c-b3d9-39a4a1aaa63a",
+     "run_id": "68f495b4-20ca-4a3f-b365-0b37e7294cf1",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -804,7 +804,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "4df6ce5d-c156-4720-b49c-47e38c0854db:2",
+     "idempotency_key": "68f495b4-20ca-4a3f-b365-0b37e7294cf1:2",
      "approval": null
     }
    ]
@@ -814,10 +814,10 @@
   "scenario": "worker_lost_and_resumed",
   "initial": {
    "run": {
-    "id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
+    "id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
     "name": "worker lost and resumed",
     "status": "queued",
-    "created_at": "2026-12-22T12:06:21.116399+00:00",
+    "created_at": "2026-12-22T12:40:12.965386+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -829,8 +829,8 @@
    },
    "steps": [
     {
-     "id": "5a2d52b4-a7d0-4725-af97-c465bca1ce9b",
-     "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
+     "id": "873be2ab-8793-406e-adab-d82140d30610",
+     "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
      "index": 0,
      "kind": "llm",
      "name": "plan",
@@ -845,12 +845,12 @@
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "11d49941-2602-419e-aaf4-384f74ddeb8b:0",
+     "idempotency_key": "6dc95d78-bbfc-4609-b3a7-36061a09462a:0",
      "approval": null
     },
     {
-     "id": "cdfc0a38-d3a6-4bd2-8db6-5187c9030a2f",
-     "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
+     "id": "b5f26631-ad4c-4a0d-8203-5ed6ba04aded",
+     "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -865,12 +865,12 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "11d49941-2602-419e-aaf4-384f74ddeb8b:1",
+     "idempotency_key": "6dc95d78-bbfc-4609-b3a7-36061a09462a:1",
      "approval": null
     },
     {
-     "id": "2bc4d2c1-3cdb-44df-a20b-c0f94cebc807",
-     "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
+     "id": "2a4dd576-a39d-4e9c-b61b-f25cbcedb885",
+     "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -883,7 +883,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "11d49941-2602-419e-aaf4-384f74ddeb8b:2",
+     "idempotency_key": "6dc95d78-bbfc-4609-b3a7-36061a09462a:2",
      "approval": null
     }
    ]
@@ -891,28 +891,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
+    "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T12:06:21.117253+00:00",
+    "at": "2026-12-22T12:40:12.966584+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
+    "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T12:06:21.118364+00:00",
+    "at": "2026-12-22T12:40:12.968318+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
-    "step_id": "5a2d52b4-a7d0-4725-af97-c465bca1ce9b",
+    "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
+    "step_id": "873be2ab-8793-406e-adab-d82140d30610",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.119219+00:00",
+    "at": "2026-12-22T12:40:12.969644+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -920,10 +920,10 @@
    },
    {
     "seq": 4,
-    "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
-    "step_id": "5a2d52b4-a7d0-4725-af97-c465bca1ce9b",
+    "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
+    "step_id": "873be2ab-8793-406e-adab-d82140d30610",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.119782+00:00",
+    "at": "2026-12-22T12:40:12.970657+00:00",
     "data": {
      "cost": 2.0,
      "cost_used": 2.0
@@ -931,10 +931,10 @@
    },
    {
     "seq": 5,
-    "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
-    "step_id": "cdfc0a38-d3a6-4bd2-8db6-5187c9030a2f",
+    "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
+    "step_id": "b5f26631-ad4c-4a0d-8203-5ed6ba04aded",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.120620+00:00",
+    "at": "2026-12-22T12:40:12.971840+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -942,20 +942,20 @@
    },
    {
     "seq": 6,
-    "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
+    "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
     "step_id": null,
     "type": "worker_lost",
-    "at": "2026-12-22T12:06:21.121734+00:00",
+    "at": "2026-12-22T12:40:12.973643+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 7,
-    "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
+    "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T12:06:21.122367+00:00",
+    "at": "2026-12-22T12:40:12.974603+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-b",
@@ -964,10 +964,10 @@
    },
    {
     "seq": 8,
-    "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
-    "step_id": "cdfc0a38-d3a6-4bd2-8db6-5187c9030a2f",
+    "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
+    "step_id": "b5f26631-ad4c-4a0d-8203-5ed6ba04aded",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.123162+00:00",
+    "at": "2026-12-22T12:40:12.975852+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-b"
@@ -975,10 +975,10 @@
    },
    {
     "seq": 9,
-    "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
-    "step_id": "cdfc0a38-d3a6-4bd2-8db6-5187c9030a2f",
+    "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
+    "step_id": "b5f26631-ad4c-4a0d-8203-5ed6ba04aded",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.123732+00:00",
+    "at": "2026-12-22T12:40:12.976835+00:00",
     "data": {
      "cost": 1.0,
      "cost_used": 4.0
@@ -986,10 +986,10 @@
    },
    {
     "seq": 10,
-    "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
-    "step_id": "2bc4d2c1-3cdb-44df-a20b-c0f94cebc807",
+    "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
+    "step_id": "2a4dd576-a39d-4e9c-b61b-f25cbcedb885",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.124559+00:00",
+    "at": "2026-12-22T12:40:12.978063+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-b"
@@ -997,10 +997,10 @@
    },
    {
     "seq": 11,
-    "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
-    "step_id": "2bc4d2c1-3cdb-44df-a20b-c0f94cebc807",
+    "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
+    "step_id": "2a4dd576-a39d-4e9c-b61b-f25cbcedb885",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.125206+00:00",
+    "at": "2026-12-22T12:40:12.978976+00:00",
     "data": {
      "cost": 0.5,
      "cost_used": 4.5
@@ -1008,10 +1008,10 @@
    },
    {
     "seq": 12,
-    "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
+    "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T12:06:21.126077+00:00",
+    "at": "2026-12-22T12:40:12.980223+00:00",
     "data": {
      "error": null,
      "status": "succeeded"
@@ -1020,12 +1020,12 @@
   ],
   "final": {
    "run": {
-    "id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
+    "id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
     "name": "worker lost and resumed",
     "status": "succeeded",
-    "created_at": "2026-12-22T12:06:21.116399+00:00",
-    "started_at": "2026-12-22T12:06:21.118141+00:00",
-    "finished_at": "2026-12-22T12:06:21.125720+00:00",
+    "created_at": "2026-12-22T12:40:12.965386+00:00",
+    "started_at": "2026-12-22T12:40:12.967901+00:00",
+    "finished_at": "2026-12-22T12:40:12.979691+00:00",
     "worker_id": null,
     "attempt": 2,
     "cost_used": 4.5,
@@ -1035,16 +1035,16 @@
    },
    "steps": [
     {
-     "id": "5a2d52b4-a7d0-4725-af97-c465bca1ce9b",
-     "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
+     "id": "873be2ab-8793-406e-adab-d82140d30610",
+     "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
      "index": 0,
      "kind": "llm",
      "name": "plan",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.118857+00:00",
-     "finished_at": "2026-12-22T12:06:21.119585+00:00",
+     "started_at": "2026-12-22T12:40:12.969082+00:00",
+     "finished_at": "2026-12-22T12:40:12.970345+00:00",
      "input": {
       "goal": "tidy up"
      },
@@ -1053,20 +1053,20 @@
      },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "11d49941-2602-419e-aaf4-384f74ddeb8b:0",
+     "idempotency_key": "6dc95d78-bbfc-4609-b3a7-36061a09462a:0",
      "approval": null
     },
     {
-     "id": "cdfc0a38-d3a6-4bd2-8db6-5187c9030a2f",
-     "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
+     "id": "b5f26631-ad4c-4a0d-8203-5ed6ba04aded",
+     "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
      "status": "succeeded",
      "attempt": 2,
      "worker_id": "worker-b",
-     "started_at": "2026-12-22T12:06:21.120302+00:00",
-     "finished_at": "2026-12-22T12:06:21.123536+00:00",
+     "started_at": "2026-12-22T12:40:12.971385+00:00",
+     "finished_at": "2026-12-22T12:40:12.976529+00:00",
      "input": {
       "path": "/tmp/old"
      },
@@ -1075,27 +1075,27 @@
      },
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "11d49941-2602-419e-aaf4-384f74ddeb8b:1",
+     "idempotency_key": "6dc95d78-bbfc-4609-b3a7-36061a09462a:1",
      "approval": null
     },
     {
-     "id": "2bc4d2c1-3cdb-44df-a20b-c0f94cebc807",
-     "run_id": "11d49941-2602-419e-aaf4-384f74ddeb8b",
+     "id": "2a4dd576-a39d-4e9c-b61b-f25cbcedb885",
+     "run_id": "6dc95d78-bbfc-4609-b3a7-36061a09462a",
      "index": 2,
      "kind": "code",
      "name": "report",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-b",
-     "started_at": "2026-12-22T12:06:21.124152+00:00",
-     "finished_at": "2026-12-22T12:06:21.124974+00:00",
+     "started_at": "2026-12-22T12:40:12.977606+00:00",
+     "finished_at": "2026-12-22T12:40:12.978676+00:00",
      "input": null,
      "output": {
       "result": "report done"
      },
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "11d49941-2602-419e-aaf4-384f74ddeb8b:2",
+     "idempotency_key": "6dc95d78-bbfc-4609-b3a7-36061a09462a:2",
      "approval": null
     }
    ]
@@ -1105,10 +1105,10 @@
   "scenario": "waiting_approval",
   "initial": {
    "run": {
-    "id": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb",
+    "id": "38701be6-5ed7-4f63-b026-ac7f7e4255fc",
     "name": "waiting approval",
     "status": "queued",
-    "created_at": "2026-12-22T12:06:21.126731+00:00",
+    "created_at": "2026-12-22T12:40:12.981529+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -1120,8 +1120,8 @@
    },
    "steps": [
     {
-     "id": "e73fa28e-e9f2-44dc-8019-83e1f009d857",
-     "run_id": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb",
+     "id": "54e67504-6f20-4416-a28f-9c43a47e2181",
+     "run_id": "38701be6-5ed7-4f63-b026-ac7f7e4255fc",
      "index": 0,
      "kind": "llm",
      "name": "plan",
@@ -1136,12 +1136,12 @@
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb:0",
+     "idempotency_key": "38701be6-5ed7-4f63-b026-ac7f7e4255fc:0",
      "approval": null
     },
     {
-     "id": "c18081e9-387e-43e4-bae3-9a17f79878b0",
-     "run_id": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb",
+     "id": "d1a46ae4-06c2-45d5-8b3a-5dd2fd6b7af0",
+     "run_id": "38701be6-5ed7-4f63-b026-ac7f7e4255fc",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -1156,7 +1156,7 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb:1",
+     "idempotency_key": "38701be6-5ed7-4f63-b026-ac7f7e4255fc:1",
      "approval": {
       "risk": "high",
       "reason": null,
@@ -1169,8 +1169,8 @@
      }
     },
     {
-     "id": "637a82cd-4137-4375-926d-63ca3fd8f48f",
-     "run_id": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb",
+     "id": "2fff29d9-ffdc-414b-8301-ae59a22b8207",
+     "run_id": "38701be6-5ed7-4f63-b026-ac7f7e4255fc",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -1183,7 +1183,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb:2",
+     "idempotency_key": "38701be6-5ed7-4f63-b026-ac7f7e4255fc:2",
      "approval": null
     }
    ]
@@ -1191,28 +1191,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb",
+    "run_id": "38701be6-5ed7-4f63-b026-ac7f7e4255fc",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T12:06:21.127562+00:00",
+    "at": "2026-12-22T12:40:12.982959+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb",
+    "run_id": "38701be6-5ed7-4f63-b026-ac7f7e4255fc",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T12:06:21.128778+00:00",
+    "at": "2026-12-22T12:40:12.984671+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb",
-    "step_id": "e73fa28e-e9f2-44dc-8019-83e1f009d857",
+    "run_id": "38701be6-5ed7-4f63-b026-ac7f7e4255fc",
+    "step_id": "54e67504-6f20-4416-a28f-9c43a47e2181",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.129716+00:00",
+    "at": "2026-12-22T12:40:12.985873+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -1220,10 +1220,10 @@
    },
    {
     "seq": 4,
-    "run_id": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb",
-    "step_id": "e73fa28e-e9f2-44dc-8019-83e1f009d857",
+    "run_id": "38701be6-5ed7-4f63-b026-ac7f7e4255fc",
+    "step_id": "54e67504-6f20-4416-a28f-9c43a47e2181",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.130410+00:00",
+    "at": "2026-12-22T12:40:12.986807+00:00",
     "data": {
      "cost": 2.0,
      "cost_used": 2.0
@@ -1231,10 +1231,10 @@
    },
    {
     "seq": 5,
-    "run_id": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb",
-    "step_id": "c18081e9-387e-43e4-bae3-9a17f79878b0",
+    "run_id": "38701be6-5ed7-4f63-b026-ac7f7e4255fc",
+    "step_id": "d1a46ae4-06c2-45d5-8b3a-5dd2fd6b7af0",
     "type": "approval_requested",
-    "at": "2026-12-22T12:06:21.131591+00:00",
+    "at": "2026-12-22T12:40:12.988591+00:00",
     "data": {
      "approval": {
       "risk": "high",
@@ -1243,19 +1243,19 @@
       "decision": null,
       "decided_at": null,
       "decided_by": null,
-      "expires_at": "2026-12-22T12:16:21.131009+00:00",
-      "requested_at": "2026-12-22T12:06:21.131009+00:00"
+      "expires_at": "2026-12-22T12:50:12.987722+00:00",
+      "requested_at": "2026-12-22T12:40:12.987722+00:00"
      }
     }
    }
   ],
   "final": {
    "run": {
-    "id": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb",
+    "id": "38701be6-5ed7-4f63-b026-ac7f7e4255fc",
     "name": "waiting approval",
     "status": "waiting_approval",
-    "created_at": "2026-12-22T12:06:21.126731+00:00",
-    "started_at": "2026-12-22T12:06:21.128559+00:00",
+    "created_at": "2026-12-22T12:40:12.981529+00:00",
+    "started_at": "2026-12-22T12:40:12.984342+00:00",
     "finished_at": null,
     "worker_id": null,
     "attempt": 1,
@@ -1266,16 +1266,16 @@
    },
    "steps": [
     {
-     "id": "e73fa28e-e9f2-44dc-8019-83e1f009d857",
-     "run_id": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb",
+     "id": "54e67504-6f20-4416-a28f-9c43a47e2181",
+     "run_id": "38701be6-5ed7-4f63-b026-ac7f7e4255fc",
      "index": 0,
      "kind": "llm",
      "name": "plan",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.129337+00:00",
-     "finished_at": "2026-12-22T12:06:21.130205+00:00",
+     "started_at": "2026-12-22T12:40:12.985404+00:00",
+     "finished_at": "2026-12-22T12:40:12.986511+00:00",
      "input": {
       "goal": "tidy up"
      },
@@ -1284,12 +1284,12 @@
      },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb:0",
+     "idempotency_key": "38701be6-5ed7-4f63-b026-ac7f7e4255fc:0",
      "approval": null
     },
     {
-     "id": "c18081e9-387e-43e4-bae3-9a17f79878b0",
-     "run_id": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb",
+     "id": "d1a46ae4-06c2-45d5-8b3a-5dd2fd6b7af0",
+     "run_id": "38701be6-5ed7-4f63-b026-ac7f7e4255fc",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -1304,7 +1304,7 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb:1",
+     "idempotency_key": "38701be6-5ed7-4f63-b026-ac7f7e4255fc:1",
      "approval": {
       "risk": "high",
       "reason": null,
@@ -1312,13 +1312,13 @@
       "decision": null,
       "decided_at": null,
       "decided_by": null,
-      "expires_at": "2026-12-22T12:16:21.131009+00:00",
-      "requested_at": "2026-12-22T12:06:21.131009+00:00"
+      "expires_at": "2026-12-22T12:50:12.987722+00:00",
+      "requested_at": "2026-12-22T12:40:12.987722+00:00"
      }
     },
     {
-     "id": "637a82cd-4137-4375-926d-63ca3fd8f48f",
-     "run_id": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb",
+     "id": "2fff29d9-ffdc-414b-8301-ae59a22b8207",
+     "run_id": "38701be6-5ed7-4f63-b026-ac7f7e4255fc",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -1331,7 +1331,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "b29cd206-3ae1-4b75-867f-8f0e8a7598cb:2",
+     "idempotency_key": "38701be6-5ed7-4f63-b026-ac7f7e4255fc:2",
      "approval": null
     }
    ]
@@ -1341,10 +1341,10 @@
   "scenario": "approved",
   "initial": {
    "run": {
-    "id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
+    "id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
     "name": "approved",
     "status": "queued",
-    "created_at": "2026-12-22T12:06:21.132244+00:00",
+    "created_at": "2026-12-22T12:40:12.989819+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -1356,8 +1356,8 @@
    },
    "steps": [
     {
-     "id": "d585def7-6c69-4339-bb59-a5448311c84d",
-     "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
+     "id": "6a6f8a62-bd49-4560-b0f4-0b4070a54b55",
+     "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
      "index": 0,
      "kind": "llm",
      "name": "plan",
@@ -1372,12 +1372,12 @@
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "8342ae27-35a7-4321-9ca7-46974f244ce4:0",
+     "idempotency_key": "08866bb3-3146-4dfe-a74e-3f4429f4276f:0",
      "approval": null
     },
     {
-     "id": "6645d4f3-7361-4aee-9d69-469e0dd8ff11",
-     "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
+     "id": "399e3bcc-99c5-4bcd-aba3-4251f085151c",
+     "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -1392,7 +1392,7 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "8342ae27-35a7-4321-9ca7-46974f244ce4:1",
+     "idempotency_key": "08866bb3-3146-4dfe-a74e-3f4429f4276f:1",
      "approval": {
       "risk": "high",
       "reason": null,
@@ -1405,8 +1405,8 @@
      }
     },
     {
-     "id": "b06f7080-9731-44a2-9326-ecc274620e93",
-     "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
+     "id": "a4bfebe7-d9d5-4b92-82f0-d0c586a008ff",
+     "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -1419,7 +1419,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "8342ae27-35a7-4321-9ca7-46974f244ce4:2",
+     "idempotency_key": "08866bb3-3146-4dfe-a74e-3f4429f4276f:2",
      "approval": null
     }
    ]
@@ -1427,28 +1427,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
+    "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T12:06:21.133130+00:00",
+    "at": "2026-12-22T12:40:12.991072+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
+    "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T12:06:21.134071+00:00",
+    "at": "2026-12-22T12:40:12.992518+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
-    "step_id": "d585def7-6c69-4339-bb59-a5448311c84d",
+    "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
+    "step_id": "6a6f8a62-bd49-4560-b0f4-0b4070a54b55",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.134804+00:00",
+    "at": "2026-12-22T12:40:12.993695+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -1456,10 +1456,10 @@
    },
    {
     "seq": 4,
-    "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
-    "step_id": "d585def7-6c69-4339-bb59-a5448311c84d",
+    "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
+    "step_id": "6a6f8a62-bd49-4560-b0f4-0b4070a54b55",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.135403+00:00",
+    "at": "2026-12-22T12:40:12.994705+00:00",
     "data": {
      "cost": 2.0,
      "cost_used": 2.0
@@ -1467,10 +1467,10 @@
    },
    {
     "seq": 5,
-    "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
-    "step_id": "6645d4f3-7361-4aee-9d69-469e0dd8ff11",
+    "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
+    "step_id": "399e3bcc-99c5-4bcd-aba3-4251f085151c",
     "type": "approval_requested",
-    "at": "2026-12-22T12:06:21.136488+00:00",
+    "at": "2026-12-22T12:40:12.996347+00:00",
     "data": {
      "approval": {
       "risk": "high",
@@ -1479,17 +1479,17 @@
       "decision": null,
       "decided_at": null,
       "decided_by": null,
-      "expires_at": "2026-12-22T12:16:21.135951+00:00",
-      "requested_at": "2026-12-22T12:06:21.135951+00:00"
+      "expires_at": "2026-12-22T12:50:12.995559+00:00",
+      "requested_at": "2026-12-22T12:40:12.995558+00:00"
      }
     }
    },
    {
     "seq": 6,
-    "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
-    "step_id": "6645d4f3-7361-4aee-9d69-469e0dd8ff11",
+    "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
+    "step_id": "399e3bcc-99c5-4bcd-aba3-4251f085151c",
     "type": "approval_resolved",
-    "at": "2026-12-22T12:06:21.137703+00:00",
+    "at": "2026-12-22T12:40:12.998214+00:00",
     "data": {
      "reason": "checked",
      "decision": "approve",
@@ -1498,10 +1498,10 @@
    },
    {
     "seq": 7,
-    "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
+    "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T12:06:21.138636+00:00",
+    "at": "2026-12-22T12:40:13.001995+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-b",
@@ -1510,10 +1510,10 @@
    },
    {
     "seq": 8,
-    "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
-    "step_id": "6645d4f3-7361-4aee-9d69-469e0dd8ff11",
+    "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
+    "step_id": "399e3bcc-99c5-4bcd-aba3-4251f085151c",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.139404+00:00",
+    "at": "2026-12-22T12:40:13.003396+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-b"
@@ -1521,10 +1521,10 @@
    },
    {
     "seq": 9,
-    "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
-    "step_id": "6645d4f3-7361-4aee-9d69-469e0dd8ff11",
+    "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
+    "step_id": "399e3bcc-99c5-4bcd-aba3-4251f085151c",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.139937+00:00",
+    "at": "2026-12-22T12:40:13.004287+00:00",
     "data": {
      "cost": 1.0,
      "cost_used": 3.0
@@ -1532,10 +1532,10 @@
    },
    {
     "seq": 10,
-    "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
-    "step_id": "b06f7080-9731-44a2-9326-ecc274620e93",
+    "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
+    "step_id": "a4bfebe7-d9d5-4b92-82f0-d0c586a008ff",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.140722+00:00",
+    "at": "2026-12-22T12:40:13.005446+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-b"
@@ -1543,10 +1543,10 @@
    },
    {
     "seq": 11,
-    "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
-    "step_id": "b06f7080-9731-44a2-9326-ecc274620e93",
+    "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
+    "step_id": "a4bfebe7-d9d5-4b92-82f0-d0c586a008ff",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.141289+00:00",
+    "at": "2026-12-22T12:40:13.006320+00:00",
     "data": {
      "cost": 0.5,
      "cost_used": 3.5
@@ -1554,10 +1554,10 @@
    },
    {
     "seq": 12,
-    "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
+    "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T12:06:21.142310+00:00",
+    "at": "2026-12-22T12:40:13.008647+00:00",
     "data": {
      "error": null,
      "status": "succeeded"
@@ -1566,12 +1566,12 @@
   ],
   "final": {
    "run": {
-    "id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
+    "id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
     "name": "approved",
     "status": "succeeded",
-    "created_at": "2026-12-22T12:06:21.132244+00:00",
-    "started_at": "2026-12-22T12:06:21.133851+00:00",
-    "finished_at": "2026-12-22T12:06:21.141973+00:00",
+    "created_at": "2026-12-22T12:40:12.989819+00:00",
+    "started_at": "2026-12-22T12:40:12.992259+00:00",
+    "finished_at": "2026-12-22T12:40:13.008060+00:00",
     "worker_id": null,
     "attempt": 2,
     "cost_used": 3.5,
@@ -1581,16 +1581,16 @@
    },
    "steps": [
     {
-     "id": "d585def7-6c69-4339-bb59-a5448311c84d",
-     "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
+     "id": "6a6f8a62-bd49-4560-b0f4-0b4070a54b55",
+     "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
      "index": 0,
      "kind": "llm",
      "name": "plan",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.134499+00:00",
-     "finished_at": "2026-12-22T12:06:21.135197+00:00",
+     "started_at": "2026-12-22T12:40:12.993233+00:00",
+     "finished_at": "2026-12-22T12:40:12.994378+00:00",
      "input": {
       "goal": "tidy up"
      },
@@ -1599,20 +1599,20 @@
      },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "8342ae27-35a7-4321-9ca7-46974f244ce4:0",
+     "idempotency_key": "08866bb3-3146-4dfe-a74e-3f4429f4276f:0",
      "approval": null
     },
     {
-     "id": "6645d4f3-7361-4aee-9d69-469e0dd8ff11",
-     "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
+     "id": "399e3bcc-99c5-4bcd-aba3-4251f085151c",
+     "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-b",
-     "started_at": "2026-12-22T12:06:21.139091+00:00",
-     "finished_at": "2026-12-22T12:06:21.139733+00:00",
+     "started_at": "2026-12-22T12:40:13.002776+00:00",
+     "finished_at": "2026-12-22T12:40:13.003921+00:00",
      "input": {
       "path": "/tmp/old"
      },
@@ -1621,36 +1621,36 @@
      },
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "8342ae27-35a7-4321-9ca7-46974f244ce4:1",
+     "idempotency_key": "08866bb3-3146-4dfe-a74e-3f4429f4276f:1",
      "approval": {
       "risk": "high",
       "reason": "checked",
       "summary": "Delete /tmp/old",
       "decision": "approve",
-      "decided_at": "2026-12-22T12:06:21.137481+00:00",
+      "decided_at": "2026-12-22T12:40:12.99783+00:00",
       "decided_by": "ali",
-      "expires_at": "2026-12-22T12:16:21.135951+00:00",
-      "requested_at": "2026-12-22T12:06:21.135951+00:00"
+      "expires_at": "2026-12-22T12:50:12.995559+00:00",
+      "requested_at": "2026-12-22T12:40:12.995558+00:00"
      }
     },
     {
-     "id": "b06f7080-9731-44a2-9326-ecc274620e93",
-     "run_id": "8342ae27-35a7-4321-9ca7-46974f244ce4",
+     "id": "a4bfebe7-d9d5-4b92-82f0-d0c586a008ff",
+     "run_id": "08866bb3-3146-4dfe-a74e-3f4429f4276f",
      "index": 2,
      "kind": "code",
      "name": "report",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-b",
-     "started_at": "2026-12-22T12:06:21.140417+00:00",
-     "finished_at": "2026-12-22T12:06:21.141096+00:00",
+     "started_at": "2026-12-22T12:40:13.004886+00:00",
+     "finished_at": "2026-12-22T12:40:13.005985+00:00",
      "input": null,
      "output": {
       "result": "report done"
      },
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "8342ae27-35a7-4321-9ca7-46974f244ce4:2",
+     "idempotency_key": "08866bb3-3146-4dfe-a74e-3f4429f4276f:2",
      "approval": null
     }
    ]
@@ -1660,10 +1660,10 @@
   "scenario": "rejected",
   "initial": {
    "run": {
-    "id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
+    "id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
     "name": "rejected",
     "status": "queued",
-    "created_at": "2026-12-22T12:06:21.142936+00:00",
+    "created_at": "2026-12-22T12:40:13.009877+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -1675,8 +1675,8 @@
    },
    "steps": [
     {
-     "id": "32e4d5cf-96dc-4435-8726-3727a9f87539",
-     "run_id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
+     "id": "ac0e7fed-9324-46bf-8950-07d1e72caa3f",
+     "run_id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
      "index": 0,
      "kind": "llm",
      "name": "plan",
@@ -1691,12 +1691,12 @@
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1:0",
+     "idempotency_key": "888892cb-12a0-4d03-b50f-2312e3ef626d:0",
      "approval": null
     },
     {
-     "id": "a2c27e97-726e-4f2d-b477-6c20b82d6db4",
-     "run_id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
+     "id": "d013ce93-248e-45e3-8afe-eb958cf8560a",
+     "run_id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -1711,7 +1711,7 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1:1",
+     "idempotency_key": "888892cb-12a0-4d03-b50f-2312e3ef626d:1",
      "approval": {
       "risk": "high",
       "reason": null,
@@ -1724,8 +1724,8 @@
      }
     },
     {
-     "id": "379265e8-b2ea-409f-a54e-91b3feacba74",
-     "run_id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
+     "id": "7f53ceb4-6caa-4b67-96c5-35d91b57d4d2",
+     "run_id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -1738,7 +1738,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1:2",
+     "idempotency_key": "888892cb-12a0-4d03-b50f-2312e3ef626d:2",
      "approval": null
     }
    ]
@@ -1746,28 +1746,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
+    "run_id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T12:06:21.143700+00:00",
+    "at": "2026-12-22T12:40:13.011308+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
+    "run_id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T12:06:21.144484+00:00",
+    "at": "2026-12-22T12:40:13.012634+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
-    "step_id": "32e4d5cf-96dc-4435-8726-3727a9f87539",
+    "run_id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
+    "step_id": "ac0e7fed-9324-46bf-8950-07d1e72caa3f",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.145323+00:00",
+    "at": "2026-12-22T12:40:13.013769+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -1775,10 +1775,10 @@
    },
    {
     "seq": 4,
-    "run_id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
-    "step_id": "32e4d5cf-96dc-4435-8726-3727a9f87539",
+    "run_id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
+    "step_id": "ac0e7fed-9324-46bf-8950-07d1e72caa3f",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.145952+00:00",
+    "at": "2026-12-22T12:40:13.014646+00:00",
     "data": {
      "cost": 2.0,
      "cost_used": 2.0
@@ -1786,10 +1786,10 @@
    },
    {
     "seq": 5,
-    "run_id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
-    "step_id": "a2c27e97-726e-4f2d-b477-6c20b82d6db4",
+    "run_id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
+    "step_id": "d013ce93-248e-45e3-8afe-eb958cf8560a",
     "type": "approval_requested",
-    "at": "2026-12-22T12:06:21.146958+00:00",
+    "at": "2026-12-22T12:40:13.016164+00:00",
     "data": {
      "approval": {
       "risk": "high",
@@ -1798,17 +1798,17 @@
       "decision": null,
       "decided_at": null,
       "decided_by": null,
-      "expires_at": "2026-12-22T12:16:21.146513+00:00",
-      "requested_at": "2026-12-22T12:06:21.146513+00:00"
+      "expires_at": "2026-12-22T12:50:13.015462+00:00",
+      "requested_at": "2026-12-22T12:40:13.015462+00:00"
      }
     }
    },
    {
     "seq": 6,
-    "run_id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
-    "step_id": "a2c27e97-726e-4f2d-b477-6c20b82d6db4",
+    "run_id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
+    "step_id": "d013ce93-248e-45e3-8afe-eb958cf8560a",
     "type": "approval_resolved",
-    "at": "2026-12-22T12:06:21.147995+00:00",
+    "at": "2026-12-22T12:40:13.017887+00:00",
     "data": {
      "reason": "too risky",
      "decision": "reject",
@@ -1817,10 +1817,10 @@
    },
    {
     "seq": 7,
-    "run_id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
+    "run_id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T12:06:21.148563+00:00",
+    "at": "2026-12-22T12:40:13.018819+00:00",
     "data": {
      "error": {
       "code": "approval_rejected",
@@ -1832,12 +1832,12 @@
   ],
   "final": {
    "run": {
-    "id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
+    "id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
     "name": "rejected",
     "status": "failed",
-    "created_at": "2026-12-22T12:06:21.142936+00:00",
-    "started_at": "2026-12-22T12:06:21.144288+00:00",
-    "finished_at": "2026-12-22T12:06:21.148154+00:00",
+    "created_at": "2026-12-22T12:40:13.009877+00:00",
+    "started_at": "2026-12-22T12:40:13.012303+00:00",
+    "finished_at": "2026-12-22T12:40:13.018174+00:00",
     "worker_id": null,
     "attempt": 1,
     "cost_used": 2.0,
@@ -1850,16 +1850,16 @@
    },
    "steps": [
     {
-     "id": "32e4d5cf-96dc-4435-8726-3727a9f87539",
-     "run_id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
+     "id": "ac0e7fed-9324-46bf-8950-07d1e72caa3f",
+     "run_id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
      "index": 0,
      "kind": "llm",
      "name": "plan",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.144969+00:00",
-     "finished_at": "2026-12-22T12:06:21.145731+00:00",
+     "started_at": "2026-12-22T12:40:13.013377+00:00",
+     "finished_at": "2026-12-22T12:40:13.014373+00:00",
      "input": {
       "goal": "tidy up"
      },
@@ -1868,12 +1868,12 @@
      },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1:0",
+     "idempotency_key": "888892cb-12a0-4d03-b50f-2312e3ef626d:0",
      "approval": null
     },
     {
-     "id": "a2c27e97-726e-4f2d-b477-6c20b82d6db4",
-     "run_id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
+     "id": "d013ce93-248e-45e3-8afe-eb958cf8560a",
+     "run_id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -1888,21 +1888,21 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1:1",
+     "idempotency_key": "888892cb-12a0-4d03-b50f-2312e3ef626d:1",
      "approval": {
       "risk": "high",
       "reason": "too risky",
       "summary": "Delete /tmp/old",
       "decision": "reject",
-      "decided_at": "2026-12-22T12:06:21.147754+00:00",
+      "decided_at": "2026-12-22T12:40:13.017524+00:00",
       "decided_by": "ali",
-      "expires_at": "2026-12-22T12:16:21.146513+00:00",
-      "requested_at": "2026-12-22T12:06:21.146513+00:00"
+      "expires_at": "2026-12-22T12:50:13.015462+00:00",
+      "requested_at": "2026-12-22T12:40:13.015462+00:00"
      }
     },
     {
-     "id": "379265e8-b2ea-409f-a54e-91b3feacba74",
-     "run_id": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1",
+     "id": "7f53ceb4-6caa-4b67-96c5-35d91b57d4d2",
+     "run_id": "888892cb-12a0-4d03-b50f-2312e3ef626d",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -1915,7 +1915,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "a0cc1fec-9d88-46a7-91c6-3a64db9e02e1:2",
+     "idempotency_key": "888892cb-12a0-4d03-b50f-2312e3ef626d:2",
      "approval": null
     }
    ]
@@ -1925,10 +1925,10 @@
   "scenario": "expired",
   "initial": {
    "run": {
-    "id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
+    "id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
     "name": "expired",
     "status": "queued",
-    "created_at": "2026-12-22T12:06:21.149231+00:00",
+    "created_at": "2026-12-22T12:40:13.019963+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -1940,8 +1940,8 @@
    },
    "steps": [
     {
-     "id": "99ae72d9-4e4e-4fef-ab42-f20beee1b752",
-     "run_id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
+     "id": "860dbc0b-b1df-413d-adab-41ce723a6c5a",
+     "run_id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
      "index": 0,
      "kind": "llm",
      "name": "plan",
@@ -1956,12 +1956,12 @@
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "44f01c79-0abd-45ee-ba12-2d25b063ec2f:0",
+     "idempotency_key": "4388456c-7bb6-4ef3-bd7a-031603b34f66:0",
      "approval": null
     },
     {
-     "id": "541dd003-d87b-4fc0-9526-82be8bc73edc",
-     "run_id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
+     "id": "820d2e48-8e8e-4a81-8548-dfeaabaca990",
+     "run_id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -1976,7 +1976,7 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "44f01c79-0abd-45ee-ba12-2d25b063ec2f:1",
+     "idempotency_key": "4388456c-7bb6-4ef3-bd7a-031603b34f66:1",
      "approval": {
       "risk": "high",
       "reason": null,
@@ -1989,8 +1989,8 @@
      }
     },
     {
-     "id": "4efae164-0b1c-446b-8f75-01142e161192",
-     "run_id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
+     "id": "b9a33439-187d-4276-ac79-93cb0f831328",
+     "run_id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -2003,7 +2003,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "44f01c79-0abd-45ee-ba12-2d25b063ec2f:2",
+     "idempotency_key": "4388456c-7bb6-4ef3-bd7a-031603b34f66:2",
      "approval": null
     }
    ]
@@ -2011,28 +2011,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
+    "run_id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T12:06:21.149975+00:00",
+    "at": "2026-12-22T12:40:13.021400+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
+    "run_id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T12:06:21.150818+00:00",
+    "at": "2026-12-22T12:40:13.026311+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
-    "step_id": "99ae72d9-4e4e-4fef-ab42-f20beee1b752",
+    "run_id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
+    "step_id": "860dbc0b-b1df-413d-adab-41ce723a6c5a",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.151590+00:00",
+    "at": "2026-12-22T12:40:13.027519+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -2040,10 +2040,10 @@
    },
    {
     "seq": 4,
-    "run_id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
-    "step_id": "99ae72d9-4e4e-4fef-ab42-f20beee1b752",
+    "run_id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
+    "step_id": "860dbc0b-b1df-413d-adab-41ce723a6c5a",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.152151+00:00",
+    "at": "2026-12-22T12:40:13.028393+00:00",
     "data": {
      "cost": 2.0,
      "cost_used": 2.0
@@ -2051,10 +2051,10 @@
    },
    {
     "seq": 5,
-    "run_id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
-    "step_id": "541dd003-d87b-4fc0-9526-82be8bc73edc",
+    "run_id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
+    "step_id": "820d2e48-8e8e-4a81-8548-dfeaabaca990",
     "type": "approval_requested",
-    "at": "2026-12-22T12:06:21.153247+00:00",
+    "at": "2026-12-22T12:40:13.029966+00:00",
     "data": {
      "approval": {
       "risk": "high",
@@ -2063,17 +2063,17 @@
       "decision": null,
       "decided_at": null,
       "decided_by": null,
-      "expires_at": "2026-12-22T12:16:21.152742+00:00",
-      "requested_at": "2026-12-22T12:06:21.152742+00:00"
+      "expires_at": "2026-12-22T12:50:13.029261+00:00",
+      "requested_at": "2026-12-22T12:40:13.029261+00:00"
      }
     }
    },
    {
     "seq": 6,
-    "run_id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
-    "step_id": "541dd003-d87b-4fc0-9526-82be8bc73edc",
+    "run_id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
+    "step_id": "820d2e48-8e8e-4a81-8548-dfeaabaca990",
     "type": "approval_resolved",
-    "at": "2026-12-22T12:06:21.154708+00:00",
+    "at": "2026-12-22T12:40:13.032386+00:00",
     "data": {
      "reason": null,
      "decision": "expired",
@@ -2082,10 +2082,10 @@
    },
    {
     "seq": 7,
-    "run_id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
+    "run_id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T12:06:21.155192+00:00",
+    "at": "2026-12-22T12:40:13.033250+00:00",
     "data": {
      "error": {
       "code": "approval_expired",
@@ -2097,12 +2097,12 @@
   ],
   "final": {
    "run": {
-    "id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
+    "id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
     "name": "expired",
     "status": "failed",
-    "created_at": "2026-12-22T12:06:21.149231+00:00",
-    "started_at": "2026-12-22T12:06:21.150625+00:00",
-    "finished_at": "2026-12-22T12:06:21.154837+00:00",
+    "created_at": "2026-12-22T12:40:13.019963+00:00",
+    "started_at": "2026-12-22T12:40:13.025932+00:00",
+    "finished_at": "2026-12-22T12:40:13.032588+00:00",
     "worker_id": null,
     "attempt": 1,
     "cost_used": 2.0,
@@ -2115,16 +2115,16 @@
    },
    "steps": [
     {
-     "id": "99ae72d9-4e4e-4fef-ab42-f20beee1b752",
-     "run_id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
+     "id": "860dbc0b-b1df-413d-adab-41ce723a6c5a",
+     "run_id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
      "index": 0,
      "kind": "llm",
      "name": "plan",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.151251+00:00",
-     "finished_at": "2026-12-22T12:06:21.151906+00:00",
+     "started_at": "2026-12-22T12:40:13.026943+00:00",
+     "finished_at": "2026-12-22T12:40:13.028003+00:00",
      "input": {
       "goal": "tidy up"
      },
@@ -2133,12 +2133,12 @@
      },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "44f01c79-0abd-45ee-ba12-2d25b063ec2f:0",
+     "idempotency_key": "4388456c-7bb6-4ef3-bd7a-031603b34f66:0",
      "approval": null
     },
     {
-     "id": "541dd003-d87b-4fc0-9526-82be8bc73edc",
-     "run_id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
+     "id": "820d2e48-8e8e-4a81-8548-dfeaabaca990",
+     "run_id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -2153,21 +2153,21 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "44f01c79-0abd-45ee-ba12-2d25b063ec2f:1",
+     "idempotency_key": "4388456c-7bb6-4ef3-bd7a-031603b34f66:1",
      "approval": {
       "risk": "high",
       "reason": null,
       "summary": "Delete /tmp/old",
       "decision": "expired",
-      "decided_at": "2026-12-22T12:06:21.154489+00:00",
+      "decided_at": "2026-12-22T12:40:13.03196+00:00",
       "decided_by": null,
       "expires_at": "2000-01-01T00:00:00+00:00",
-      "requested_at": "2026-12-22T12:06:21.152742+00:00"
+      "requested_at": "2026-12-22T12:40:13.029261+00:00"
      }
     },
     {
-     "id": "4efae164-0b1c-446b-8f75-01142e161192",
-     "run_id": "44f01c79-0abd-45ee-ba12-2d25b063ec2f",
+     "id": "b9a33439-187d-4276-ac79-93cb0f831328",
+     "run_id": "4388456c-7bb6-4ef3-bd7a-031603b34f66",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -2180,7 +2180,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "44f01c79-0abd-45ee-ba12-2d25b063ec2f:2",
+     "idempotency_key": "4388456c-7bb6-4ef3-bd7a-031603b34f66:2",
      "approval": null
     }
    ]
@@ -2190,10 +2190,10 @@
   "scenario": "budget_exceeded",
   "initial": {
    "run": {
-    "id": "2520a930-a5d9-426a-9986-6fd85c2f120d",
+    "id": "e37ae5f5-878f-4185-a867-27b2a4fac7b6",
     "name": "budget exceeded",
     "status": "queued",
-    "created_at": "2026-12-22T12:06:21.156328+00:00",
+    "created_at": "2026-12-22T12:40:13.034379+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -2205,8 +2205,8 @@
    },
    "steps": [
     {
-     "id": "aa23b39e-3c46-49ec-b01d-7cc2192cc085",
-     "run_id": "2520a930-a5d9-426a-9986-6fd85c2f120d",
+     "id": "ff44cc63-5951-45e0-8b96-b64c55a21c18",
+     "run_id": "e37ae5f5-878f-4185-a867-27b2a4fac7b6",
      "index": 0,
      "kind": "llm",
      "name": "plan",
@@ -2221,12 +2221,12 @@
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "2520a930-a5d9-426a-9986-6fd85c2f120d:0",
+     "idempotency_key": "e37ae5f5-878f-4185-a867-27b2a4fac7b6:0",
      "approval": null
     },
     {
-     "id": "9dd7e8e2-9448-45d7-b536-2eecb907c7fc",
-     "run_id": "2520a930-a5d9-426a-9986-6fd85c2f120d",
+     "id": "418b050b-0a0f-4603-a81a-9014ecba08ee",
+     "run_id": "e37ae5f5-878f-4185-a867-27b2a4fac7b6",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -2241,12 +2241,12 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "2520a930-a5d9-426a-9986-6fd85c2f120d:1",
+     "idempotency_key": "e37ae5f5-878f-4185-a867-27b2a4fac7b6:1",
      "approval": null
     },
     {
-     "id": "1c8bdd60-47e5-471c-affe-dfed9aa713c2",
-     "run_id": "2520a930-a5d9-426a-9986-6fd85c2f120d",
+     "id": "b97e9533-f809-4aca-af00-c5a4cde36ac4",
+     "run_id": "e37ae5f5-878f-4185-a867-27b2a4fac7b6",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -2259,7 +2259,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "2520a930-a5d9-426a-9986-6fd85c2f120d:2",
+     "idempotency_key": "e37ae5f5-878f-4185-a867-27b2a4fac7b6:2",
      "approval": null
     }
    ]
@@ -2267,28 +2267,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "2520a930-a5d9-426a-9986-6fd85c2f120d",
+    "run_id": "e37ae5f5-878f-4185-a867-27b2a4fac7b6",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T12:06:21.157075+00:00",
+    "at": "2026-12-22T12:40:13.035313+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "2520a930-a5d9-426a-9986-6fd85c2f120d",
+    "run_id": "e37ae5f5-878f-4185-a867-27b2a4fac7b6",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T12:06:21.157936+00:00",
+    "at": "2026-12-22T12:40:13.036536+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "2520a930-a5d9-426a-9986-6fd85c2f120d",
-    "step_id": "aa23b39e-3c46-49ec-b01d-7cc2192cc085",
+    "run_id": "e37ae5f5-878f-4185-a867-27b2a4fac7b6",
+    "step_id": "ff44cc63-5951-45e0-8b96-b64c55a21c18",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.158680+00:00",
+    "at": "2026-12-22T12:40:13.037797+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -2296,10 +2296,10 @@
    },
    {
     "seq": 4,
-    "run_id": "2520a930-a5d9-426a-9986-6fd85c2f120d",
-    "step_id": "aa23b39e-3c46-49ec-b01d-7cc2192cc085",
+    "run_id": "e37ae5f5-878f-4185-a867-27b2a4fac7b6",
+    "step_id": "ff44cc63-5951-45e0-8b96-b64c55a21c18",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.159216+00:00",
+    "at": "2026-12-22T12:40:13.038728+00:00",
     "data": {
      "cost": 2.0,
      "cost_used": 2.0
@@ -2307,10 +2307,10 @@
    },
    {
     "seq": 5,
-    "run_id": "2520a930-a5d9-426a-9986-6fd85c2f120d",
+    "run_id": "e37ae5f5-878f-4185-a867-27b2a4fac7b6",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T12:06:21.159986+00:00",
+    "at": "2026-12-22T12:40:13.040065+00:00",
     "data": {
      "error": {
       "code": "budget_exceeded",
@@ -2322,12 +2322,12 @@
   ],
   "final": {
    "run": {
-    "id": "2520a930-a5d9-426a-9986-6fd85c2f120d",
+    "id": "e37ae5f5-878f-4185-a867-27b2a4fac7b6",
     "name": "budget exceeded",
     "status": "failed",
-    "created_at": "2026-12-22T12:06:21.156328+00:00",
-    "started_at": "2026-12-22T12:06:21.157729+00:00",
-    "finished_at": "2026-12-22T12:06:21.159669+00:00",
+    "created_at": "2026-12-22T12:40:13.034379+00:00",
+    "started_at": "2026-12-22T12:40:13.036183+00:00",
+    "finished_at": "2026-12-22T12:40:13.039581+00:00",
     "worker_id": null,
     "attempt": 1,
     "cost_used": 2.0,
@@ -2340,16 +2340,16 @@
    },
    "steps": [
     {
-     "id": "aa23b39e-3c46-49ec-b01d-7cc2192cc085",
-     "run_id": "2520a930-a5d9-426a-9986-6fd85c2f120d",
+     "id": "ff44cc63-5951-45e0-8b96-b64c55a21c18",
+     "run_id": "e37ae5f5-878f-4185-a867-27b2a4fac7b6",
      "index": 0,
      "kind": "llm",
      "name": "plan",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.158383+00:00",
-     "finished_at": "2026-12-22T12:06:21.159000+00:00",
+     "started_at": "2026-12-22T12:40:13.037342+00:00",
+     "finished_at": "2026-12-22T12:40:13.038428+00:00",
      "input": {
       "goal": "tidy up"
      },
@@ -2358,12 +2358,12 @@
      },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "2520a930-a5d9-426a-9986-6fd85c2f120d:0",
+     "idempotency_key": "e37ae5f5-878f-4185-a867-27b2a4fac7b6:0",
      "approval": null
     },
     {
-     "id": "9dd7e8e2-9448-45d7-b536-2eecb907c7fc",
-     "run_id": "2520a930-a5d9-426a-9986-6fd85c2f120d",
+     "id": "418b050b-0a0f-4603-a81a-9014ecba08ee",
+     "run_id": "e37ae5f5-878f-4185-a867-27b2a4fac7b6",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -2378,12 +2378,12 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "2520a930-a5d9-426a-9986-6fd85c2f120d:1",
+     "idempotency_key": "e37ae5f5-878f-4185-a867-27b2a4fac7b6:1",
      "approval": null
     },
     {
-     "id": "1c8bdd60-47e5-471c-affe-dfed9aa713c2",
-     "run_id": "2520a930-a5d9-426a-9986-6fd85c2f120d",
+     "id": "b97e9533-f809-4aca-af00-c5a4cde36ac4",
+     "run_id": "e37ae5f5-878f-4185-a867-27b2a4fac7b6",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -2396,7 +2396,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "2520a930-a5d9-426a-9986-6fd85c2f120d:2",
+     "idempotency_key": "e37ae5f5-878f-4185-a867-27b2a4fac7b6:2",
      "approval": null
     }
    ]
@@ -2406,10 +2406,10 @@
   "scenario": "worker_crash_limit",
   "initial": {
    "run": {
-    "id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "name": "worker crash limit",
     "status": "queued",
-    "created_at": "2026-12-22T12:06:21.160565+00:00",
+    "created_at": "2026-12-22T12:40:13.041282+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -2421,8 +2421,8 @@
    },
    "steps": [
     {
-     "id": "585c6c12-d264-4098-801a-c4d8bfa69196",
-     "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+     "id": "11ebe6cf-3c74-4427-8ac1-b97bfd01e754",
+     "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
      "index": 0,
      "kind": "llm",
      "name": "plan",
@@ -2437,12 +2437,12 @@
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "2fd2510f-f231-40ba-9eea-31cc36e77f36:0",
+     "idempotency_key": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0:0",
      "approval": null
     },
     {
-     "id": "4368380e-b18d-49d3-abe4-cac9bf879081",
-     "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+     "id": "5068cbe9-3d58-4678-916a-7b5a4ac02e1a",
+     "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -2457,12 +2457,12 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "2fd2510f-f231-40ba-9eea-31cc36e77f36:1",
+     "idempotency_key": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0:1",
      "approval": null
     },
     {
-     "id": "f63cfc8c-60b3-4c8d-9173-c7b077d6452d",
-     "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+     "id": "17c2c9d5-a9cc-4724-9b47-b215ddca0930",
+     "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -2475,7 +2475,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "2fd2510f-f231-40ba-9eea-31cc36e77f36:2",
+     "idempotency_key": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0:2",
      "approval": null
     }
    ]
@@ -2483,28 +2483,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T12:06:21.161297+00:00",
+    "at": "2026-12-22T12:40:13.042172+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T12:06:21.162368+00:00",
+    "at": "2026-12-22T12:40:13.043272+00:00",
     "data": {
      "worker_id": "worker-0"
     }
    },
    {
     "seq": 3,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
-    "step_id": "585c6c12-d264-4098-801a-c4d8bfa69196",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
+    "step_id": "11ebe6cf-3c74-4427-8ac1-b97bfd01e754",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.163111+00:00",
+    "at": "2026-12-22T12:40:13.044435+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-0"
@@ -2512,20 +2512,20 @@
    },
    {
     "seq": 4,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "step_id": null,
     "type": "worker_lost",
-    "at": "2026-12-22T12:06:21.163854+00:00",
+    "at": "2026-12-22T12:40:13.045761+00:00",
     "data": {
      "worker_id": "worker-0"
     }
    },
    {
     "seq": 5,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T12:06:21.164369+00:00",
+    "at": "2026-12-22T12:40:13.046605+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-1",
@@ -2534,10 +2534,10 @@
    },
    {
     "seq": 6,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
-    "step_id": "585c6c12-d264-4098-801a-c4d8bfa69196",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
+    "step_id": "11ebe6cf-3c74-4427-8ac1-b97bfd01e754",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.165156+00:00",
+    "at": "2026-12-22T12:40:13.047782+00:00",
     "data": {
      "attempt": 2,
      "worker_id": "worker-1"
@@ -2545,20 +2545,20 @@
    },
    {
     "seq": 7,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "step_id": null,
     "type": "worker_lost",
-    "at": "2026-12-22T12:06:21.165882+00:00",
+    "at": "2026-12-22T12:40:13.049249+00:00",
     "data": {
      "worker_id": "worker-1"
     }
    },
    {
     "seq": 8,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T12:06:21.166370+00:00",
+    "at": "2026-12-22T12:40:13.049995+00:00",
     "data": {
      "attempt": 3,
      "worker_id": "worker-2",
@@ -2567,10 +2567,10 @@
    },
    {
     "seq": 9,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
-    "step_id": "585c6c12-d264-4098-801a-c4d8bfa69196",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
+    "step_id": "11ebe6cf-3c74-4427-8ac1-b97bfd01e754",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.167105+00:00",
+    "at": "2026-12-22T12:40:13.051227+00:00",
     "data": {
      "attempt": 3,
      "worker_id": "worker-2"
@@ -2578,20 +2578,20 @@
    },
    {
     "seq": 10,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "step_id": null,
     "type": "worker_lost",
-    "at": "2026-12-22T12:06:21.167817+00:00",
+    "at": "2026-12-22T12:40:13.052456+00:00",
     "data": {
      "worker_id": "worker-2"
     }
    },
    {
     "seq": 11,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T12:06:21.168312+00:00",
+    "at": "2026-12-22T12:40:13.053311+00:00",
     "data": {
      "attempt": 4,
      "worker_id": "worker-3",
@@ -2600,10 +2600,10 @@
    },
    {
     "seq": 12,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
-    "step_id": "585c6c12-d264-4098-801a-c4d8bfa69196",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
+    "step_id": "11ebe6cf-3c74-4427-8ac1-b97bfd01e754",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.169141+00:00",
+    "at": "2026-12-22T12:40:13.054538+00:00",
     "data": {
      "attempt": 4,
      "worker_id": "worker-3"
@@ -2611,20 +2611,20 @@
    },
    {
     "seq": 13,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "step_id": null,
     "type": "worker_lost",
-    "at": "2026-12-22T12:06:21.169937+00:00",
+    "at": "2026-12-22T12:40:13.055721+00:00",
     "data": {
      "worker_id": "worker-3"
     }
    },
    {
     "seq": 14,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T12:06:21.170456+00:00",
+    "at": "2026-12-22T12:40:13.056490+00:00",
     "data": {
      "attempt": 5,
      "worker_id": "worker-4",
@@ -2633,10 +2633,10 @@
    },
    {
     "seq": 15,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
-    "step_id": "585c6c12-d264-4098-801a-c4d8bfa69196",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
+    "step_id": "11ebe6cf-3c74-4427-8ac1-b97bfd01e754",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.171193+00:00",
+    "at": "2026-12-22T12:40:13.057705+00:00",
     "data": {
      "attempt": 5,
      "worker_id": "worker-4"
@@ -2644,20 +2644,20 @@
    },
    {
     "seq": 16,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "step_id": null,
     "type": "worker_lost",
-    "at": "2026-12-22T12:06:21.172104+00:00",
+    "at": "2026-12-22T12:40:13.061274+00:00",
     "data": {
      "worker_id": "worker-4"
     }
    },
    {
     "seq": 17,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "step_id": null,
     "type": "run_resumed",
-    "at": "2026-12-22T12:06:21.172585+00:00",
+    "at": "2026-12-22T12:40:13.061743+00:00",
     "data": {
      "attempt": 6,
      "worker_id": "worker-5",
@@ -2666,10 +2666,10 @@
    },
    {
     "seq": 18,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
-    "step_id": "585c6c12-d264-4098-801a-c4d8bfa69196",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
+    "step_id": "11ebe6cf-3c74-4427-8ac1-b97bfd01e754",
     "type": "step_failed",
-    "at": "2026-12-22T12:06:21.173333+00:00",
+    "at": "2026-12-22T12:40:13.062621+00:00",
     "data": {
      "error": {
       "code": "worker_crash_limit",
@@ -2680,10 +2680,10 @@
    },
    {
     "seq": 19,
-    "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T12:06:21.173960+00:00",
+    "at": "2026-12-22T12:40:13.064017+00:00",
     "data": {
      "error": {
       "code": "worker_crash_limit",
@@ -2695,12 +2695,12 @@
   ],
   "final": {
    "run": {
-    "id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+    "id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
     "name": "worker crash limit",
     "status": "failed",
-    "created_at": "2026-12-22T12:06:21.160565+00:00",
-    "started_at": "2026-12-22T12:06:21.162180+00:00",
-    "finished_at": "2026-12-22T12:06:21.173458+00:00",
+    "created_at": "2026-12-22T12:40:13.041282+00:00",
+    "started_at": "2026-12-22T12:40:13.042946+00:00",
+    "finished_at": "2026-12-22T12:40:13.062750+00:00",
     "worker_id": null,
     "attempt": 6,
     "cost_used": 10.0,
@@ -2713,16 +2713,16 @@
    },
    "steps": [
     {
-     "id": "585c6c12-d264-4098-801a-c4d8bfa69196",
-     "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+     "id": "11ebe6cf-3c74-4427-8ac1-b97bfd01e754",
+     "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
      "index": 0,
      "kind": "llm",
      "name": "plan",
      "status": "failed",
      "attempt": 5,
      "worker_id": "worker-4",
-     "started_at": "2026-12-22T12:06:21.162787+00:00",
-     "finished_at": "2026-12-22T12:06:21.173132+00:00",
+     "started_at": "2026-12-22T12:40:13.043934+00:00",
+     "finished_at": "2026-12-22T12:40:13.062427+00:00",
      "input": {
       "goal": "tidy up"
      },
@@ -2732,12 +2732,12 @@
       "message": "5 workers in a row were lost while running plan"
      },
      "cost": 2.0,
-     "idempotency_key": "2fd2510f-f231-40ba-9eea-31cc36e77f36:0",
+     "idempotency_key": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0:0",
      "approval": null
     },
     {
-     "id": "4368380e-b18d-49d3-abe4-cac9bf879081",
-     "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+     "id": "5068cbe9-3d58-4678-916a-7b5a4ac02e1a",
+     "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -2752,12 +2752,12 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "2fd2510f-f231-40ba-9eea-31cc36e77f36:1",
+     "idempotency_key": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0:1",
      "approval": null
     },
     {
-     "id": "f63cfc8c-60b3-4c8d-9173-c7b077d6452d",
-     "run_id": "2fd2510f-f231-40ba-9eea-31cc36e77f36",
+     "id": "17c2c9d5-a9cc-4724-9b47-b215ddca0930",
+     "run_id": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -2770,7 +2770,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "2fd2510f-f231-40ba-9eea-31cc36e77f36:2",
+     "idempotency_key": "d6b04b9d-6dc8-4d9b-959a-37d26bfc17d0:2",
      "approval": null
     }
    ]
@@ -2780,10 +2780,10 @@
   "scenario": "cancelled",
   "initial": {
    "run": {
-    "id": "6fa884f6-1093-4b0d-8793-fefd93a480d2",
+    "id": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be",
     "name": "cancelled",
     "status": "queued",
-    "created_at": "2026-12-22T12:06:21.174979+00:00",
+    "created_at": "2026-12-22T12:40:13.065454+00:00",
     "started_at": null,
     "finished_at": null,
     "worker_id": null,
@@ -2795,8 +2795,8 @@
    },
    "steps": [
     {
-     "id": "a531e8a8-4cda-45a4-91dd-c913e2ebc0c8",
-     "run_id": "6fa884f6-1093-4b0d-8793-fefd93a480d2",
+     "id": "45209fae-5cca-450f-af1d-eec56950cf8d",
+     "run_id": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be",
      "index": 0,
      "kind": "llm",
      "name": "plan",
@@ -2811,12 +2811,12 @@
      "output": null,
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "6fa884f6-1093-4b0d-8793-fefd93a480d2:0",
+     "idempotency_key": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be:0",
      "approval": null
     },
     {
-     "id": "b57b0682-fe95-4d32-a8af-238dee46b2f0",
-     "run_id": "6fa884f6-1093-4b0d-8793-fefd93a480d2",
+     "id": "0ea67518-33b0-4b51-beea-a5a78038620e",
+     "run_id": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -2831,12 +2831,12 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "6fa884f6-1093-4b0d-8793-fefd93a480d2:1",
+     "idempotency_key": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be:1",
      "approval": null
     },
     {
-     "id": "56fe7828-200b-42c8-84f5-bb541286eb80",
-     "run_id": "6fa884f6-1093-4b0d-8793-fefd93a480d2",
+     "id": "82e03bc6-216e-4d8d-99f4-90af9a98308e",
+     "run_id": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -2849,7 +2849,7 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "6fa884f6-1093-4b0d-8793-fefd93a480d2:2",
+     "idempotency_key": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be:2",
      "approval": null
     }
    ]
@@ -2857,28 +2857,28 @@
   "events": [
    {
     "seq": 1,
-    "run_id": "6fa884f6-1093-4b0d-8793-fefd93a480d2",
+    "run_id": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be",
     "step_id": null,
     "type": "run_queued",
-    "at": "2026-12-22T12:06:21.175830+00:00",
+    "at": "2026-12-22T12:40:13.066266+00:00",
     "data": {}
    },
    {
     "seq": 2,
-    "run_id": "6fa884f6-1093-4b0d-8793-fefd93a480d2",
+    "run_id": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be",
     "step_id": null,
     "type": "run_started",
-    "at": "2026-12-22T12:06:21.176641+00:00",
+    "at": "2026-12-22T12:40:13.067083+00:00",
     "data": {
      "worker_id": "worker-a"
     }
    },
    {
     "seq": 3,
-    "run_id": "6fa884f6-1093-4b0d-8793-fefd93a480d2",
-    "step_id": "a531e8a8-4cda-45a4-91dd-c913e2ebc0c8",
+    "run_id": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be",
+    "step_id": "45209fae-5cca-450f-af1d-eec56950cf8d",
     "type": "step_started",
-    "at": "2026-12-22T12:06:21.177472+00:00",
+    "at": "2026-12-22T12:40:13.067912+00:00",
     "data": {
      "attempt": 1,
      "worker_id": "worker-a"
@@ -2886,10 +2886,10 @@
    },
    {
     "seq": 4,
-    "run_id": "6fa884f6-1093-4b0d-8793-fefd93a480d2",
-    "step_id": "a531e8a8-4cda-45a4-91dd-c913e2ebc0c8",
+    "run_id": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be",
+    "step_id": "45209fae-5cca-450f-af1d-eec56950cf8d",
     "type": "step_succeeded",
-    "at": "2026-12-22T12:06:21.178144+00:00",
+    "at": "2026-12-22T12:40:13.068585+00:00",
     "data": {
      "cost": 2.0,
      "cost_used": 2.0
@@ -2897,10 +2897,10 @@
    },
    {
     "seq": 5,
-    "run_id": "6fa884f6-1093-4b0d-8793-fefd93a480d2",
+    "run_id": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be",
     "step_id": null,
     "type": "run_finished",
-    "at": "2026-12-22T12:06:21.179452+00:00",
+    "at": "2026-12-22T12:40:13.070232+00:00",
     "data": {
      "error": null,
      "status": "cancelled"
@@ -2909,12 +2909,12 @@
   ],
   "final": {
    "run": {
-    "id": "6fa884f6-1093-4b0d-8793-fefd93a480d2",
+    "id": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be",
     "name": "cancelled",
     "status": "cancelled",
-    "created_at": "2026-12-22T12:06:21.174979+00:00",
-    "started_at": "2026-12-22T12:06:21.176450+00:00",
-    "finished_at": "2026-12-22T12:06:21.179121+00:00",
+    "created_at": "2026-12-22T12:40:13.065454+00:00",
+    "started_at": "2026-12-22T12:40:13.066896+00:00",
+    "finished_at": "2026-12-22T12:40:13.069838+00:00",
     "worker_id": null,
     "attempt": 1,
     "cost_used": 2.0,
@@ -2924,16 +2924,16 @@
    },
    "steps": [
     {
-     "id": "a531e8a8-4cda-45a4-91dd-c913e2ebc0c8",
-     "run_id": "6fa884f6-1093-4b0d-8793-fefd93a480d2",
+     "id": "45209fae-5cca-450f-af1d-eec56950cf8d",
+     "run_id": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be",
      "index": 0,
      "kind": "llm",
      "name": "plan",
      "status": "succeeded",
      "attempt": 1,
      "worker_id": "worker-a",
-     "started_at": "2026-12-22T12:06:21.177136+00:00",
-     "finished_at": "2026-12-22T12:06:21.177904+00:00",
+     "started_at": "2026-12-22T12:40:13.067595+00:00",
+     "finished_at": "2026-12-22T12:40:13.068388+00:00",
      "input": {
       "goal": "tidy up"
      },
@@ -2942,12 +2942,12 @@
      },
      "error": null,
      "cost": 2.0,
-     "idempotency_key": "6fa884f6-1093-4b0d-8793-fefd93a480d2:0",
+     "idempotency_key": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be:0",
      "approval": null
     },
     {
-     "id": "b57b0682-fe95-4d32-a8af-238dee46b2f0",
-     "run_id": "6fa884f6-1093-4b0d-8793-fefd93a480d2",
+     "id": "0ea67518-33b0-4b51-beea-a5a78038620e",
+     "run_id": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be",
      "index": 1,
      "kind": "tool",
      "name": "delete_files",
@@ -2962,12 +2962,12 @@
      "output": null,
      "error": null,
      "cost": 1.0,
-     "idempotency_key": "6fa884f6-1093-4b0d-8793-fefd93a480d2:1",
+     "idempotency_key": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be:1",
      "approval": null
     },
     {
-     "id": "56fe7828-200b-42c8-84f5-bb541286eb80",
-     "run_id": "6fa884f6-1093-4b0d-8793-fefd93a480d2",
+     "id": "82e03bc6-216e-4d8d-99f4-90af9a98308e",
+     "run_id": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be",
      "index": 2,
      "kind": "code",
      "name": "report",
@@ -2980,7 +2980,672 @@
      "output": null,
      "error": null,
      "cost": 0.5,
-     "idempotency_key": "6fa884f6-1093-4b0d-8793-fefd93a480d2:2",
+     "idempotency_key": "ccfd8626-5a6b-4e01-ad3d-7b472ed967be:2",
+     "approval": null
+    }
+   ]
+  }
+ },
+ {
+  "scenario": "scripted_agent_writes_a_report",
+  "initial": {
+   "run": {
+    "id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "name": "scripted agent writes a report",
+    "status": "queued",
+    "created_at": "2026-12-22T12:40:13.070905+00:00",
+    "started_at": null,
+    "finished_at": null,
+    "worker_id": null,
+    "attempt": 0,
+    "cost_used": 0.0,
+    "cost_limit": 10.0,
+    "last_seq": 1,
+    "error": null
+   },
+   "steps": [
+    {
+     "id": "9a36a973-d152-490e-aa54-8eeab54081d6",
+     "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+     "index": 0,
+     "kind": "llm",
+     "name": "agent",
+     "status": "pending",
+     "attempt": 0,
+     "worker_id": null,
+     "started_at": null,
+     "finished_at": null,
+     "input": {
+      "goal": "Add up sales.csv by region and save the result as report.md."
+     },
+     "output": null,
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:0",
+     "approval": null
+    }
+   ]
+  },
+  "events": [
+   {
+    "seq": 1,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": null,
+    "type": "run_queued",
+    "at": "2026-12-22T12:40:13.071454+00:00",
+    "data": {}
+   },
+   {
+    "seq": 2,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": null,
+    "type": "run_started",
+    "at": "2026-12-22T12:40:13.072842+00:00",
+    "data": {
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 3,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "9a36a973-d152-490e-aa54-8eeab54081d6",
+    "type": "step_started",
+    "at": "2026-12-22T12:40:13.073696+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 4,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "9a36a973-d152-490e-aa54-8eeab54081d6",
+    "type": "step_succeeded",
+    "at": "2026-12-22T12:40:13.074786+00:00",
+    "data": {
+     "cost": 1.0,
+     "cost_used": 1.0
+    }
+   },
+   {
+    "seq": 5,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "9a36a973-d152-490e-aa54-8eeab54081d6",
+    "type": "steps_added",
+    "at": "2026-12-22T12:40:13.075734+00:00",
+    "data": {
+     "steps": [
+      {
+       "id": "c05d23af-04e0-4b46-b88e-b0f1a0c3e3f5",
+       "cost": 0.0,
+       "kind": "tool",
+       "name": "read_file",
+       "error": null,
+       "index": 1,
+       "input": {
+        "name": "sales.csv"
+       },
+       "output": null,
+       "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+       "status": "pending",
+       "attempt": 0,
+       "approval": null,
+       "worker_id": null,
+       "started_at": null,
+       "finished_at": null,
+       "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:1"
+      },
+      {
+       "id": "a17f8d7f-e295-47d7-af83-175b98978e04",
+       "cost": 1.0,
+       "kind": "llm",
+       "name": "agent",
+       "error": null,
+       "index": 2,
+       "input": {
+        "goal": "Add up sales.csv by region and save the result as report.md."
+       },
+       "output": null,
+       "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+       "status": "pending",
+       "attempt": 0,
+       "approval": null,
+       "worker_id": null,
+       "started_at": null,
+       "finished_at": null,
+       "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:2"
+      }
+     ]
+    }
+   },
+   {
+    "seq": 6,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "c05d23af-04e0-4b46-b88e-b0f1a0c3e3f5",
+    "type": "step_started",
+    "at": "2026-12-22T12:40:13.076588+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 7,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "c05d23af-04e0-4b46-b88e-b0f1a0c3e3f5",
+    "type": "step_succeeded",
+    "at": "2026-12-22T12:40:13.077414+00:00",
+    "data": {
+     "cost": 0.0,
+     "cost_used": 1.0
+    }
+   },
+   {
+    "seq": 8,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "a17f8d7f-e295-47d7-af83-175b98978e04",
+    "type": "step_started",
+    "at": "2026-12-22T12:40:13.078270+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 9,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "a17f8d7f-e295-47d7-af83-175b98978e04",
+    "type": "step_succeeded",
+    "at": "2026-12-22T12:40:13.079222+00:00",
+    "data": {
+     "cost": 1.0,
+     "cost_used": 2.0
+    }
+   },
+   {
+    "seq": 10,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "a17f8d7f-e295-47d7-af83-175b98978e04",
+    "type": "steps_added",
+    "at": "2026-12-22T12:40:13.079953+00:00",
+    "data": {
+     "steps": [
+      {
+       "id": "3c79cea5-a498-4a7d-93ed-ed98913bbaaa",
+       "cost": 0.0,
+       "kind": "code",
+       "name": "run_python",
+       "error": null,
+       "index": 3,
+       "input": {
+        "code": "def main(files):\n    totals = {}\n    for line in files[\"sales.csv\"].splitlines()[1:]:\n        region, amount = line.split(\",\")\n        totals[region] = totals.get(region, 0) + int(amount)\n    return totals\n"
+       },
+       "output": null,
+       "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+       "status": "pending",
+       "attempt": 0,
+       "approval": null,
+       "worker_id": null,
+       "started_at": null,
+       "finished_at": null,
+       "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:3"
+      },
+      {
+       "id": "ddc21dcb-b2ce-4ce3-859a-a29213e4153c",
+       "cost": 1.0,
+       "kind": "llm",
+       "name": "agent",
+       "error": null,
+       "index": 4,
+       "input": {
+        "goal": "Add up sales.csv by region and save the result as report.md."
+       },
+       "output": null,
+       "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+       "status": "pending",
+       "attempt": 0,
+       "approval": null,
+       "worker_id": null,
+       "started_at": null,
+       "finished_at": null,
+       "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:4"
+      }
+     ]
+    }
+   },
+   {
+    "seq": 11,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "3c79cea5-a498-4a7d-93ed-ed98913bbaaa",
+    "type": "step_started",
+    "at": "2026-12-22T12:40:13.080659+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 12,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": null,
+    "type": "worker_lost",
+    "at": "2026-12-22T12:40:13.081472+00:00",
+    "data": {
+     "worker_id": "worker-a"
+    }
+   },
+   {
+    "seq": 13,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": null,
+    "type": "run_resumed",
+    "at": "2026-12-22T12:40:13.085388+00:00",
+    "data": {
+     "attempt": 2,
+     "worker_id": "worker-b",
+     "from_index": 3
+    }
+   },
+   {
+    "seq": 14,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "3c79cea5-a498-4a7d-93ed-ed98913bbaaa",
+    "type": "step_started",
+    "at": "2026-12-22T12:40:13.086279+00:00",
+    "data": {
+     "attempt": 2,
+     "worker_id": "worker-b"
+    }
+   },
+   {
+    "seq": 15,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "3c79cea5-a498-4a7d-93ed-ed98913bbaaa",
+    "type": "step_succeeded",
+    "at": "2026-12-22T12:40:13.087187+00:00",
+    "data": {
+     "cost": 0.0,
+     "cost_used": 2.0
+    }
+   },
+   {
+    "seq": 16,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "ddc21dcb-b2ce-4ce3-859a-a29213e4153c",
+    "type": "step_started",
+    "at": "2026-12-22T12:40:13.087857+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-b"
+    }
+   },
+   {
+    "seq": 17,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "ddc21dcb-b2ce-4ce3-859a-a29213e4153c",
+    "type": "step_succeeded",
+    "at": "2026-12-22T12:40:13.088831+00:00",
+    "data": {
+     "cost": 1.0,
+     "cost_used": 3.0
+    }
+   },
+   {
+    "seq": 18,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "ddc21dcb-b2ce-4ce3-859a-a29213e4153c",
+    "type": "steps_added",
+    "at": "2026-12-22T12:40:13.089842+00:00",
+    "data": {
+     "steps": [
+      {
+       "id": "1c1c86c1-9c0f-46ee-bbc1-e317b8ec2a24",
+       "cost": 0.0,
+       "kind": "tool",
+       "name": "save_file",
+       "error": null,
+       "index": 5,
+       "input": {
+        "name": "report.md",
+        "text": "# Sales by region\n\n- north: 165\n- south: 80\n- west: 60\n"
+       },
+       "output": null,
+       "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+       "status": "pending",
+       "attempt": 0,
+       "approval": {
+        "risk": "medium",
+        "reason": null,
+        "summary": "Save a new file report.md",
+        "decision": null,
+        "decided_at": null,
+        "decided_by": null,
+        "expires_at": null,
+        "requested_at": null
+       },
+       "worker_id": null,
+       "started_at": null,
+       "finished_at": null,
+       "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:5"
+      },
+      {
+       "id": "a2aecf5f-82aa-4da5-80c1-30ef4b26ba3e",
+       "cost": 1.0,
+       "kind": "llm",
+       "name": "agent",
+       "error": null,
+       "index": 6,
+       "input": {
+        "goal": "Add up sales.csv by region and save the result as report.md."
+       },
+       "output": null,
+       "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+       "status": "pending",
+       "attempt": 0,
+       "approval": null,
+       "worker_id": null,
+       "started_at": null,
+       "finished_at": null,
+       "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:6"
+      }
+     ]
+    }
+   },
+   {
+    "seq": 19,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "1c1c86c1-9c0f-46ee-bbc1-e317b8ec2a24",
+    "type": "approval_requested",
+    "at": "2026-12-22T12:40:13.090914+00:00",
+    "data": {
+     "approval": {
+      "risk": "medium",
+      "reason": null,
+      "summary": "Save a new file report.md",
+      "decision": null,
+      "decided_at": null,
+      "decided_by": null,
+      "expires_at": "2026-12-23T12:40:13.090507+00:00",
+      "requested_at": "2026-12-22T12:40:13.090507+00:00"
+     }
+    }
+   },
+   {
+    "seq": 20,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "1c1c86c1-9c0f-46ee-bbc1-e317b8ec2a24",
+    "type": "approval_resolved",
+    "at": "2026-12-22T12:40:13.091936+00:00",
+    "data": {
+     "reason": "looks right",
+     "decision": "approve",
+     "decided_by": "ali"
+    }
+   },
+   {
+    "seq": 21,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": null,
+    "type": "run_resumed",
+    "at": "2026-12-22T12:40:13.092757+00:00",
+    "data": {
+     "attempt": 3,
+     "worker_id": "worker-b",
+     "from_index": 5
+    }
+   },
+   {
+    "seq": 22,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "1c1c86c1-9c0f-46ee-bbc1-e317b8ec2a24",
+    "type": "step_started",
+    "at": "2026-12-22T12:40:13.093558+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-b"
+    }
+   },
+   {
+    "seq": 23,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "1c1c86c1-9c0f-46ee-bbc1-e317b8ec2a24",
+    "type": "step_succeeded",
+    "at": "2026-12-22T12:40:13.094500+00:00",
+    "data": {
+     "cost": 0.0,
+     "cost_used": 3.0
+    }
+   },
+   {
+    "seq": 24,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "a2aecf5f-82aa-4da5-80c1-30ef4b26ba3e",
+    "type": "step_started",
+    "at": "2026-12-22T12:40:13.095274+00:00",
+    "data": {
+     "attempt": 1,
+     "worker_id": "worker-b"
+    }
+   },
+   {
+    "seq": 25,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": "a2aecf5f-82aa-4da5-80c1-30ef4b26ba3e",
+    "type": "step_succeeded",
+    "at": "2026-12-22T12:40:13.096225+00:00",
+    "data": {
+     "cost": 1.0,
+     "cost_used": 4.0
+    }
+   },
+   {
+    "seq": 26,
+    "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "step_id": null,
+    "type": "run_finished",
+    "at": "2026-12-22T12:40:13.097010+00:00",
+    "data": {
+     "error": null,
+     "status": "succeeded"
+    }
+   }
+  ],
+  "final": {
+   "run": {
+    "id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+    "name": "scripted agent writes a report",
+    "status": "succeeded",
+    "created_at": "2026-12-22T12:40:13.070905+00:00",
+    "started_at": "2026-12-22T12:40:13.072666+00:00",
+    "finished_at": "2026-12-22T12:40:13.096699+00:00",
+    "worker_id": null,
+    "attempt": 3,
+    "cost_used": 4.0,
+    "cost_limit": 10.0,
+    "last_seq": 26,
+    "error": null
+   },
+   "steps": [
+    {
+     "id": "9a36a973-d152-490e-aa54-8eeab54081d6",
+     "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+     "index": 0,
+     "kind": "llm",
+     "name": "agent",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-a",
+     "started_at": "2026-12-22T12:40:13.073423+00:00",
+     "finished_at": "2026-12-22T12:40:13.074593+00:00",
+     "input": {
+      "goal": "Add up sales.csv by region and save the result as report.md."
+     },
+     "output": {
+      "text": "I look at the data first.",
+      "tool": "read_file",
+      "arguments": {
+       "name": "sales.csv"
+      }
+     },
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:0",
+     "approval": null
+    },
+    {
+     "id": "c05d23af-04e0-4b46-b88e-b0f1a0c3e3f5",
+     "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+     "index": 1,
+     "kind": "tool",
+     "name": "read_file",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-a",
+     "started_at": "2026-12-22T12:40:13.076321+00:00",
+     "finished_at": "2026-12-22T12:40:13.077235+00:00",
+     "input": {
+      "name": "sales.csv"
+     },
+     "output": {
+      "text": "region,amount\nnorth,120\nsouth,80\nnorth,45\nwest,60\n"
+     },
+     "error": null,
+     "cost": 0.0,
+     "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:1",
+     "approval": null
+    },
+    {
+     "id": "a17f8d7f-e295-47d7-af83-175b98978e04",
+     "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+     "index": 2,
+     "kind": "llm",
+     "name": "agent",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-a",
+     "started_at": "2026-12-22T12:40:13.077931+00:00",
+     "finished_at": "2026-12-22T12:40:13.078976+00:00",
+     "input": {
+      "goal": "Add up sales.csv by region and save the result as report.md."
+     },
+     "output": {
+      "text": "Now I add up the amounts for each region.",
+      "tool": "run_python",
+      "arguments": {
+       "code": "def main(files):\n    totals = {}\n    for line in files[\"sales.csv\"].splitlines()[1:]:\n        region, amount = line.split(\",\")\n        totals[region] = totals.get(region, 0) + int(amount)\n    return totals\n"
+      }
+     },
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:2",
+     "approval": null
+    },
+    {
+     "id": "3c79cea5-a498-4a7d-93ed-ed98913bbaaa",
+     "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+     "index": 3,
+     "kind": "code",
+     "name": "run_python",
+     "status": "succeeded",
+     "attempt": 2,
+     "worker_id": "worker-b",
+     "started_at": "2026-12-22T12:40:13.080403+00:00",
+     "finished_at": "2026-12-22T12:40:13.086948+00:00",
+     "input": {
+      "code": "def main(files):\n    totals = {}\n    for line in files[\"sales.csv\"].splitlines()[1:]:\n        region, amount = line.split(\",\")\n        totals[region] = totals.get(region, 0) + int(amount)\n    return totals\n"
+     },
+     "output": {
+      "result": {
+       "west": 60,
+       "north": 165,
+       "south": 80
+      }
+     },
+     "error": null,
+     "cost": 0.0,
+     "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:3",
+     "approval": null
+    },
+    {
+     "id": "ddc21dcb-b2ce-4ce3-859a-a29213e4153c",
+     "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+     "index": 4,
+     "kind": "llm",
+     "name": "agent",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-b",
+     "started_at": "2026-12-22T12:40:13.087604+00:00",
+     "finished_at": "2026-12-22T12:40:13.088652+00:00",
+     "input": {
+      "goal": "Add up sales.csv by region and save the result as report.md."
+     },
+     "output": {
+      "text": "I save the totals.",
+      "tool": "save_file",
+      "arguments": {
+       "name": "report.md",
+       "text": "# Sales by region\n\n- north: 165\n- south: 80\n- west: 60\n"
+      }
+     },
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:4",
+     "approval": null
+    },
+    {
+     "id": "1c1c86c1-9c0f-46ee-bbc1-e317b8ec2a24",
+     "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+     "index": 5,
+     "kind": "tool",
+     "name": "save_file",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-b",
+     "started_at": "2026-12-22T12:40:13.093283+00:00",
+     "finished_at": "2026-12-22T12:40:13.094323+00:00",
+     "input": {
+      "name": "report.md",
+      "text": "# Sales by region\n\n- north: 165\n- south: 80\n- west: 60\n"
+     },
+     "output": {
+      "saved": "report.md",
+      "characters": 55
+     },
+     "error": null,
+     "cost": 0.0,
+     "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:5",
+     "approval": {
+      "risk": "medium",
+      "reason": "looks right",
+      "summary": "Save a new file report.md",
+      "decision": "approve",
+      "decided_at": "2026-12-22T12:40:13.091737+00:00",
+      "decided_by": "ali",
+      "expires_at": "2026-12-23T12:40:13.090507+00:00",
+      "requested_at": "2026-12-22T12:40:13.090507+00:00"
+     }
+    },
+    {
+     "id": "a2aecf5f-82aa-4da5-80c1-30ef4b26ba3e",
+     "run_id": "61c47f70-dfac-4a37-84b1-5ebe6e789820",
+     "index": 6,
+     "kind": "llm",
+     "name": "agent",
+     "status": "succeeded",
+     "attempt": 1,
+     "worker_id": "worker-b",
+     "started_at": "2026-12-22T12:40:13.094952+00:00",
+     "finished_at": "2026-12-22T12:40:13.095981+00:00",
+     "input": {
+      "goal": "Add up sales.csv by region and save the result as report.md."
+     },
+     "output": {
+      "answer": "I added up the sales for each region and saved them in report.md. North sold the most, with 165."
+     },
+     "error": null,
+     "cost": 1.0,
+     "idempotency_key": "61c47f70-dfac-4a37-84b1-5ebe6e789820:6",
      "approval": null
     }
    ]

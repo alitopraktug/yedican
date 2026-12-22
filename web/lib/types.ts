@@ -78,6 +78,7 @@ export type EventType =
   | "run_resumed"
   | "approval_requested"
   | "approval_resolved"
+  | "steps_added"
   | "run_finished";
 
 export interface RunEventMap {
@@ -94,6 +95,7 @@ export interface RunEventMap {
     decided_by: string | null;
     reason: string | null;
   };
+  steps_added: { steps: Step[] }; // added to the end of the run by the step of the event
   run_finished: {
     status: "succeeded" | "failed" | "cancelled";
     error: ErrorInfo | null;

@@ -69,6 +69,18 @@ test("replay with the keyboard shows the past without later results", async ({ p
   await expect(status(page)).toHaveText("Succeeded");
 });
 
+test("an agent's steps appear one decision at a time and end with an answer", async ({ page }) => {
+  await page.goto(path("scripted_agent_writes_a_report"));
+  await expect(page.getByRole("region", { name: "Answer" })).toContainText("report.md");
+  await looksRight(page);
+  await slider(page).focus();
+  await page.keyboard.press("Home");
+  await expect(page.getByRole("region", { name: "Answer" })).toBeHidden();
+  await expect(page.locator(".summary")).toContainText("0 of 1 steps");
+  await expect(page.getByRole("button", { name: "read_file" }).first()).toBeDisabled();
+  await looksRight(page);
+});
+
 test("replay plays to the end and returns to the present", async ({ page }) => {
   await page.goto(path("cancelled"));
   await page.getByRole("button", { name: "Replay" }).click();

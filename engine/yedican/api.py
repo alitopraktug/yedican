@@ -63,7 +63,7 @@ class NewStep(Body):
 class NewRun(Body):
     name: Text
     cost_limit: Amount | None = None
-    steps: Annotated[list[NewStep], Field(min_length=1, max_length=1000)]
+    steps: Annotated[list[NewStep], Field(min_length=1, max_length=store.MAX_STEPS)]
 
 
 class Decision(Body):

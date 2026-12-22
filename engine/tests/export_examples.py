@@ -7,6 +7,8 @@ must give `final`, in the shapes of docs/API.md.
 """
 
 import json
+import tempfile
+import time
 import uuid
 from pathlib import Path
 
@@ -14,9 +16,12 @@ import psycopg
 from psycopg.conninfo import make_conninfo
 
 from yedican import store, views
+from yedican.agent import Workspace, make_handlers, make_tools
+from yedican.ollama import Reply
+from yedican.worker import Continue, Lease, StepContext
 
 from .conftest import SERVER
-from .helpers import approval, expire_lease, step
+from .helpers import Script, approval, expire_lease, step
 
 OUT = Path(__file__).resolve().parents[2] / "docs" / "examples" / "runs.json"
 ERROR = {"code": "TimeoutError", "message": "the service did not answer"}
@@ -97,6 +102,58 @@ def cancelled(conn, r):
     store.begin_next_step(conn, claim)
 
 
+SALES = "region,amount\nnorth,120\nsouth,80\nnorth,45\nwest,60\n"
+TOTALS = """def main(files):
+    totals = {}
+    for line in files["sales.csv"].splitlines()[1:]:
+        region, amount = line.split(",")
+        totals[region] = totals.get(region, 0) + int(amount)
+    return totals
+"""
+REPORT = "# Sales by region\n\n- north: 165\n- south: 80\n- west: 60\n"
+# The replies are written by hand. Everything else in the recording is real: the engine, the tools and their results.
+REPLIES = [
+    Reply("I look at the data first.", "read_file", {"name": "sales.csv"}),
+    Reply("Now I add up the amounts for each region.", "run_python", {"code": TOTALS}),
+    Reply("I save the totals.", "save_file", {"name": "report.md", "text": REPORT}),
+    Reply("I added up the sales for each region and saved them in report.md. North sold the most, with 165."),
+]
+
+
+def trusted_code(code, files, stopped):
+    """Runs TOTALS above without a sandbox, so that the recording does not need Docker."""
+    assert code == TOTALS
+    scope = {}
+    exec(code, scope)
+    return scope["main"](files)
+
+
+def agent_report(conn, r):
+    """worker-a dies while running the code, worker-b continues, and a person approves the file."""
+    with tempfile.TemporaryDirectory() as folder:
+        workspace = Workspace(Path(folder))
+        workspace.write("sales.csv", SALES)
+        handlers = make_handlers(Script(*REPLIES), workspace, make_tools(workspace, trusted_code), lambda: None)
+
+        def work_as(worker, dies_in=None):
+            claim = store.claim_run(conn, worker, 60)
+            while s := store.begin_next_step(conn, claim):
+                if s["name"] == dies_in:
+                    expire_lease(conn, r)
+                    return
+                lease = Lease(60, time.monotonic())
+                result = handlers[s["name"]](StepContext(
+                    s["input"], s["idempotency_key"], s["attempt"], lease, float(s["cost"]),
+                    lambda s=s: store.finished_steps(conn, s)))
+                result = result if isinstance(result, Continue) else Continue(result)
+                store.complete_step(conn, claim, s, result.output, result.next_steps)
+
+        work_as("worker-a", dies_in="run_python")
+        work_as("worker-b")
+        store.resolve_approval(conn, waiting_step(conn, r), "approve", "ali", "looks right")
+        work_as("worker-b")
+
+
 PLAN = [step("plan", kind="llm", input={"goal": "tidy up"}, cost=2),
         step("delete_files", input={"path": "/tmp/old"}, cost=1),
         step("report", kind="code", input=None, cost=0.5)]
@@ -113,6 +170,8 @@ SCENARIOS = {
     "budget_exceeded": (PLAN, 2.5, success),
     "worker_crash_limit": (PLAN, None, crash_limit),
     "cancelled": (PLAN, 10, cancelled),
+    "scripted_agent_writes_a_report": ([{"kind": "llm", "name": "agent", "cost": 1, "input": {
+        "goal": "Add up sales.csv by region and save the result as report.md."}}], 10, agent_report),
 }
 
 

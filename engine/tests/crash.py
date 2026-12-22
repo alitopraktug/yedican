@@ -44,6 +44,8 @@ class Report:
     lost_leases: int = 0        # times a worker noticed that its run was gone
     runs: int = 0
     steps: int = 0
+    added_steps: int = 0        # by steps that decide how the run goes on
+    repeated_decisions: int = 0
     repeated_requests: int = 0  # the target was asked again for an effect it already had
     seconds: float = 0
     violations: list[str] = field(default_factory=list)
@@ -107,6 +109,7 @@ class CrashTest:
         self.n_workers = workers
         self.workers: list[Process] = []
         self.strikes = 0
+        self.created: dict[str, list] = {}  # the steps each run started with
 
     def execute(self, logs: Path) -> None:
         self.workers = [Process(self.env, logs) for _ in range(self.n_workers)]
@@ -146,11 +149,13 @@ class CrashTest:
         n = self.report.runs
         steps = [{"kind": "tool", "name": "work", "input": {"run": n, "step": i}, "cost": 0.1}
                  for i in range(self.rnd.randint(2, 6))]
+        if self.rnd.random() < 0.3:
+            steps[-1] |= {"name": "decide", "input": steps[-1]["input"] | {"rounds": self.rnd.randint(1, 3)}}
         if self.rnd.random() < 0.25:
             self.rnd.choice(steps)["approval"] = {"risk": "low", "summary": "crash test", "timeout_s": 3600}
         store.create_run(self.conn, f"crash-{n}", steps)
         self.report.runs += 1
-        self.report.steps += len(steps)
+        self.created[f"crash-{n}"] = [s["input"]["step"] for s in steps]
 
     def _approve_everything(self) -> None:
         for s in self.conn.execute("SELECT id FROM steps WHERE status = 'waiting_approval'").fetchall():
@@ -198,7 +203,7 @@ class CrashTest:
         return log
 
 
-def check(engine: psycopg.Connection, target: psycopg.Connection, report: Report) -> None:
+def check(engine: psycopg.Connection, target: psycopg.Connection, created: dict[str, list], report: Report) -> None:
     """Every promise of the engine, checked from the outside with plain queries."""
     bad = report.violations.append
     steps_of, events_of = {}, {}
@@ -226,6 +231,17 @@ def check(engine: psycopg.Connection, target: psycopg.Connection, report: Report
             starts = sum(e["type"] == "step_started" and e["step_id"] == s["id"] for e in events)
             if s["status"] != "succeeded" or s["attempt"] != starts:
                 bad(f"{name}: step {s['index']} is {s['status']}, attempt {s['attempt']}, {starts} starts")
+        # Each recorded decision and the steps it added belong together: none missing, none from another attempt.
+        decisions = [s for s in steps if s["name"] == "decide"]
+        added = [step for s in decisions for step in s["output"]["added"]] if run["status"] == "succeeded" else []
+        if [s["input"]["step"] for s in steps] != created[name] + added:
+            bad(f"{name}: the steps are not the ones that were decided")
+        announced = [s["id"] for e in events if e["type"] == "steps_added" for s in e["data"]["steps"]]
+        if announced != [str(s["id"]) for s in steps[len(created[name]):]]:
+            bad(f"{name}: steps_added does not match the steps")
+        report.steps += len(steps)
+        report.added_steps += len(steps) - len(created[name])
+        report.repeated_decisions += sum(s["attempt"] - s["failures"] - 1 for s in decisions)
         if run["cost_used"] != sum(s["cost"] * s["attempt"] for s in steps):
             bad(f"{name}: cost_used is {run['cost_used']}")
 
@@ -256,7 +272,7 @@ def run(*, kills: int, seed: int, workers: int = 8, target_honours_keys: bool = 
                 # Windows can keep the log of a killed process open for a moment, so cleaning up may fail.
                 with test.conn, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as logs:
                     test.execute(Path(logs))
-                check(engine, target, test.report)
+                check(engine, target, test.created, test.report)
         except BaseException:
             keep_on_failure = False
             raise
@@ -276,6 +292,8 @@ def proved_nothing(report: Report) -> str | None:
         return "no worker died between the effect and its record"
     if not report.freezes or not report.lost_leases:
         return "no frozen worker came back after losing its lease"
+    if not report.kills["before_record"] or not report.kills["while_adding"]:
+        return "no worker died while recording a decision"
     if not report.cuts:
         return "no database connection was cut"
     return None

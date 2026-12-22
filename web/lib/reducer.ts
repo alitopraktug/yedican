@@ -50,7 +50,7 @@ function applySingleEvent(state: RunState, event: RunEvent): RunState {
     last_seq: event.seq,
     error: state.run.error ? { ...state.run.error } : null,
   };
-  const steps = state.steps.map(cloneStep);
+  let steps = state.steps.map(cloneStep);
   const step = event.step_id ? steps.find((s) => s.id === event.step_id) : undefined;
   let handovers = state.handovers;
   let lastLostWorkerId = state.lastLostWorkerId;
@@ -171,6 +171,13 @@ function applySingleEvent(state: RunState, event: RunEvent): RunState {
       if (data.decision === "approve") {
         run.status = "queued";
       }
+      break;
+    }
+    case "steps_added": {
+      const added = (event.data as { steps: Step[] }).steps;
+      const ids = new Set(added.map((s) => s.id));
+      // They may be here already, if the steps were loaded after they had been added.
+      steps = [...steps.filter((s) => !ids.has(s.id)), ...added.map(cloneStep)];
       break;
     }
     case "run_finished": {
