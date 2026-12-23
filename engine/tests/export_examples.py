@@ -81,13 +81,13 @@ def handed_over(conn, r):
 
 def approved(conn, r):
     work(conn, r)
-    store.resolve_approval(conn, waiting_step(conn, r), "approve", "ali", "checked")
+    store.resolve_approval(conn, waiting_step(conn, r), "approve", "reviewer", "checked")
     work(conn, r, "worker-b")
 
 
 def rejected(conn, r):
     work(conn, r)
-    store.resolve_approval(conn, waiting_step(conn, r), "reject", "ali", "the photo shows no damage")
+    store.resolve_approval(conn, waiting_step(conn, r), "reject", "reviewer", "the photo shows no damage")
 
 
 def expired(conn, r):
@@ -159,7 +159,7 @@ def agent_report(conn, r):
 
         work_as("worker-a", dies_in="run_python")
         work_as("worker-b")
-        store.resolve_approval(conn, waiting_step(conn, r), "approve", "ali", "looks right")
+        store.resolve_approval(conn, waiting_step(conn, r), "approve", "reviewer", "looks right")
         work_as("worker-b")
 
 

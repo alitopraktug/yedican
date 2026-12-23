@@ -2111,7 +2111,7 @@
     "data": {
      "reason": "looks right",
      "decision": "approve",
-     "decided_by": "ali"
+     "decided_by": "reviewer"
     }
    },
    {
@@ -2349,7 +2349,7 @@
       "summary": "Save a new file report.md",
       "decision": "approve",
       "decided_at": "2026-12-22T17:04:26.670477+00:00",
-      "decided_by": "ali",
+      "decided_by": "reviewer",
       "expires_at": "2026-12-23T17:04:26.667304+00:00",
       "requested_at": "2026-12-22T17:04:26.667303+00:00"
      }
@@ -2538,7 +2538,7 @@
     "data": {
      "reason": "checked",
      "decision": "approve",
-     "decided_by": "ali"
+     "decided_by": "reviewer"
     }
    },
    {
@@ -2677,7 +2677,7 @@
       "summary": "Pay 49.90 back to the customer",
       "decision": "approve",
       "decided_at": "2026-12-22T17:04:26.685818+00:00",
-      "decided_by": "ali",
+      "decided_by": "reviewer",
       "expires_at": "2026-12-22T17:14:26.684137+00:00",
       "requested_at": "2026-12-22T17:04:26.684137+00:00"
      }
@@ -2866,7 +2866,7 @@
     "data": {
      "reason": "the photo shows no damage",
      "decision": "reject",
-     "decided_by": "ali"
+     "decided_by": "reviewer"
     }
    },
    {
@@ -2952,7 +2952,7 @@
       "summary": "Pay 49.90 back to the customer",
       "decision": "reject",
       "decided_at": "2026-12-22T17:04:26.699338+00:00",
-      "decided_by": "ali",
+      "decided_by": "reviewer",
       "expires_at": "2026-12-22T17:14:26.697768+00:00",
       "requested_at": "2026-12-22T17:04:26.697768+00:00"
      }

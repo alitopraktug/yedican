@@ -120,7 +120,8 @@ def play(replies: Path, mode: str, die: tuple[int, float] | None = None) -> dict
                 while not (run := views.run(conn, run_id))["finished_at"]:
                     if run["status"] == "waiting_approval":
                         time.sleep(PERSON_S)
-                        store.resolve_approval(conn, waiting_step(conn, run_id), "approve", "ali", "the totals fit")
+                        step = waiting_step(conn, run_id)
+                        store.resolve_approval(conn, step, "approve", "reviewer", "the totals fit")
                     if len(workers) == 1 and workers[0].poll() is not None:
                         killed_at = datetime.now(UTC)
                         start_worker("worker-b")
