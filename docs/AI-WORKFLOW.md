@@ -162,9 +162,9 @@ Found by reading only, not reproduced:
 
 ## 2026-12-22: phase 6, demo and measurements
 
-- The user asked for the best version, one that is useful for a job search. Claude looked at the panel as a stranger would:
-  a table of runs named "success" and "failed", with the output "report done". It showed that the engine works, but not
-  why anybody should care. The demo now starts with an agent that the visitor can kill.
+- The user asked for the best version, one that can be shown to others. Claude looked at the panel as a stranger would: a
+  table of runs named "success" and "failed", with the output "report done". It showed that the engine works, but not why
+  anybody should care. The demo now starts with an agent that the visitor can kill.
 - The page cannot kill a real process, so Claude recorded real kills, one for each step. A test for these recordings found
   a mistake in them: one step took a quarter of a second in the first run and less in the next, so the kill that was
   meant for it hit the step after it. The recorder now kills earlier in short steps, and stops if it hit another one.

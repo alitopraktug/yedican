@@ -1,26 +1,23 @@
 # YediCan
 
 Durable execution engine for AI agents. If a worker dies mid-run, another one continues from the last
-recorded step. Portfolio project: depth and measured evidence matter more than features. Budget is zero:
-no paid services or APIs.
+recorded step. Depth and measured evidence matter more than features. Budget is zero: no paid services or APIs.
 
 Speak Turkish with the user, in plain words. Code, commits and repository docs are in English.
 
 ## Status
 
-Phases 1 (engine and crash test) and 2 (sandbox) are done, except that the sandbox was not tried on the user's own
-computer yet. Phases 3 (API and agent), 4 (panel on the real API), 5 (Kubernetes and monitoring) and 6
-(measurements, demo, README) are built. On 2026-12-22 the user asked for the best version, useful for a job search, with
-a good interface. Open: a public address for the demo, and the interview questions of phases 1 to 6.
+All six phases are built. The sandbox has not been tried on Windows yet. The agent does not run in Kubernetes, because its
+sandbox needs Docker. The demo has no public address yet.
 
 Phases: 1 engine and crash test, 2 sandbox, 3 FastAPI + WebSocket + agent, 4 panel on the real API and
 replay, 5 Kubernetes and monitoring, 6 measurements, demo and README.
 
 ## Commands
 
-Run from the repository root. The user is on Windows 11 with Python 3.14 (`py`), Node 24 and no Docker.
-Everything except the sandbox and the cluster must work without Docker. Sandbox tests are skipped without it, and need
-`docker pull` once for the image pinned in `yedican/sandbox.py`. Set `REQUIRE_SANDBOX=1` to fail instead of skip.
+Run from the repository root, on Windows with Python 3.14 (`py`) and Node 24. Everything except the sandbox and the
+cluster must work without Docker. Sandbox tests are skipped without it, and need `docker pull` once for the image pinned
+in `yedican/sandbox.py`. Set `REQUIRE_SANDBOX=1` to fail instead of skip.
 
 ```
 py -m venv .venv
@@ -110,7 +107,6 @@ npm run e2e:live --prefix web           # the same with the real API, workers an
 - Important decisions go in `docs/adr/`: options, choice, reason. Keep them short.
 - Keep `docs/AI-WORKFLOW.md` current, with only what really happened.
 - Prefer the simple solution. Add no feature that was not asked for.
-- After each phase, ask the user 5 interview questions and review the answers.
 
 ## Done means
 

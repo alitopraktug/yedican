@@ -134,8 +134,9 @@ A run is a list of steps. Workers take runs from a queue, which is a table in Po
 
 The decisions and their reasons are in [docs/adr](docs/adr), starting with the
 [queue](docs/adr/0001-postgres-queue-with-leases.md) and [at-least-once steps](docs/adr/0002-at-least-once-steps.md). The
-[API](docs/API.md) is HTTP and WebSocket. The project was built with an AI assistant, and
-[these notes](docs/AI-WORKFLOW.md) say what it got wrong and how that was found.
+[API](docs/API.md) is HTTP and WebSocket.
+
+The [working notes](docs/AI-WORKFLOW.md) say what went wrong in each phase and how it was found.
 
 ## How it compares
 
@@ -149,3 +150,7 @@ For real use, choose an existing tool:
 YediCan does much less. A run is a list of steps, one after the other, and one database holds everything. There is no
 login, so it only listens on your own computer. The point is that the whole engine is small enough to read, and that its
 crash behaviour is tested by killing real processes.
+
+---
+
+© 2026 alitopraktug. All rights reserved. The code is shared for portfolio review.
