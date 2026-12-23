@@ -1,6 +1,7 @@
 // Local PostgreSQL without Docker. Data stays in .pgdata between runs.
 //   node dev/postgres.mjs                    serve until Ctrl+C
 //   node dev/postgres.mjs <command> [args]   serve while the command runs, then exit with its code
+//   node dev/postgres.mjs --keep <command>   the same, but leave the server running for other sessions
 // The server is started with pg_ctl because it drops administrator rights on Windows; postgres.exe alone refuses to run.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -24,7 +25,8 @@ function start() {
     const { status, stdout, stderr, error } = spawnSync(initdb, ["-D", dataDir, ...flags], { encoding: "utf8" });
     if (status !== 0) throw new Error(`initdb failed: ${error ?? stdout + stderr}`);
   }
-  if (!pgCtl("start", "-l", logFile, "-o", `-p ${PORT} -c listen_addresses=127.0.0.1`)) {
+  const started = pgCtl("start", "-l", logFile, "-o", `-p ${PORT} -c listen_addresses=127.0.0.1`);
+  if (!started && !pgCtl("status")) {  // another session may have been faster
     const log = existsSync(logFile) ? readFileSync(logFile, "utf8").split("\n").slice(-10).join("\n") : "";
     throw new Error(`PostgreSQL did not start on port ${PORT}.\n${log}`);
   }
@@ -33,7 +35,8 @@ function start() {
 const wasRunning = pgCtl("status");
 if (!wasRunning) start();
 
-const [command, ...args] = process.argv.slice(2);
+const keep = process.argv[2] === "--keep";
+const [command, ...args] = process.argv.slice(keep ? 3 : 2);
 if (command) {
   process.on("SIGINT", () => {}); // Ctrl+C reaches the command too: wait for it, then clean up
   const child = spawn(command, args, { stdio: "inherit", env: { ...process.env, DATABASE_URL: URL } });
@@ -41,7 +44,7 @@ if (command) {
     child.on("error", (e) => { console.error(e.message); resolve(1); });
     child.on("exit", (code) => resolve(code ?? 1));
   });
-  if (!wasRunning) pgCtl("stop", "-m", "fast");
+  if (!wasRunning && !keep) pgCtl("stop", "-m", "fast");
 } else {
   console.log(`PostgreSQL is ready: ${URL}\nPress Ctrl+C to stop.`);
   const keepAlive = setInterval(() => {}, 1 << 30);

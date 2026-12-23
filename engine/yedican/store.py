@@ -69,10 +69,12 @@ def configure(conn: psycopg.Connection) -> None:
 
 def create_schema(conn: psycopg.Connection[Row]) -> None:
     schema = (Path(__file__).parent / "schema.sql").read_text(encoding="utf-8")
-    names = re.findall(r"IF NOT EXISTS (\w+)", schema)
+    names = re.findall(r"(?:TABLE|INDEX) IF NOT EXISTS (\w+)", schema)
+    columns = re.findall(r"COLUMN IF NOT EXISTS (\w+)", schema)  # all of them in runs
     # Look first: even an index that exists locks its table, and that can end in a deadlock with a worker.
-    if conn.execute("SELECT bool_and(to_regclass(n) IS NOT NULL) AS ok FROM unnest(%s::text[]) n",
-                    (names,)).fetchone()["ok"]:
+    if conn.execute("""SELECT bool_and(to_regclass(n) IS NOT NULL) AND %s::text[] <@ ARRAY(
+                         SELECT attname::text FROM pg_attribute WHERE attrelid = to_regclass('runs')) AS ok
+                       FROM unnest(%s::text[]) n""", (columns, names)).fetchone()["ok"]:
         return
     with conn.transaction():
         conn.execute("SELECT pg_advisory_xact_lock(7007)")  # two processes may start at the same time
@@ -155,7 +157,7 @@ def _new_approval(risk: str, summary: str) -> dict:
             "decision": None, "decided_by": None, "decided_at": None, "reason": None}
 
 
-def create_run(conn, name: str, steps: list[dict], cost_limit: float | None = None) -> str:
+def create_run(conn, name: str, steps: list[dict], cost_limit: float | None = None, queue: str = "workers") -> str:
     if not steps:
         raise ValueError("a run needs at least one step")
     if len(steps) > MAX_STEPS:
@@ -166,7 +168,7 @@ def create_run(conn, name: str, steps: list[dict], cost_limit: float | None = No
         _check_step(s)
     with conn.transaction():
         run_id = conn.execute(
-            "INSERT INTO runs (name, cost_limit) VALUES (%s, %s) RETURNING id", (name, cost_limit)
+            "INSERT INTO runs (name, cost_limit, queue) VALUES (%s, %s, %s) RETURNING id", (name, cost_limit, queue)
         ).fetchone()["id"]
         _insert_steps(conn, run_id, 0, steps)
         _emit(conn, run_id, "run_queued")
@@ -187,13 +189,13 @@ def _insert_steps(conn, run_id, first_index: int, steps: list[dict]) -> None:
         )
 
 
-def claim_run(conn, worker_id: str, lease_s: float) -> Claim | None:
+def claim_run(conn, worker_id: str, lease_s: float, queue: str = "workers") -> Claim | None:
     """Take a queued run, or one whose worker handed it over or stopped renewing its lease."""
     with conn.transaction():
         run = conn.execute(
-            """SELECT * FROM runs WHERE status = 'queued'
-                  OR (status = 'running' AND lease_expires_at <= clock_timestamp())
-               ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1"""
+            """SELECT * FROM runs WHERE queue = %s AND (status = 'queued'
+                  OR (status = 'running' AND lease_expires_at <= clock_timestamp()))
+               ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1""", (queue,)
         ).fetchone()
         if run is None:
             return None

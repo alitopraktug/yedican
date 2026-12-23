@@ -173,3 +173,13 @@ Found by reading only, not reproduced:
 - The real model added up the sales correctly. Claude compared its four totals with those of a program.
 - Pictures of the finished page showed what no test had noticed: a status text needed a second line, and everything below
   it jumped.
+
+## 2026-12-23: the sessions of a coding assistant
+
+- The user asked whether YediCan could keep the work of Claude Code, and why anybody would need that instead of a Markdown
+  file. That question became the measurement.
+- The first result was bad: records made uninterrupted work 45% more expensive, and a Markdown file was just as good.
+  The cause was one extra request per step. After a change in the instructions it is 15%. The file got the same advice, so
+  that the comparison stays fair, and it is still nearly as good for short work. The README says so.
+- To check that each guard has a test, Claude removed the guards one by one. For one of them, giving up the lease when a
+  session closes, no test failed. It has one now.

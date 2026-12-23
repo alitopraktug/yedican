@@ -33,6 +33,7 @@ cd engine                                                         # with the dat
 ..\.venv\Scripts\python -m yedican.api                             # http://127.0.0.1:8000
 ..\.venv\Scripts\python -m yedican.worker yedican.sandbox:HANDLERS
 ..\.venv\Scripts\python -m yedican.worker yedican.agent:HANDLERS     # needs Ollama; docstring of agent.py: how to start a run
+..\.venv\Scripts\python -m tests.assistant_cost --repeat 1       # real Claude Code with and without YediCan: uses your plan
 ..\.venv\Scripts\python -m tests.play                             # API, workers that die and example runs for the panel
 
 cd engine                                                         # the long crash test, database running
@@ -50,6 +51,7 @@ repeats the plan. If the long version finds a violation, it keeps its databases 
 
 ## Architecture rules
 
+- A session of a coding assistant is a worker too (`mcp.py`). Runs belong to a queue: never claim across queues.
 - PostgreSQL is the queue (`FOR UPDATE SKIP LOCKED`) and the only source of truth.
 - A run is owned through a lease. `runs.attempt` is the fencing token: every worker write locks the run row
   and checks it.

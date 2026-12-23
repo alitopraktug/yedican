@@ -14,8 +14,10 @@ CREATE TABLE IF NOT EXISTS runs (
     cost_limit       numeric CHECK (cost_limit >= 0),
     last_seq         integer NOT NULL DEFAULT 0,
     error            jsonb,
+    queue            text NOT NULL DEFAULT 'workers',   -- who may claim it, see mcp.py
     CHECK ((status = 'running') = (lease_expires_at IS NOT NULL))
 );
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS queue text NOT NULL DEFAULT 'workers';  -- for databases made before it
 CREATE INDEX IF NOT EXISTS runs_claimable ON runs (created_at) WHERE status IN ('queued','running');
 CREATE INDEX IF NOT EXISTS runs_newest ON runs (created_at DESC, id DESC);
 

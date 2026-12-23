@@ -12,6 +12,7 @@ dies, another worker continues after the last finished step, instead of paying f
   and comes back, its writes are refused.
 - **Under control**: a run can wait for a person to approve a step, and it stops before it would exceed its budget.
 - **Isolated**: Python code written by a model runs in a [Docker sandbox](docs/adr/0005-sandbox.md) without a network.
+- **Works with Claude Code**: a new session [goes on](#keep-the-work-of-claude-code) after the last finished step.
 - **Visible**: a [panel](docs/adr/0008-panel.md) follows runs live and replays them event by event.
 - **Deployable**: the engine runs in [Kubernetes](docs/adr/0009-kubernetes.md) with Prometheus and Grafana. When a new
   version is installed, each worker finishes its step and hands its run over. The agent does not run there yet, because
@@ -43,6 +44,8 @@ On Linux, use `python3.14 -m venv .venv` and `.venv/bin/python` instead. Then op
 itself in the middle of the sales report, another one takes over, and the run waits for your approval. The engine, the
 processes and the crash are real; only the decisions of the agent are prepared.
 
+**Use it with Claude Code**, so that a new session goes on where the last one stopped: [below](#keep-the-work-of-claude-code).
+
 **Give the agent your own goals**: it needs Docker and [Ollama](https://ollama.com), and
 [agent.py](engine/yedican/agent.py) says how.
 
@@ -54,6 +57,58 @@ python deploy/local.py up
 
 The panel is then at http://localhost:8080 and Grafana at http://localhost:8082. `python deploy/local.py down` removes
 everything.
+
+## Keep the work of Claude Code
+
+A session ends in the middle of the work: the limit is reached, the terminal is closed, the computer restarts. The next
+one reads the same files and thinks the same thoughts again. With YediCan, Claude records each finished step, and a new
+session asks one question to learn the goal, the last results and what to do now. After the installation above, with
+Python and Node, tell Claude Code once:
+
+```
+claude mcp add yedican --scope user -- node C:/yedican/dev/assistant.mjs
+```
+
+Then say "plan this in YediCan" for a longer piece of work, and "continue" in a new session. Each project has one job at
+a time. To watch it or to approve steps, start `python -m yedican.api` in `engine/`, with
+`DATABASE_URL=postgresql://postgres@127.0.0.1:5439/postgres`, and the panel.
+
+**Why not a Markdown file?** For short work, a file such as `PROGRESS.md` is just as good, and it needs no installation.
+Claude Code had to find one wrong function in each of 12 files and was cut off after two thirds. This is what the job
+cost in total, in thousands of tokens weighted by price, as the median of 5 repetitions (24 files and Sonnet: 3):
+
+| After the cut | 12 files | 24 longer files | 12 files, Sonnet |
+|---|---|---|---|
+| nothing was kept, start again | 280 | 893 | 249 |
+| `claude --resume`, within minutes | 181 | 629 | 164 |
+| `PROGRESS.md` | 217 | 588 | 161 |
+| **YediCan** | **196** | **570** | **160** |
+
+All 59 reports, those without a cut included, named every wrong function. So keeping records saved about a third, and YediCan was no more than slightly
+better than the file. The difference comes with the length of the work, because a file grows and is read as a whole,
+while YediCan gives the last five results. Learning where a job stands cost:
+
+| Finished steps | `PROGRESS.md` | YediCan |
+|---|---|---|
+| 10 | 5.3 | 4.6 |
+| 50 | 10.7 | 4.5 |
+| 200 | 31.1 | 4.5 |
+
+YediCan also adds what a file does not have: only one session at a time holds the job, risky steps wait for a person, and
+the panel shows everything. Claude is told to wait, but YediCan cannot stop it from acting on its own.
+
+![Two sessions of Claude Code in the panel: the first was closed in step 2, the second went on, and step 4 waits for a person](docs/images/assistant.png)
+
+What it does not do: work that is never interrupted gets 15% more expensive (206 instead of 179), because records cost
+tokens too. An unfinished step is done again. Older results are only read when Claude asks for them. And
+`--resume` is the better choice right after a crash if the work is short. The
+[method](docs/adr/0010-assistant.md) and [all runs](docs/examples/assistant-cost.json) are here.
+
+**Where does the data go?** YediCan has no server and no account. It stores the goal, the steps and their results in a
+database in its own folder and opens no connection except to that database, on your computer. But Claude Code sends what
+it works on to Anthropic, with or without YediCan. If nothing may leave the computer, use the
+[built-in agent](engine/yedican/agent.py), whose model runs locally. The database has no password and is not encrypted,
+so programs on the same computer can read it: keep passwords and keys out of the results.
 
 ## What a crash costs
 
