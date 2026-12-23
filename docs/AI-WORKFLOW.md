@@ -183,3 +183,12 @@ Found by reading only, not reproduced:
   that the comparison stays fair, and it is still nearly as good for short work. The README says so.
 - To check that each guard has a test, Claude removed the guards one by one. For one of them, giving up the lease when a
   session closes, no test failed. It has one now.
+
+## 2026-12-23: long jobs and the website
+
+- The user asked whether the last five results are enough in a job of 400 steps. They were not. Claude added decisions,
+  summaries and a search. The user wanted the summaries to be adjustable, and that Claude asks how often.
+- A repeated measurement got worse, not better: 235 instead of 196. The transcripts showed that a new session read two files
+  again whose results it was not shown. The same gap had been there from the start. After the fix it was 184.
+- The first test for narrow screens could not fail: a phone zooms out until everything fits. The picture showed a page that
+  was too wide. The test now compares with the real width.

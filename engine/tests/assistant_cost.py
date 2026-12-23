@@ -30,11 +30,45 @@ from yedican import store
 from yedican.mcp import Session, project_folder
 
 SERVER = os.environ.get("DATABASE_URL", "postgresql://postgres@127.0.0.1:5439/postgres")
-MODULES = ["textwrap", "shlex", "csv", "fnmatch", "bisect", "sched", "netrc", "colorsys", "getopt", "graphlib",
-           "zipapp", "quopri"]
-MORE = ["cmd", "configparser", "calendar", "copy", "gettext", "heapq", "mimetypes", "optparse", "pprint", "queue",
-        "timeit", "tabnanny", "tokenize", "trace", "traceback", "wave", "plistlib",
-        "operator", "locale", "imaplib", "ftplib", "smtplib", "poplib"]
+MODULES = [
+    "textwrap",
+    "shlex",
+    "csv",
+    "fnmatch",
+    "bisect",
+    "sched",
+    "netrc",
+    "colorsys",
+    "getopt",
+    "graphlib",
+    "zipapp",
+    "quopri",
+]
+MORE = [
+    "cmd",
+    "configparser",
+    "calendar",
+    "copy",
+    "gettext",
+    "heapq",
+    "mimetypes",
+    "optparse",
+    "pprint",
+    "queue",
+    "timeit",
+    "tabnanny",
+    "tokenize",
+    "trace",
+    "traceback",
+    "wave",
+    "plistlib",
+    "operator",
+    "locale",
+    "imaplib",
+    "ftplib",
+    "smtplib",
+    "poplib",
+]
 WRONG = [
     ("total_width", "a, b", "Return the sum of both widths.", "return a - b"),
     ("first_item", "items", "Return the first item.", "return items[-1]"),
@@ -57,7 +91,7 @@ KEEP = {
     "none": "",
     "resume": "",
     "md": "\nKeep your progress in PROGRESS.md, so that a new session can continue: read it first if it exists, and "
-          "update it after every file, in the same message as the first tool call for the next file.",
+    "update it after every file, in the same message as the first tool call for the next file.",
     "yedican": "\nKeep your progress in YediCan, one step per file, so that a new session can continue.",
 }
 # Tokens do not cost the same: relative to fresh input, the prices of writing to the cache, reading from it, and output.
@@ -73,9 +107,12 @@ def build(folder: Path, seed: int, big: bool) -> dict[str, str]:
     for module, (name, args, says, does) in zip(modules, wrong, strict=True):
         text = Path(ast.__file__).with_name(f"{module}.py").read_text(encoding="utf-8")
         lines = text.split("\n")
-        places = [n.lineno - 1 - len(n.decorator_list) for n in ast.parse(text).body
-                  if isinstance(n, ast.FunctionDef | ast.ClassDef)]
-        lines[(at := rng.choice(places)):at] = [f"def {name}({args}):", f'    """{says}"""', f"    {does}", "", ""]
+        places = [
+            n.lineno - 1 - len(n.decorator_list)
+            for n in ast.parse(text).body
+            if isinstance(n, ast.FunctionDef | ast.ClassDef)
+        ]
+        lines[(at := rng.choice(places)) : at] = [f"def {name}({args}):", f'    """{says}"""', f"    {does}", "", ""]
         (folder / f"{module}_x.py").write_text("\n".join(lines), encoding="utf-8")
         answers[f"{module}_x.py"] = name
     return answers
@@ -83,12 +120,30 @@ def build(folder: Path, seed: int, big: bool) -> dict[str, str]:
 
 def session(folder: Path, prompt: str, model: str, config: dict, cut: int, extra: list[str]) -> dict:
     """One session. If `cut` is not 0, it is killed when it opens that many files."""
-    command = [shutil.which("claude"), "-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose",
-               "--include-partial-messages",
-               "--strict-mcp-config", "--mcp-config", json.dumps({"mcpServers": config}), "--setting-sources", "",
-               "--tools", "Read,Write,Edit", "--allowedTools", "Read,Write,Edit,mcp__yedican", *extra]
-    p = subprocess.Popen(command, cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                         stdin=subprocess.DEVNULL)
+    command = [
+        shutil.which("claude"),
+        "-p",
+        prompt,
+        "--model",
+        model,
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--include-partial-messages",
+        "--strict-mcp-config",
+        "--mcp-config",
+        json.dumps({"mcpServers": config}),
+        "--setting-sources",
+        "",
+        "--tools",
+        "Read,Write,Edit",
+        "--allowedTools",
+        "Read,Write,Edit,mcp__yedican",
+        *extra,
+    ]
+    p = subprocess.Popen(
+        command, cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL
+    )
     usage, opened, ended, now = {}, [], None, None
     for line in p.stdout:
         event = json.loads(line)
@@ -100,7 +155,7 @@ def session(folder: Path, prompt: str, model: str, config: dict, cut: int, extra
         elif event["type"] == "assistant":
             for part in event["message"]["content"]:
                 name = Path(part.get("input", {}).get("file_path", "")).name if part["type"] == "tool_use" else ""
-                if part.get("name") == "Read" and name.endswith("_x.py"):
+                if part.get("name") == "Read" and name.endswith(("_x.py", ".txt")):
                     opened.append(name)
         elif event["type"] == "result":
             ended = event
@@ -108,25 +163,31 @@ def session(folder: Path, prompt: str, model: str, config: dict, cut: int, extra
             p.kill()
             break
     p.wait()
-    total = {k: sum(u.get(k, 0) for u in usage.values()) for k in
-             WEIGHT}
+    total = {k: sum(u.get(k, 0) for u in usage.values()) for k in WEIGHT}
     first = next(iter(usage.values()))
-    return {"opened": len(opened), "turns": len(usage), "ended": bool(ended), **total,
-            "weighted": round(sum(WEIGHT[k] * n for k, n in total.items())),
-            "first_request": sum(first.get(k, 0) for k in WEIGHT if k != "output_tokens"),
-            "usd": ended and ended["total_cost_usd"], "text": ended and ended.get("result")}
+    return {
+        "opened": len(opened),
+        "turns": len(usage),
+        "ended": bool(ended),
+        **total,
+        "weighted": round(sum(WEIGHT[k] * n for k, n in total.items())),
+        "first_request": sum(first.get(k, 0) for k in WEIGHT if k != "output_tokens"),
+        "usd": ended and ended["total_cost_usd"],
+        "text": ended and ended.get("result"),
+    }
 
 
 def trial(way: str, cut: bool, seed: int, model: str, big: bool) -> dict:
     database = f"yedican_cost_{uuid.uuid4().hex[:8]}"
-    with tempfile.TemporaryDirectory(prefix="yedican-cost-") as tmp, \
-            psycopg.connect(SERVER, autocommit=True) as admin:
+    with tempfile.TemporaryDirectory(prefix="yedican-cost-") as tmp, psycopg.connect(SERVER, autocommit=True) as admin:
         folder = Path(tmp)
         answers = build(folder, seed, big)
         admin.execute(f"CREATE DATABASE {database}")
         try:
-            env = {"DATABASE_URL": make_conninfo(SERVER, dbname=database),
-                   "PYTHONPATH": str(Path(__file__).parent.parent)}
+            env = {
+                "DATABASE_URL": make_conninfo(SERVER, dbname=database),
+                "PYTHONPATH": str(Path(__file__).parent.parent),
+            }
             config = {"yedican": {"command": sys.executable, "args": ["-m", "yedican.mcp"], "env": env}}
             config = config if way == "yedican" else {}
             prompt = TASK.format(files=", ".join(answers)) + KEEP[way]
@@ -141,14 +202,23 @@ def trial(way: str, cut: bool, seed: int, model: str, big: bool) -> dict:
                 sessions.append(session(folder, again, model, config, 0, extra))
             report = folder / "REPORT.md"
             text = report.read_text(encoding="utf-8") if report.exists() else ""
-            right = sum(any(f in line and re.search(rf"\b{name}\b", line) for line in text.splitlines())
-                        for f, name in answers.items())
+            right = sum(
+                any(f in line and re.search(rf"\b{name}\b", line) for line in text.splitlines())
+                for f, name in answers.items()
+            )
         finally:
             admin.execute(f"DROP DATABASE {database} WITH (FORCE)")
     for s in sessions:
         del s["text"]
-    row = {"way": way, "cut": cut, "seed": seed, "model": model, "right": right, "files": len(answers),
-           "sessions": sessions}
+    row = {
+        "way": way,
+        "cut": cut,
+        "seed": seed,
+        "model": model,
+        "right": right,
+        "files": len(answers),
+        "sessions": sessions,
+    }
     print(json.dumps(row), flush=True)
     return row
 
@@ -156,9 +226,16 @@ def trial(way: str, cut: bool, seed: int, model: str, big: bool) -> dict:
 def history(way: str, steps: int, model: str) -> dict:
     """What a new session pays to learn where a long job stands, when `steps` steps are finished."""
     names = [f"Move the orders module to the new date type, part {i}" for i in range(1, steps + 2)]
-    results = [f"Changed module {i}: {7 * i % 31 + 1} functions now take a date with a time zone, and two callers in "
-               f"reports_{i}.py were adapted; the old format is still read." for i in range(1, steps + 1)]
-    ask = "Continue the work of the earlier session. Do nothing yet: answer only with the name of the step to do now."
+    results = [
+        f"Changed module {i}: {7 * i % 31 + 1} functions now take a date with a time zone, and two callers in "
+        f"reports_{i}.py were adapted; the old format is still read."
+        for i in range(1, steps + 1)
+    ]
+    decision = "The old date format is read until version 9, then it goes."
+    ask = (
+        "Continue the work of the earlier session. Answer only with the name of the step to do now, and "
+        "with the version until which the old date format is read."
+    )
     database = f"yedican_cost_{uuid.uuid4().hex[:8]}"
     with tempfile.TemporaryDirectory(prefix="yedican-cost-") as tmp, psycopg.connect(SERVER, autocommit=True) as admin:
         config = {}
@@ -169,21 +246,114 @@ def history(way: str, steps: int, model: str) -> dict:
                 with store.connect(dsn) as conn:
                     store.create_schema(conn)
                 s = Session(dsn, os.path.normcase(project_folder(Path(tmp))))
-                s.call("start_job", {"goal": "Use dates with time zones everywhere", "steps": names})
-                for r in results:
-                    s.call("finish_step", {"result": r})
+                s.call(
+                    "start_job", {"goal": "Use dates with time zones everywhere", "steps": names, "summary_every": 20}
+                )
+                for i, r in enumerate(results, 1):
+                    more = {"decision": decision} if i == 7 else {}
+                    if i % 20 == 1 and i > 1:  # as long as the ones that Claude writes
+                        more["summary"] = (
+                            f"Modules {i - 20} to {i - 1} take dates with a time zone, and their callers in the "
+                            "reports were adapted. The old format is still read everywhere. " * 3
+                        ).strip()
+                    s.call("finish_step", {"result": r, **more})
                 s.close()
                 env = {"DATABASE_URL": dsn, "PYTHONPATH": str(Path(__file__).parent.parent)}
                 config = {"yedican": {"command": sys.executable, "args": ["-m", "yedican.mcp"], "env": env}}
             else:
+                results[6] += " Decision: " + decision
                 lines = [f"- [x] {n}: {r}" for n, r in zip(names, results, strict=False)] + [f"- [ ] {names[-1]}"]
-                Path(tmp, "PROGRESS.md").write_text("# Use dates with time zones everywhere\n\n" + "\n".join(lines),
-                                                    encoding="utf-8")
+                Path(tmp, "PROGRESS.md").write_text(
+                    "# Use dates with time zones everywhere\n\n" + "\n".join(lines), encoding="utf-8"
+                )
                 ask += " Progress is in PROGRESS.md."
             row = session(Path(tmp), ask, model, config, 0, [])
         finally:
             admin.execute(f"DROP DATABASE {database} WITH (FORCE)")
-    row = {"way": way, "history": steps, "model": model, "right": names[-1] in (row.pop("text") or ""), **row}
+    row = {
+        "way": way,
+        "history": steps,
+        "model": model,
+        "right": names[-1] in (text := row.pop("text") or "") and "9" in text.replace(names[-1], ""),
+        **row,
+    }
+    print(json.dumps(row), flush=True)
+    return row
+
+
+NOTES = 45
+LONG = """The folder notes has {n} notes, 01.txt to {n}.txt, from a long project. Read them in this order, one at a
+time, each as a step of its own, and record what a later step needs. Never open a note twice, use no search and do not
+split the work among other agents. As the last step, write ANSWERS.md with three
+lines: the unit in which amounts are stored, the port of the supplier's test
+server, and the numbers of the notes whose task is still open."""
+
+
+def long_job(way: str, seed: int, model: str) -> dict:
+    """A job of 46 steps in three sessions. Its end needs a rule, a detail and a list from the whole way there."""
+    rng = random.Random(seed)
+    port, unit, port_at, opened = (
+        rng.randint(2000, 9000),
+        "kurus",
+        rng.randint(8, 12),
+        sorted(rng.sample(range(13, 43), 4)),
+    )
+    database = f"yedican_cost_{uuid.uuid4().hex[:8]}"
+    with tempfile.TemporaryDirectory(prefix="yedican-cost-") as tmp, psycopg.connect(SERVER, autocommit=True) as admin:
+        folder = Path(tmp)
+        subprocess.run(["git", "init", "-q", folder], check=True)
+        (folder / "notes").mkdir()
+        for i in range(1, NOTES + 1):
+            text = f"Module {i} was moved to the new structure by team {rng.choice('ABCDE')}. "
+            text += f"It has {rng.randint(3, 40)} parts."
+            text += " The task is still OPEN." if i in opened else " The task is done."
+            text += f" From now on the whole project stores amounts in {unit}, as whole numbers." if i == 5 else ""
+            text += f" The test server of the supplier listens on port {port}." if i == port_at else ""
+            (folder / "notes" / f"{i:02}.txt").write_text(text, encoding="utf-8")
+        admin.execute(f"CREATE DATABASE {database}")
+        try:
+            env = {
+                "DATABASE_URL": make_conninfo(SERVER, dbname=database),
+                "PYTHONPATH": str(Path(__file__).parent.parent),
+            }
+            config = {"yedican": {"command": sys.executable, "args": ["-m", "yedican.mcp"], "env": env}}
+            config = config if way == "yedican" else {}
+            prompt = LONG.format(n=NOTES) + KEEP[way]
+            again = prompt + "\nAn earlier session was cut off. Continue the work."
+            sessions = [
+                session(folder, p, model, config, cut, []) for p, cut in ((prompt, 18), (again, 16), (again, 0))
+            ]
+            answers = folder / "ANSWERS.md"
+            text = answers.read_text(encoding="utf-8") if answers.exists() else ""
+            with psycopg.connect(env["DATABASE_URL"]) as conn:
+                kept = (
+                    conn.execute(
+                        "SELECT output FROM steps WHERE jsonb_typeof(output) = 'object' ORDER BY index"
+                    ).fetchall()
+                    if way == "yedican"
+                    else []
+                )
+        finally:
+            admin.execute(f"DROP DATABASE {database} WITH (FORCE)")
+    for s in sessions:
+        del s["text"]
+    last = [int(n) for n in re.findall(r"\d+", text.strip().splitlines()[-1])] if text.strip() else []
+    right = {
+        "unit": "kuru" in text.lower(),
+        "port": str(port) in text,
+        "open": [n for n in last if n <= NOTES] == opened,
+    }
+    row = {
+        "way": way,
+        "long": NOTES + 1,
+        "seed": seed,
+        "model": model,
+        "right": right,
+        "sessions": sessions,
+        "kept": [k for (k,) in kept],
+        "answers": text,
+        "expected": opened,
+    }
     print(json.dumps(row), flush=True)
     return row
 
@@ -197,13 +367,18 @@ def main() -> None:
     p.add_argument("--big", action="store_true")
     p.add_argument("--parallel", type=int, default=4)
     p.add_argument("--out", type=Path)
-    p.add_argument("--history", action="store_true", help="only: finding the next step after 10, 50 and 200 steps")
+    p.add_argument("--history", action="store_true", help="only: finding the next step after 10 to 400 steps")
+    p.add_argument("--long", action="store_true", help="only: a job of 46 steps, cut off twice")
     a = p.parse_args()
     cuts = (True, False) if a.uncut else (True,)
     plan = [(w, c, s) for s in range(a.repeat) for w in a.ways.split(",") for c in cuts if c or w != "resume"]
     with ThreadPoolExecutor(a.parallel) as pool:
-        if a.history:
-            plan = [(w, n) for _ in range(a.repeat) for n in (10, 50, 200) for w in ("md", "yedican")]
+        if a.long:
+            rows = list(
+                pool.map(lambda x: long_job(*x, a.model), [(w, s) for s in range(a.repeat) for w in ("md", "yedican")])
+            )
+        elif a.history:
+            plan = [(w, n) for _ in range(a.repeat) for n in (10, 50, 200, 400) for w in ("md", "yedican")]
             rows = list(pool.map(lambda x: history(*x, a.model), plan))
         else:
             rows = list(pool.map(lambda x: trial(*x, a.model, a.big), plan))

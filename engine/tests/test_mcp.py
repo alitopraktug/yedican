@@ -44,7 +44,7 @@ def test_a_new_session_continues_after_the_last_finished_step(conn, session):
     assert text.splitlines() == [
         "Goal: Ship it", "Finished: 1 of 3 steps.", "1. one: made one.py",
         "An earlier session began the current step and did not finish it. Look at what is there.",
-        "Now step 2 of 3: two"]
+        "Now step 2 of 3: two", "After that: 3. three"]
     assert types(conn, run_id(conn))[-3:] == ["worker_lost", "run_resumed", "step_started"]
 
 
@@ -112,20 +112,95 @@ def test_the_end_of_a_job_and_added_steps(conn, session):
     assert "cancelled" in a.call("next_step", {})
 
 
-def test_only_the_last_results_are_shown(conn, session):
+def test_a_long_job_stays_short_and_loses_no_decision(conn, session):
     a = session()
-    start(a, *[f"s{i}" for i in range(1, 51)])
-    for i in range(1, 41):
-        a.call("finish_step", {"result": f"r{i}"})
+    note = "Every 20 steps you will be asked for a summary."
+    assert start(a, *[f"s{i}" for i in range(1, 401)], summary_every=20).endswith(note)
+    for i in range(1, 391):
+        more = {"decision": "Amounts are in cents."} if i == 12 else {}
+        if i % 20 == 1 and i > 1:
+            more["summary"] = f"block {i // 20}"
+        a.call("finish_step", {"result": f"r{i} " + "x" * 100, **more})
+    a.close()
+    text = session().call("next_step", {})
+    assert "Finished: 390 of 400 steps.\nDecisions, the newest last:\n- Amounts are in cents. (step 12)" in text
+    assert "Steps 1-20: block 1\n" in text and "Steps 361-380: block 19\n" in text
+    assert "block 19\n381. s381: r381 " in text and "\n390. s390: r390" in text
+    assert "Now step 391 of 400: s391\nAfter that: 392. s392;" in text
+    assert len(text) < 3000
+
+
+def test_very_long_results_do_not_fill_the_session(conn, session):
+    a = session()
+    start(a, *[f"s{i}" for i in range(1, 16)])
+    for i in range(1, 13):
+        a.call("finish_step", {"result": f"r{i} " + "x" * 990})
     text = a.call("next_step", {})
-    assert "Finished: 40 of 50 steps.\nThe last 5:\n36. s36: r36" in text and "r35" not in text
-    assert "1. s1: r1\n" in a.call("next_step", {"all_results": True})
+    assert "Steps 1-5 are finished too: use find to read their results.\n6. s6: r6" in text and len(text) < 8500
+
+
+def test_a_step_is_not_finished_without_the_summary_that_is_due(conn, session):
+    a = session()
+    start(a, *[f"s{i}" for i in range(1, 31)])
+    for i in range(1, 20):
+        assert "summary" not in a.call("finish_step", {"result": f"r{i}"})
+    asked = a.call("finish_step", {"result": "r20"})
+    assert "must have a summary of steps 1-20" in asked and "1. s1: r1\n" in asked
+    a.close()
+    b = session()  # it has not seen the results, so it gets them too
+    assert "1. s1: r1\n" in b.call("next_step", {})
+    for summary in ({}, {"summary": "  "}):
+        with pytest.raises(Problem, match="Send this again with a summary"):
+            b.call("finish_step", {"result": "r21", **summary})
+    assert len([s for s in step_rows(conn, run_id(conn)) if s["status"] == "succeeded"]) == 20
+    assert b.call("finish_step", {"result": "r21", "summary": "all fine"}) == "Recorded. Now step 22 of 30: s22"
+    b.call("finish_step", {"result": "r22", "summary": "nobody asked"})
+    assert "nobody asked" not in b.call("next_step", {})
+
+
+def test_the_user_chooses_how_many_steps_share_a_summary_and_can_change_it(conn, session):
+    a = session()
+    start(a, *[f"s{i}" for i in range(1, 41)], summary_every=5)
+
+    def go_on(to, **more):
+        for i in range(len([s for s in step_rows(conn, run_id(conn)) if s["status"] == "succeeded"]) + 1, to + 1):
+            answer = a.call("finish_step", {"result": f"r{i}", **more})
+            more = {}
+        return answer
+
+    assert "summary of steps 1-5, at most 800 characters" in go_on(5)
+    go_on(6, summary="first", summary_every=30)
+    assert "summary of steps 6-35, at most 900 characters" in go_on(35)
+    go_on(36, summary="second")
+    text = a.call("next_step", {})
+    assert "Steps 1-5: first\nSteps 6-35: second\n36. s36: r36" in text
+
+
+@pytest.mark.parametrize("steps, every", [(21, 20), (200, 20), (400, 40), (1000, 50)])
+def test_without_a_choice_it_depends_on_the_length_of_the_job(conn, session, steps, every):
+    assert f"Every {every} steps" in start(session(), *["s"] * steps)
+
+
+def test_older_steps_can_be_found(conn, session):
+    a = session()
+    start(a, *[f"s{i}" for i in range(1, 17)])
+    a.call("finish_step", {"result": "Payment uses Iyzico", "decision": "Retry twice"})
+    for i in range(2, 16):
+        a.call("finish_step", {"result": f"file {i}"})
+    assert a.call("next_step", {"find": "iyzico PAYMENT"}) == "1. s1: Payment uses Iyzico Decision: Retry twice"
+    assert a.call("next_step", {"find": "3-4"}) == "3. s3: file 3\n4. s4: file 4"
+    many = a.call("next_step", {"find": "file"}).splitlines()
+    assert many[0] == "15. s15: file 15" and many[-1] == "4 more. Ask for less." and len(many) == 11
+    assert "No finished step fits" in a.call("next_step", {"find": "stripe"})
 
 
 @pytest.mark.parametrize("tool, arguments", [
     ("start_job", {"goal": "", "steps": ["a"]}), ("start_job", {"goal": "g", "steps": "abc"}),
     ("start_job", {"goal": "g", "steps": [1]}), ("start_job", {"goal": "g", "steps": ["a"], "approve": [2]}),
-    ("finish_step", {"result": "x" * (MAX_RESULT + 1)}), ("finish_step", {"result": None}), ("nothing", {})])
+    ("finish_step", {"result": "x" * (MAX_RESULT + 1)}), ("finish_step", {"result": None}),
+    ("finish_step", {"result": "x", "decision": "x" * 301}), ("finish_step", {"result": "x", "summary": 5}),
+    ("next_step", {"find": 5}), ("start_job", {"goal": "g", "steps": ["a"], "summary_every": 4}),
+    ("start_job", {"goal": "g", "steps": ["a"], "summary_every": True}), ("nothing", {})])
 def test_wrong_calls_are_explained(conn, session, tool, arguments):
     with pytest.raises(Problem):
         session().call(tool, arguments)

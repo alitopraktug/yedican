@@ -255,6 +255,8 @@ button.row-label:focus-visible { outline-offset: -2px; }
 .lookup + .lookup { margin-top: 16px; } .lookup h4 { margin: 0 0 6px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
 .points { margin: 16px 0; } .points li { padding: 9px 0; border-top: 1px solid var(--line); font-weight: 600; }
 .points li:last-child { border-bottom: 1px solid var(--line); }
+.rivals { margin-top: 18px; } .rivals h3 { margin: 0; font-size: 18px; color: var(--ink); }
+.rivals li { display: grid; grid-template-columns: 2fr 5fr 5fr; gap: 8px 40px; padding: 18px 0; border-top: 1px solid var(--line-strong); }
 .use { margin-top: 14px; padding-left: 1.3em; list-style: decimal; } .use li { padding: 4px 0 8px 4px; }
 .use pre { margin-top: 8px; background: var(--surface); border: 1px solid var(--line); }
 .small { font-size: 13.5px; }
@@ -318,6 +320,7 @@ button.row-label:focus-visible { outline-offset: -2px; }
   .runs td:last-child { grid-column: 1 / -1; font-size: 14px; }
   h1 { font-size: 24px; }
   .home { gap: 60px; padding-block: 20px 48px; } .hero p { font-size: 17px; }
+  .rivals li { grid-template-columns: minmax(0, 1fr); }
   .hero, .split { grid-template-columns: minmax(0, 1fr); } .hero { padding-top: 12px; }
   .hero svg { order: -1; width: 150px; } .top { gap: 14px; } .top nav { gap: 14px; }
   .experiment { padding: 18px 16px; } .timeline li { grid-template-columns: minmax(0, 1fr); gap: 3px;

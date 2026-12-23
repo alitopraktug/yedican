@@ -2,7 +2,9 @@
 
 The session is the worker: this program holds the run while the session is open. It speaks the Model Context Protocol on
 stdin and stdout, and ends with the session. Then the lease is given up, and the next session in the same project gets
-the goal, the last results and the step to go on with, not the whole history.
+the goal, the decisions, the results since the last summary and the step to go on with, not the whole history. In a long
+job, a number of steps that the user chooses share a summary. The assistant writes it, and cannot finish the next step
+without it.
 
 It only talks to the database. What it returns goes to the assistant, and so to whoever runs the assistant's model.
 Start it with dev/assistant.mjs. `YEDICAN_PROJECT` replaces the project folder.
@@ -10,7 +12,9 @@ Start it with dev/assistant.mjs. `YEDICAN_PROJECT` replaces the project folder.
 
 import json
 import logging
+import math
 import os
+import re
 import sys
 import threading
 import time
@@ -25,7 +29,12 @@ log = logging.getLogger("yedican.mcp")
 
 LEASE_S = 15
 MAX_RESULT = 1000  # characters: results are read again by later sessions, so they have to stay short
-SHOWN = 5  # results of finished steps, unless all are asked for
+MAX_RESULTS = 8000  # characters of results without a summary that a new session gets
+COMING = 5  # names of the steps to come
+EVERY = range(5, 101)  # how many finished steps may share a summary
+MAX_DECISION = 300
+DECISIONS = 30  # shown to a new session. Older ones can be found.
+FOUND = 10
 APPROVAL_S = 7 * 24 * 3600
 VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 
@@ -35,18 +44,27 @@ but do not wait for its answer: send it in the same message as the first tool ca
 
 TEXT = {"type": "string"}
 TOOLS = [
-    {"name": "next_step", "description": "Where the work in this project stands: goal, last results, step to do now.",
+    {"name": "next_step", "description": "Where the work in this project stands: goal, decisions, summaries, last "
+                                         "results, step to do now. Use find for older steps before you guess or redo.",
      "inputSchema": {"type": "object", "properties": {
-         "all_results": {"type": "boolean", "description": f"Every result, not only the last {SHOWN}."}}}},
+         "find": {"type": "string",
+                  "description": "Only finished steps with these words, or a range such as 21-40."}}}},
     {"name": "start_job", "description": "Record a goal and its steps, in order. Each step should be useful alone.",
      "inputSchema": {"type": "object", "required": ["goal", "steps"], "properties": {
          "goal": TEXT, "steps": {"type": "array", "items": TEXT, "minItems": 1},
          "approve": {"type": "array", "items": {"type": "integer"},
-                     "description": "Numbers of risky steps, from 1, a person must approve in the panel first."}}}},
+                     "description": "Numbers of risky steps, from 1, a person must approve in the panel first."},
+         "summary_every": {"type": "integer", "description":
+                           "How many steps share a summary, 5 to 100. For more than 20 steps, ask the user before you "
+                           "start: 20 keeps more detail, 50 costs fewer tokens. Leave it out if you cannot ask."}}}},
     {"name": "finish_step", "description": "Record that the current step is done. Send it together with the first "
                                            "tool call of the next step.",
      "inputSchema": {"type": "object", "required": ["result"], "properties": {
          "result": {"type": "string", "description": "One or two sentences: what a new session has to know."},
+         "decision": {"type": "string", "description":
+                      "Only if this step decided something that later steps must follow. Every new session sees it."},
+         "summary": {"type": "string", "description": "Only when asked for: what those steps did and left open."},
+         "summary_every": {"type": "integer", "description": "Only if the user wants to change it from here on."},
          "add_steps": {"type": "array", "items": TEXT, "description": "New steps, for the end of the job."}}}},
     {"name": "cancel_job", "description": "Drop the unfinished job. Only if the user wants that.",
      "inputSchema": {"type": "object", "properties": {}}},
@@ -78,6 +96,21 @@ def _steps(titles, approve=()) -> list[dict]:
     return [_step(t, i in approve) for i, t in enumerate(titles, 1)]
 
 
+def _every(n) -> int | None:
+    if n is not None and (type(n) is not int or n not in EVERY):
+        raise Problem(f"summary_every must be a whole number from {EVERY[0]} to {EVERY[-1]}.")
+    return n
+
+
+def _room(steps: int) -> int:
+    """How many characters a summary of so many steps may have."""
+    return max(800, 30 * steps)
+
+
+def _line(s: dict) -> str:
+    return f"{s['n']}. {s['name']}: {s['result']}" + (f" Decision: {s['decision']}" if s["decision"] else "")
+
+
 class Session:
     def __init__(self, dsn: str, project: str, name: str = "assistant", lease_s: float = LEASE_S):
         self.dsn, self.queue, self.lease_s = dsn, f"assistant:{project}", lease_s
@@ -94,46 +127,95 @@ class Session:
             store.create_schema(self.conn)
         store.expire_approvals(self.conn)
         if tool == "next_step":
-            return self.next_step(a.get("all_results") is True)
+            return self.find(a["find"]) if a.get("find") else self.next_step()
         if tool == "start_job":
-            return self.start_job(a.get("goal"), a.get("steps"), a.get("approve") or [])
+            return self.start_job(a.get("goal"), a.get("steps"), a.get("approve") or [], a.get("summary_every"))
         if tool == "finish_step":
-            return self.finish_step(a.get("result"), a.get("add_steps") or [])
+            return self.finish_step(a.get("result"), a.get("add_steps") or [], a.get("decision"), a.get("summary"),
+                                    a.get("summary_every"))
         if tool == "cancel_job":
             return self.cancel_job()
         raise Problem(f"There is no tool {tool}.")
 
-    def next_step(self, everything: bool = False) -> str:
+    def next_step(self) -> str:
         if not self._hold():
             return self._why_not()
-        run = self._run()
-        done = store.finished_steps(self.conn, self.step)
-        shown = done if everything else done[-SHOWN:]
-        lines = [f"Goal: {run['name']}", f"Finished: {len(done)} of {self._count()} steps."]
-        if len(shown) < len(done):
-            lines.append(f"The last {len(shown)}:")
-        lines += [f"{s['index'] + 1}. {s['name']}: {s['output']}" for s in shown]
+        done = self._done()
+        blocks = [s for s in done if s["summary"]]
+        decisions = [f"- {s['decision']} (step {s['n']})" for s in done if s["decision"]]
+        lines = [f"Goal: {self._run()['name']}", f"Finished: {len(done)} of {self._count()} steps."]
+        if decisions:
+            older = len(decisions) - DECISIONS
+            lines.append("Decisions, the newest last" + (f", without {older} older ones:" if older > 0 else ":"))
+            lines += decisions[-DECISIONS:]
+        end = 0
+        for s in blocks:
+            lines.append(f"Steps {end + 1}-{s['summary_to']}: {s['summary']}")
+            end = s["summary_to"]
+        rest = done[end:]
+        # All of them: when only the last five were shown, Claude did the work of the others again to be sure.
+        room, hidden = MAX_RESULTS, len(rest)
+        while hidden and (room := room - len(_line(rest[hidden - 1]))) >= 0:
+            hidden -= 1
+        if hidden:
+            lines.append(f"Steps {end + 1}-{end + hidden} are finished too: use find to read their results.")
+        lines += map(_line, rest[hidden:])
         if self.step["attempt"] > 1:
             lines.append("An earlier session began the current step and did not finish it. Look at what is there.")
-        return "\n".join([*lines, self._now()])
+        lines.append(self._now())
+        coming = self.conn.execute("SELECT index, name FROM steps WHERE run_id = %s AND index > %s "
+                                   "ORDER BY index LIMIT %s",
+                                   (self.claim.run_id, self.step["index"], COMING)).fetchall()
+        if coming:
+            lines.append("After that: " + "; ".join(f"{s['index'] + 1}. {s['name']}" for s in coming))
+        return "\n".join([*lines, *self._wanted(done)])
 
-    def start_job(self, goal, titles, approve) -> str:
+    def find(self, words) -> str:
+        if not isinstance(words, str):
+            raise Problem("find must be a text.")
+        if not self._hold():
+            return self._why_not()
+        done = self._done()
+        if span := re.fullmatch(r"\s*(\d{1,9})\s*(?:-\s*(\d{1,9})\s*)?", words):
+            first, last = int(span[1]), int(span[2] or span[1])
+            found, limit = [s for s in done if first <= s["n"] <= last], EVERY[-1]
+        else:
+            wanted = words.casefold().split()
+            found = [s for s in done if all(w in _line(s).casefold() for w in wanted)][::-1]  # the newest first
+            limit = FOUND
+        if not found:
+            return "No finished step fits. Try fewer or other words."
+        more = [f"{len(found) - limit} more. Ask for less."] if len(found) > limit else []
+        return "\n".join([*map(_line, found[:limit]), *more])
+
+    def start_job(self, goal, titles, approve, every=None) -> str:
         if not isinstance(goal, str) or not goal.strip():
             raise Problem("A job needs a goal.")
         steps = _steps(titles, approve)
+        every = _every(every) or min(50, max(20, math.ceil(len(steps) / 100) * 10))
+        if steps:
+            steps[0]["input"]["summary_every"] = every
         with self.conn.transaction():
             # Two sessions may try this at the same time.
             self.conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (self.queue,))
             if self._unfinished():
                 raise Problem("This project has an unfinished job. Call next_step to continue it.")
             store.create_run(self.conn, goal, steps, queue=self.queue)
-        return self._now() if self._hold() else self._why_not()
+        if not self._hold():
+            return self._why_not()
+        note = f"\nEvery {every} steps you will be asked for a summary." if len(steps) > every else ""
+        return self._now() + note
 
-    def finish_step(self, result, added) -> str:
+    def finish_step(self, result, added, decision=None, summary=None, every=None) -> str:
         if not isinstance(result, str) or not result.strip():
             raise Problem("Say in one or two sentences what was done.")
-        if len(result) > MAX_RESULT:
-            raise Problem(f"The result has {len(result)} characters, at most {MAX_RESULT} are kept. Shorten it.")
+        every = _every(every)
+        for name, text, limit in (("result", result, MAX_RESULT), ("decision", decision or "", MAX_DECISION),
+                                  ("summary", summary or "", _room(EVERY[-1]))):
+            if not isinstance(text, str):
+                raise Problem(f"The {name} must be a text.")
+            if len(text) > limit:
+                raise Problem(f"The {name} has {len(text)} characters, at most {limit} are kept. Shorten it.")
         steps, mine = _steps(added), self.step
         if mine is None:
             raise Problem("No step is held by this session. Call next_step first.")
@@ -143,9 +225,19 @@ class Session:
         # work is still ours to record.
         if self.step["id"] != mine["id"]:
             raise Problem("Not recorded: another session went on with this job. " + self._now())
-        store.complete_step(self.conn, self.claim, self.step, result, steps)
+        due = self._due(done := self._done())
+        summary = (summary or "").strip()
+        if due and not summary:
+            raise Problem("Not recorded. Send this again with a summary.\n" + "\n".join(self._wanted(done)))
+        output = {"result": result, "decision": decision, "summary_every": every}
+        if due:
+            output |= {"summary": summary, "summary_to": due[-1]["n"]}
+        output = {k: v for k, v in output.items() if v}
+        store.complete_step(self.conn, self.claim, self.step, output if len(output) > 1 else result, steps)
         self.step = None
-        return "Recorded. " + (self._now() if self._hold() else self._why_not())
+        if not self._hold():
+            return "Recorded. " + self._why_not()
+        return "\n".join(["Recorded. " + self._now(), *self._wanted(self._done())])
 
     def cancel_job(self) -> str:
         run = self._unfinished()
@@ -222,6 +314,27 @@ class Session:
     def _unfinished(self) -> store.Row | None:
         return self.conn.execute("SELECT * FROM runs WHERE queue = %s AND finished_at IS NULL", (self.queue,)
                                  ).fetchone()
+
+    def _done(self) -> list[dict]:
+        """The finished steps. An output is a text, or an object if it has more than the result."""
+        return [{"n": s["index"] + 1, "name": s["name"], "decision": None, "summary": None,
+                 "summary_every": (s["input"] or {}).get("summary_every")}
+                | (s["output"] if isinstance(s["output"], dict) else {"result": s["output"]})
+                for s in store.finished_steps(self.conn, self.step)]
+
+    def _due(self, done: list[dict]) -> list[dict]:
+        """The oldest steps that need a summary now."""
+        end = max((s["summary_to"] for s in done if s["summary"]), default=0)
+        every = next((s["summary_every"] for s in reversed(done) if s["summary_every"]), 20)
+        return done[end:end + every] if len(done) >= end + every else []
+
+    def _wanted(self, done: list[dict]) -> list[str]:
+        """The request for a summary, with what it is about: a new session has not seen these steps."""
+        if not (due := self._due(done)):
+            return []
+        return [f"Your next finish_step must have a summary of steps {due[0]['n']}-{due[-1]['n']}, at most "
+                f"{_room(len(due))} characters: what was done, what is still open or failed. Their results:",
+                *map(_line, due)]
 
     def _now(self) -> str:
         return f"Now step {self.step['index'] + 1} of {self._count()}: {self.step['name']}"

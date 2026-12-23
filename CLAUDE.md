@@ -52,6 +52,7 @@ repeats the plan. If the long version finds a violation, it keeps its databases 
 ## Architecture rules
 
 - A session of a coding assistant is a worker too (`mcp.py`). Runs belong to a queue: never claim across queues.
+  Every word that `mcp.py` returns costs tokens: after a change there, run `tests.assistant_cost` again.
 - PostgreSQL is the queue (`FOR UPDATE SKIP LOCKED`) and the only source of truth.
 - A run is owned through a lease. `runs.attempt` is the fencing token: every worker write locks the run row
   and checks it.

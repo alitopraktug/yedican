@@ -21,7 +21,8 @@ dies, another worker continues after the last finished step, instead of paying f
 Python, FastAPI, PostgreSQL, Next.js and Kubernetes. *Yedi can* is Turkish for seven lives, which is how many a cat has
 there. This is a portfolio project, see [how it compares](#how-it-compares) to the tools for real use.
 
-**[Website](https://alitopraktug.github.io/yedican/)** ([Türkçe](https://alitopraktug.github.io/yedican/tr/)): kill an agent in the browser, without installing anything.
+**[Website](https://alitopraktug.github.io/yedican/)** ([Türkçe](https://alitopraktug.github.io/yedican/tr/)): kill an
+agent in the browser, without installing anything.
 
 ## Try it
 
@@ -46,7 +47,8 @@ On Linux, use `python3.14 -m venv .venv` and `.venv/bin/python` instead. Then op
 itself in the middle of the sales report, another one takes over, and the run waits for your approval. The engine, the
 processes and the crash are real; only the decisions of the agent are prepared.
 
-**Use it with Claude Code**, so that a new session goes on where the last one stopped: [below](#keep-the-work-of-claude-code).
+**Use it with Claude Code**, so that a new session goes on where the last one stopped:
+[below](#keep-the-work-of-claude-code).
 
 **Give the agent your own goals**: it needs Docker and [Ollama](https://ollama.com), and
 [agent.py](engine/yedican/agent.py) says how.
@@ -64,8 +66,8 @@ everything.
 
 A session ends in the middle of the work: the limit is reached, the terminal is closed, the computer restarts. The next
 one reads the same files and thinks the same thoughts again. With YediCan, Claude records each finished step, and a new
-session asks one question to learn the goal, the last results and what to do now. After the installation above, with
-Python and Node, tell Claude Code once:
+session asks one question to learn the goal, the decisions, the latest results and what to do now. After the
+installation above, with Python and Node, tell Claude Code once:
 
 ```
 claude mcp add yedican --scope user -- node C:/yedican/dev/assistant.mjs
@@ -75,42 +77,51 @@ Then say "plan this in YediCan" for a longer piece of work, and "continue" in a 
 a time. To watch it or to approve steps, start `python -m yedican.api` in `engine/`, with
 `DATABASE_URL=postgresql://postgres@127.0.0.1:5439/postgres`, and the panel.
 
-**Why not a Markdown file?** For short work, a file such as `PROGRESS.md` is just as good, and it needs no installation.
-Claude Code had to find one wrong function in each of 12 files and was cut off after two thirds. This is what the job
-cost in total, in thousands of tokens weighted by price, as the median of 5 repetitions (24 files and Sonnet: 3):
+**Long jobs** can have up to 1,000 steps. For more than 20, Claude asks how many of them should share a summary. When
+one is due, YediCan does not accept the next result without it. Decisions that later steps must follow are shown to
+every new session, and older steps can be searched.
+
+**Why not a Markdown file?** For short work, a file such as `PROGRESS.md` is nearly as good, and it needs no
+installation. Claude Code had to find one wrong function in each of 12 files and was cut off after two thirds. This is
+what the job cost in total, in thousands of tokens weighted by price, as the median of 5 repetitions (24 files and
+Sonnet: 3):
 
 | After the cut | 12 files | 24 longer files | 12 files, Sonnet |
 |---|---|---|---|
 | nothing was kept, start again | 280 | 893 | 249 |
 | `claude --resume`, within minutes | 181 | 629 | 164 |
 | `PROGRESS.md` | 217 | 588 | 161 |
-| **YediCan** | **196** | **570** | **160** |
+| **YediCan** | **184** | **582** | **161** |
 
-All 59 reports, those without a cut included, named every wrong function. So keeping records saved about a third, and YediCan was no more than slightly
-better than the file. The difference comes with the length of the work, because a file grows and is read as a whole,
-while YediCan gives the last five results. Learning where a job stands cost:
+All 59 reports, those without a cut included, named every wrong function. Keeping records saved about a third, whichever
+way. The difference comes with the length of the work, because a file grows and is read as a whole. This is what it cost
+a new session to find the next step and a decision made in step 7:
 
 | Finished steps | `PROGRESS.md` | YediCan |
 |---|---|---|
-| 10 | 5.3 | 4.6 |
-| 50 | 10.7 | 4.5 |
-| 200 | 31.1 | 4.5 |
+| 10 | 5.1 | 5.7 |
+| 50 | 10.8 | 6.4 |
+| 200 | 31.2 | 12.1 |
+| 400 | 58.5 | 14.9 |
 
-YediCan also adds what a file does not have: only one session at a time holds the job, risky steps wait for a person, and
-the panel shows everything. Claude is told to wait, but YediCan cannot stop it from acting on its own.
+A job of 46 steps in three sessions, whose end needed facts from the whole way there, cost 158 with YediCan and 197 with
+the file. Both gave the right answers in all three repetitions.
+
+YediCan also adds what a file does not have: only one session at a time holds the job, risky steps wait for a person,
+and the panel shows everything. Claude is told to wait, but YediCan cannot stop it from acting on its own.
 
 ![Two sessions of Claude Code in the panel: the first was closed in step 2, the second went on, and step 4 waits for a person](docs/images/assistant.png)
 
-What it does not do: work that is never interrupted gets 15% more expensive (206 instead of 179), because records cost
-tokens too. An unfinished step is done again. Older results are only read when Claude asks for them. And
-`--resume` is the better choice right after a crash if the work is short. The
-[method](docs/adr/0010-assistant.md) and [all runs](docs/examples/assistant-cost.json) are here.
+What it does not do: work that is never interrupted gets 16% more expensive (207 instead of 179), because records cost
+tokens too. An unfinished step is done again. A summary leaves things out, and Claude has to search for them. And
+`--resume` is the better choice right after a crash if the work is short. The [method](docs/adr/0010-assistant.md) and
+[all runs](docs/examples/assistant-cost.json) are here.
 
 **Where does the data go?** YediCan has no server and no account. It stores the goal, the steps and their results in a
 database in its own folder and opens no connection except to that database, on your computer. But Claude Code sends what
-it works on to Anthropic, with or without YediCan. If nothing may leave the computer, use the
-[built-in agent](engine/yedican/agent.py), whose model runs locally. The database has no password and is not encrypted,
-so programs on the same computer can read it: keep passwords and keys out of the results. [SECURITY.md](SECURITY.md) lists
+it works on to Anthropic, with or without YediCan. If nothing may leave the computer, use the [built-in
+agent](engine/yedican/agent.py), whose model runs locally. The database has no password and is not encrypted, so
+programs on the same computer can read it: keep passwords and keys out of the results. [SECURITY.md](SECURITY.md) lists
 the other limits.
 
 ## What a crash costs
@@ -191,14 +202,25 @@ A run is a list of steps. Workers take runs from a queue, which is a table in Po
    it is the same payment.
 
 The decisions and their reasons are in [docs/adr](docs/adr), starting with the
-[queue](docs/adr/0001-postgres-queue-with-leases.md) and [at-least-once steps](docs/adr/0002-at-least-once-steps.md). The
-[API](docs/API.md) is HTTP and WebSocket.
+[queue](docs/adr/0001-postgres-queue-with-leases.md) and [at-least-once steps](docs/adr/0002-at-least-once-steps.md).
+The [API](docs/API.md) is HTTP and WebSocket.
 
 The [working notes](docs/AI-WORKFLOW.md) say what went wrong in each phase and how it was found.
 
 ## How it compares
 
-For real use, choose an existing tool:
+For coding assistants, as their own documentation described them in December 2026:
+
+- [Beads](https://github.com/gastownhall/beads) is the closest and does more: a graph of tasks for several agents,
+  synced between machines, with leases, gates for people and summaries of old tasks. Choose it for a team. There, a
+  task of a dead agent returns when somebody runs `bd reclaim`; here the next session takes over by itself, and a long
+  job cannot go on without its summaries.
+- [claude-mem](https://github.com/thedotmack/claude-mem) lets a second agent take notes of everything, for later
+  search. It needs no plan. YediCan uses no extra model, and knows which step is done and who holds the job.
+- [Task Master](https://github.com/eyaltoledano/claude-task-master) turns a description of a product into tasks, with
+  model calls of its own. YediCan leaves the plan to your assistant.
+
+To run agents in production:
 
 - [Temporal](https://temporal.io) is a mature durable execution platform with its own server, SDKs in several
   languages and workflow replay.
