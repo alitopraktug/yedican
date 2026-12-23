@@ -32,7 +32,11 @@ real on a page without a server, so it is played from recordings, and the page s
 - The time of "starting over" is calculated: the time until the crash plus one whole run. It is the best case for starting
   over, because it assumes that somebody notices the crash at once.
 
-With `YEDICAN_DEMO_ONLY=1` the panel shows only the demo, for a public site without an API.
+## The public site
+
+With `YEDICAN_SITE` set to its address, the build writes plain files: the start page in English and Turkish, and the recorded
+runs. GitHub Pages serves them for nothing, and there is no server that could be attacked or go down. Pages that need one
+end in `.live.tsx` and are left out of that build, so the live panel cannot be published by mistake.
 
 ## The list
 

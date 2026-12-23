@@ -1,1 +1,0 @@
-An agent's steps over time. worker-a dies, and worker-b continues after a pause.

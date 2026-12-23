@@ -21,6 +21,8 @@ dies, another worker continues after the last finished step, instead of paying f
 Python, FastAPI, PostgreSQL, Next.js and Kubernetes. *Yedi can* is Turkish for seven lives, which is how many a cat has
 there. This is a portfolio project, see [how it compares](#how-it-compares) to the tools for real use.
 
+**[Website](https://alitopraktug.github.io/yedican/)** ([Türkçe](https://alitopraktug.github.io/yedican/tr/)): kill an agent in the browser, without installing anything.
+
 ## Try it
 
 **Kill an agent in the browser.** With Node 24, open http://localhost:3000/demo after:
@@ -108,7 +110,8 @@ tokens too. An unfinished step is done again. Older results are only read when C
 database in its own folder and opens no connection except to that database, on your computer. But Claude Code sends what
 it works on to Anthropic, with or without YediCan. If nothing may leave the computer, use the
 [built-in agent](engine/yedican/agent.py), whose model runs locally. The database has no password and is not encrypted,
-so programs on the same computer can read it: keep passwords and keys out of the results.
+so programs on the same computer can read it: keep passwords and keys out of the results. [SECURITY.md](SECURITY.md) lists
+the other limits.
 
 ## What a crash costs
 

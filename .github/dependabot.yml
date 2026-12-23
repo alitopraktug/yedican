@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: [/web, /dev]
+    schedule: { interval: monthly }
+    groups: { npm: { patterns: ["*"] } }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: pip
+    directory: /engine
+    schedule: { interval: monthly }
+    groups: { python: { patterns: ["*"] } }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ["*"] } }
+    cooldown: { default-days: 7 }

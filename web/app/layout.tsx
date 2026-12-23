@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.YEDICAN_SITE ?? "http://localhost:3000"),
   title: { default: "Runs · YediCan", template: "%s · YediCan" },
   description: "Follow and replay runs of the YediCan execution engine.",
 };

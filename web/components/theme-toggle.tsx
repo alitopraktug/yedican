@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 
 type Theme = "system" | "light" | "dark";
 
-export function ThemeToggle() {
+const WORDS = { en: ["Theme", "System theme", "Light", "Dark"], tr: ["Tema", "Sistem teması", "Açık", "Koyu"] };
+
+export function ThemeToggle({ lang }: { lang: "en" | "tr" }) {
+  const [label, system, light, dark] = WORDS[lang];
   const [theme, setTheme] = useState<Theme>("system");
   useEffect(() => {
     const saved = document.documentElement.dataset.theme;
@@ -24,11 +27,11 @@ export function ThemeToggle() {
 
   return (
     <label className="theme">
-      <span className="hidden">Theme</span>
+      <span className="hidden">{label}</span>
       <select value={theme} onChange={(e) => choose(e.target.value as Theme)}>
-        <option value="system">System theme</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
+        <option value="system">{system}</option>
+        <option value="light">{light}</option>
+        <option value="dark">{dark}</option>
       </select>
     </label>
   );

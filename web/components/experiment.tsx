@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
-import { type Bar, inWords, minutes, MODEL, plainName, RESCUES, saving, timeline, until } from "@/lib/rescue";
+import { type Lang, WORDS } from "@/lib/experiment-words";
+import { type Bar, minutes, MODEL, RESCUES, saving, timeline, until } from "@/lib/rescue";
 import { Icon } from "./icon";
 
 const SPEED = 8;
@@ -12,7 +13,8 @@ const LONGEST = Math.max(...LINES.map((l) => l.length));
 const colour = (worker: string) => (worker === "worker-a" ? "var(--worker-1)" : "var(--worker-2)");
 
 /** A visitor kills the worker of an agent and sees what happens. Played from recordings of processes that were killed. */
-export function Experiment() {
+export function Experiment({ lang }: { lang: Lang }) {
+  const w = WORDS[lang];
   const [chosen, setChosen] = useState(0); // which recording
   const [now, setNow] = useState(0); // ms of the run
   const [phase, setPhase] = useState<"ready" | "playing" | "paused" | "over">("ready");
@@ -60,22 +62,22 @@ export function Experiment() {
     <section className="panel experiment" aria-labelledby="experiment-title">
       <div className="experiment-head">
         <div>
-          <h2 id="experiment-title">Try it: kill the worker</h2>
-          <p className="quiet">The agent’s goal: add up sales.csv by region and save the totals as report.md.</p>
+          <h2 id="experiment-title">{w.title}</h2>
+          <p className="quiet">{w.goal}</p>
         </div>
         <div className="controls">
           {(phase === "playing" || phase === "paused") && (
             <button type="button" onClick={() => setPhase(phase === "playing" ? "paused" : "playing")}>
-              {phase === "playing" ? "Pause" : "Go on"}
+              {phase === "playing" ? w.pause : w.goOn}
             </button>
           )}
-          {phase === "ready" && <button type="button" className="primary big" onClick={start}><Icon name="play" />Start the agent</button>}
+          {phase === "ready" && <button type="button" className="primary big" onClick={start}><Icon name="play" />{w.start}</button>}
           {(phase === "playing" || phase === "paused") && (
             <button type="button" className="danger big" disabled={!target} onClick={kill}>
-              <Icon name="lost" />{dead ? "worker-a is dead" : "Kill worker-a"}
+              <Icon name="lost" />{dead ? w.dead : w.kill}
             </button>
           )}
-          {phase === "over" && <button type="button" className="primary big" onClick={start}><Icon name="retry" />Start again</button>}
+          {phase === "over" && <button type="button" className="primary big" onClick={start}><Icon name="retry" />{w.again}</button>}
         </div>
       </div>
 
@@ -87,7 +89,7 @@ export function Experiment() {
       <ol className="timeline">
         {WHOLE.steps.map((step) => (
           <li key={step.id}>
-            <span className="cut">{plainName(step)}</span>
+            <span className="cut">{w.step(step)}</span>
             <span className="track">
               {phase === "ready" && WHOLE.bars.filter((b) => b.step === step.index).map((b) => (
                 <span key={b.from} className="block ghost" style={place(b.from, b.to)} />
@@ -100,35 +102,34 @@ export function Experiment() {
           </li>
         ))}
       </ol>
-      <ul className="legend" aria-label="Legend">
+      <ul className="legend" aria-label={w.legend}>
         <li><i style={{ "--c": colour("worker-a") } as CSSProperties} />worker-a</li>
         <li><i style={{ "--c": colour("worker-b") } as CSSProperties} />worker-b</li>
-        <li><i className="waiting" />waiting for a person</li>
-        <li><i className="gap" />nobody has noticed yet</li>
+        <li><i className="waiting" />{w.person}</li>
+        <li><i className="gap" />{w.unnoticed}</li>
       </ul>
 
       {phase === "over" && !result && (
-        <p className="notice">Nothing went wrong this time. Start again and kill the worker, at any step you like.</p>
+        <p className="notice">{w.nothing}</p>
       )}
-      {result && <Result {...result} step={plainName(line.steps[RESCUES[chosen]!.killed_in!]!)}
+      {result && <Result {...result} w={w} lang={lang} step={w.step(line.steps[RESCUES[chosen]!.killed_in!]!)}
         run={RESCUES[chosen]!.initial.run.id} />}
 
       <p className="small quiet">
-        Shown {SPEED} times faster. These are recordings: {MODEL} worked on the goal on four processor cores, and then a real
-        worker process was killed once in each step. Your click picks the recording for the step on screen.
+        {w.honest(SPEED, MODEL)}
       </p>
     </section>
   );
 
   function describe(): string {
-    if (phase === "ready") return "An agent will work for about two minutes. Kill its worker whenever you like.";
-    if (phase === "over") return line.killedAt === null ? "Finished without a crash." : "Finished, in spite of the crash.";
-    if (dead && now < line.noticedAt!) return "worker-a is dead. Another worker may take over when its lease ends.";
-    if (!current) return "worker-a picks up the run.";
-    const name = plainName(line.steps[current.step]!);
-    if (current.worker === null) return `${name}: waits until a person has agreed. No worker is kept busy.`;
-    const again = dead && current.step === RESCUES[chosen]!.killed_in ? " again" : "";
-    return `${current.worker} works on step ${current.step + 1} of ${line.steps.length}${again}: ${name}`;
+    if (phase === "ready") return w.ready;
+    if (phase === "over") return line.killedAt === null ? w.finished : w.finishedAnyway;
+    if (dead && now < line.noticedAt!) return w.deadNow;
+    if (!current) return w.picksUp;
+    const name = w.step(line.steps[current.step]!);
+    if (current.worker === null) return w.waits(name);
+    const again = dead && current.step === RESCUES[chosen]!.killed_in;
+    return w.works(current.worker, current.step + 1, line.steps.length, again, name);
   }
 }
 
@@ -146,32 +147,30 @@ function Block({ bar }: { bar: Bar }) {
   );
 }
 
-function Result({ kept, tokens, ms, rescued, restarted, step, run }: ReturnType<typeof saving> & { step: string; run: string }) {
+function Result({ kept, tokens, ms, rescued, restarted, step, run, w, lang }: ReturnType<typeof saving>
+  & { step: string; run: string; w: (typeof WORDS)[Lang]; lang: Lang }) {
   const longest = Math.max(rescued, restarted);
   return (
     <div className="result">
       <h3>
-        {kept === 0 ? "Nothing was finished yet, so nothing could be saved."
-          : `${kept} finished ${kept === 1 ? "step was" : "steps were"} kept. Only “${step}” ran again.`}
+        {kept === 0 ? w.nothingKept : w.kept(kept, step)}
       </h3>
       <dl className="compare">
         <div>
-          <dt>With YediCan</dt>
+          <dt>{w.withUs}</dt>
           <dd><span className="bar" style={{ width: `${(rescued / longest) * 100}%` }} />{minutes(rescued)}</dd>
         </div>
         <div>
-          <dt>Starting over at once</dt>
+          <dt>{w.over}</dt>
           <dd><span className="bar other" style={{ width: `${(restarted / longest) * 100}%` }} />{minutes(restarted)}</dd>
         </div>
       </dl>
       <p>
-        {kept > 0 && <>The model did not have to read and write {tokens.toLocaleString("en")} tokens again, and{" "}
-          {inWords(ms)} of work were not repeated. </>}
-        {rescued > restarted && <>Starting over would have been faster here: another worker waits up to 15 seconds before it
-          takes over, to be sure that the first one is dead. </>}
-        <Link href={`/demo/runs/${run}`}>Look at every event of this run</Link>
+        {kept > 0 && `${w.spared(tokens.toLocaleString(lang), ms)} `}
+        {rescued > restarted && `${w.slower} `}
+        <Link href={`/demo/runs/${run}`}>{w.events}</Link>
       </p>
-      <p className="small quiet">The second time is calculated: until the crash, plus the whole run once more.</p>
+      <p className="small quiet">{w.calculated}</p>
     </div>
   );
 }

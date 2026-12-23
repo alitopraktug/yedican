@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test \"lib/*.test.ts\"",
     "e2e": "playwright test",
+    "e2e:site": "playwright test -c playwright.site.config.ts",
     "e2e:live": "node ../dev/postgres.mjs node node_modules/@playwright/test/cli.js test -c playwright.live.config.ts"
   },
   "dependencies": {

@@ -8,7 +8,7 @@ Speak Turkish with the user, in plain words. Code, commits and repository docs a
 ## Status
 
 All six phases are built. The sandbox has not been tried on Windows yet. The agent does not run in Kubernetes, because its
-sandbox needs Docker. The demo has no public address yet.
+sandbox needs Docker.
 
 Phases: 1 engine and crash test, 2 sandbox, 3 FastAPI + WebSocket + agent, 4 panel on the real API and
 replay, 5 Kubernetes and monitoring, 6 measurements, demo and README.
@@ -92,7 +92,9 @@ npm run e2e:live --prefix web           # the same with the real API, workers an
 
 - `web/lib/runs.json` and `rescue.json` are copies of those in `docs/examples/`. Copy them again after an export; tests
   compare them.
-- `YEDICAN_DEMO_ONLY=1` shows only the demo, for a public site.
+- `YEDICAN_SITE=https://…` builds the public site as plain files in `out/`; `npm run e2e:site --prefix web` tests it, and
+  `site.yml` publishes it on GitHub Pages. Files ending in `.live.tsx` are only in the panel, `.site.tsx` only on the site.
+- The start page exists in English and Turkish: change both texts in `components/landing.tsx`.
 - Colour means a worker or a state, nothing else. A state always has an icon and a word too.
 - Everything from a run is untrusted text. Never render it as HTML.
 

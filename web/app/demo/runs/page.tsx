@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { RunList } from "@/components/run-list";
 
-export { default } from "@/app/(live)/page";
 export const metadata: Metadata = { title: "Runs" };
+
+export default function DemoRuns() {
+  return <RunList />;
+}

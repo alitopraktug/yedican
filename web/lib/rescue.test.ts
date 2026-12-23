@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { plainName, RESCUES, saving, timeline, until } from "./rescue.ts";
+import { WORDS } from "./experiment-words.ts";
+import { RESCUES, saving, timeline, until } from "./rescue.ts";
 
 const [whole, ...killed] = RESCUES.map(timeline);
 
@@ -19,7 +20,7 @@ test("there is one run without a crash and one for each step that was killed", (
 test("every recording took the same way as the one without a crash", () => {
   // The page switches from one to another in the middle, so the finished steps must look the same in both.
   for (const line of killed) {
-    assert.deepEqual(line.steps.map(plainName), whole!.steps.map(plainName));
+    assert.deepEqual(line.steps.map(WORDS.en.step), whole!.steps.map(WORDS.en.step));
     for (const bar of line.bars.filter((b) => b.to < line.killedAt!)) {
       const same = whole!.bars.find((b) => b.step === bar.step && b.worker === bar.worker)!;
       assert.ok(Math.abs(bar.from - same.from) < 1500 && Math.abs(bar.to - same.to) < 1500,

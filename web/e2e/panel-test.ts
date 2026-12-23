@@ -19,7 +19,8 @@ export const slider = (page: Page) => page.getByRole("slider", { name: "Event to
 export async function looksRight(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]!.target}`)).toEqual([]);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  // Not window.innerWidth: a phone zooms out until everything fits, so that is never too small.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 }
 
 export { expect };

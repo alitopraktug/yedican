@@ -75,28 +75,6 @@ export function tokensOf(step: Step): number {
   return read + written;
 }
 
-/** In words for somebody who sees it for the first time. */
-export function plainName(step: Step): string {
-  const input = step.input as { name?: string };
-  const output = step.output as { tool?: string } | null;
-  const decided: Record<string, string> = {
-    read_file: "Model asks for the file", run_python: "Model writes a script", save_file: "Model writes the report",
-  };
-  switch (step.name) {
-    case "agent": return decided[output?.tool ?? ""] ?? "Model answers";
-    case "read_file": return `Read ${input.name}`;
-    case "run_python": return "Run the script";
-    case "save_file": return `Save ${input.name}`;
-    default: return step.name;
-  }
-}
-
-export function inWords(ms: number): string {
-  const s = Math.round(ms / 1000);
-  const parts = [[Math.floor(s / 60), "minute"], [s % 60, "second"]] as const;
-  return parts.filter(([n]) => n > 0).map(([n, unit]) => `${n} ${unit}${n === 1 ? "" : "s"}`).join(" ") || "0 seconds";
-}
-
 export function minutes(ms: number): string {
   const s = Math.round(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
