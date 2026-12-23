@@ -153,4 +153,6 @@ crash behaviour is tested by killing real processes.
 
 ---
 
-© 2026 alitopraktug. All rights reserved. The code is shared for portfolio review.
+Built by [Ali Toprak Tuğtekin](https://github.com/alitopraktug).
+
+© 2026 Ali Toprak Tuğtekin. All rights reserved. The code is shared for portfolio review.
