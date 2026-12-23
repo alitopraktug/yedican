@@ -29,10 +29,10 @@ def kubectl(*command: str, check: bool = True) -> str:
 
 
 def pods(app: str) -> list[str]:
-    """Those that run and were not asked to stop."""
+    """Those whose process runs and was not asked to stop. After a second crash, a pod waits before it starts again."""
     items = json.loads(kubectl("get", "pods", "-l", f"app={app}", "-o", "json"))["items"]
-    return [p["metadata"]["name"] for p in items
-            if "deletionTimestamp" not in p["metadata"] and p["status"]["phase"] == "Running"]
+    return [p["metadata"]["name"] for p in items if "deletionTimestamp" not in p["metadata"]
+            and any("running" in c["state"] for c in p["status"].get("containerStatuses", []))]
 
 
 def kill(pod: str) -> None:
