@@ -235,4 +235,4 @@ crash behaviour is tested by killing real processes.
 
 Built by [Ali Toprak Tuğtekin](https://github.com/alitopraktug).
 
-© 2026 Ali Toprak Tuğtekin. All rights reserved. The code is shared for portfolio review.
+© 2026 Ali Toprak Tuğtekin. Released under the [MIT License](LICENSE).
