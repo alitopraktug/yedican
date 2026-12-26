@@ -148,7 +148,8 @@ Claude then asks how often to summarise. The step that changes the database wait
 - **Record decisions as decisions.** "Amounts are whole numbers of kuruş" belongs there, because every new session sees
   the last 30. "Module 12 is done" does not.
 - **Choose how often to summarise.** 20 steps per summary keep more detail, 50 cost fewer tokens. Take 20 if later steps
-  depend on earlier ones, and 50 if they are alike. You can change it at any time: "summarise every 50 steps from now on".
+  depend on earlier ones, and 50 if they are alike. To change it later, say "summarise every 50 steps from now on".
+  Sonnet recorded that in 3 of 3 tries, but Haiku only in 1 of 3, so it is best to choose at the start.
 - **Ask for old steps instead of repeating them.** "Look up steps 21-40 in YediCan" or "what did we do about the login?"
   reads only the steps that fit. This works until the job is finished.
 - **Close a session between two steps**, not in the middle of one. Then nothing is done again, and the next session can
