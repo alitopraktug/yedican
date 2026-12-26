@@ -192,3 +192,9 @@ Found by reading only, not reproduced:
   again whose results it was not shown. The same gap had been there from the start. After the fix it was 184.
 - The first test for narrow screens could not fail: a phone zooms out until everything fits. The picture showed a page that
   was too wide. The test now compares with the real width.
+
+## 2026-12-26: a field that was ignored
+
+- While trying the sentences for the README with the real Claude Code, Claude looked into the database and saw that a new
+  interval for summaries had not been recorded. Haiku had guessed a field that does not exist, and YediCan had said nothing.
+- The user asked for a fix. All measurements with YediCan were repeated afterwards. They changed by 1 to 3%, up and down.

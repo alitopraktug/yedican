@@ -91,7 +91,7 @@ Sonnet: 3):
 | nothing was kept, start again | 280 | 893 | 249 |
 | `claude --resume`, within minutes | 181 | 629 | 164 |
 | `PROGRESS.md` | 217 | 588 | 161 |
-| **YediCan** | **184** | **582** | **161** |
+| **YediCan** | **186** | **595** | **162** |
 
 All 59 reports, those without a cut included, named every wrong function. Keeping records saved about a third, whichever
 way. The difference comes with the length of the work, because a file grows and is read as a whole. This is what it cost
@@ -99,12 +99,12 @@ a new session to find the next step and a decision made in step 7:
 
 | Finished steps | `PROGRESS.md` | YediCan |
 |---|---|---|
-| 10 | 5.1 | 5.7 |
+| 10 | 5.6 | 5.8 |
 | 50 | 10.8 | 6.4 |
-| 200 | 31.2 | 12.1 |
-| 400 | 58.5 | 14.9 |
+| 200 | 31.4 | 12.1 |
+| 400 | 58.4 | 15.0 |
 
-A job of 46 steps in three sessions, whose end needed facts from the whole way there, cost 158 with YediCan and 197 with
+A job of 46 steps in three sessions, whose end needed facts from the whole way there, cost 163 with YediCan and 196 with
 the file. Both gave the right answers in all three repetitions.
 
 YediCan also adds what a file does not have: only one session at a time holds the job, risky steps wait for a person,
@@ -112,7 +112,7 @@ and the panel shows everything. Claude is told to wait, but YediCan cannot stop 
 
 ![Two sessions of Claude Code in the panel: the first was closed in step 2, the second went on, and step 4 waits for a person](docs/images/assistant.png)
 
-What it does not do: work that is never interrupted gets 16% more expensive (207 instead of 179), because records cost
+What it does not do: work that is never interrupted gets 13% more expensive (203 instead of 179), because records cost
 tokens too. An unfinished step is done again. A summary leaves things out, and Claude has to search for them. And
 `--resume` is the better choice right after a crash if the work is short. The [method](docs/adr/0010-assistant.md) and
 [all runs](docs/examples/assistant-cost.json) are here.
@@ -123,14 +123,14 @@ tokens too. An unfinished step is done again. A summary leaves things out, and C
 
 | Your work | Use | Why |
 |---|---|---|
-| Short, done in one session | nothing | Records cost 16% more and are never read |
+| Short, done in one session | nothing | Records cost 13% more and are never read |
 | Short, cut off a minute ago | `claude --resume` | It cost about the same as YediCan in the test with 12 files, and needs no records |
 | About 10 steps over a few sessions | either | A Markdown file and YediCan cost about the same |
-| 50 steps or more | YediCan | Finding the place costs 41% less after 50 steps, 61% after 200 and 75% after 400 |
+| 50 steps or more | YediCan | Finding the place costs 41% less after 50 steps, 61% after 200 and 74% after 400 |
 | Several sessions open, or risky steps | YediCan | One session holds the job, and a person can approve steps |
 
-In the test with 12 files, records cost 28 thousand tokens when nothing went wrong, and saved 96 thousand after a cut. So
-they pay off if about one job in four is cut off. That is calculated from one kind of task, so take it as a rough guide.
+In the test with 12 files, records cost 24 thousand tokens when nothing went wrong, and saved 95 thousand after a cut. So
+they pay off if about one job in five is cut off. That is calculated from one kind of task, so take it as a rough guide.
 
 **How to plan a job.** Tell Claude what a step is, for example:
 
@@ -149,7 +149,7 @@ Claude then asks how often to summarise. The step that changes the database wait
   the last 30. "Module 12 is done" does not.
 - **Choose how often to summarise.** 20 steps per summary keep more detail, 50 cost fewer tokens. Take 20 if later steps
   depend on earlier ones, and 50 if they are alike. To change it later, say "summarise every 50 steps from now on".
-  Sonnet recorded that in 3 of 3 tries, but Haiku only in 1 of 3, so it is best to choose at the start.
+  Sonnet recorded that in 3 of 3 tries and Haiku in 8 of 9, so with a small model it is safer to choose at the start.
 - **Ask for old steps instead of repeating them.** "Look up steps 21-40 in YediCan" or "what did we do about the login?"
   reads only the steps that fit. This works until the job is finished.
 - **Close a session between two steps**, not in the middle of one. Then nothing is done again, and the next session can

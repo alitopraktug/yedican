@@ -13,7 +13,7 @@ const CONNECT = "claude mcp add yedican --scope user -- node C:/yedican/dev/assi
 const TRIAL = [[[3, 4]], [[5, 6]], [[7, 8]], [[9, 10], [12, 13]], [[14, 15]], [[16, 17]]] as const;
 const CLOSED = 10;
 /** Thousands of tokens weighted by price, from docs/examples/assistant-cost.json. */
-const LOOKUPS = [[10, 5.1, 5.7], [50, 10.8, 6.4], [200, 31.2, 12.1], [400, 58.5, 14.9]] as const;
+const LOOKUPS = [[10, 5.6, 5.8], [50, 10.8, 6.4], [200, 31.4, 12.1], [400, 58.4, 15.0]] as const;
 
 const WORDS = {
   en: {
@@ -37,7 +37,7 @@ const WORDS = {
     lookupNote: "Thousands of tokens, weighted by price. Median of three runs with the real Claude Code.",
     more: ["You choose how often a long job is summarised.", "Decisions are shown to every new session.", "Older steps can be searched.",
       "Only one session at a time works on a job.", "Risky steps can wait for a person.", "The panel shows every step, live and afterwards."],
-    price: "The price: work that is never interrupted became 16% more expensive, because records cost tokens too. For short work in one go you do not need YediCan.",
+    price: "The price: work that is never interrupted became 13% more expensive, because records cost tokens too. For short work in one go you do not need YediCan.",
     measured: "How it was measured, with all results",
     data: "Where does the data go?",
     dataText: "YediCan has no server and no account. It keeps the goal, the steps and their results in a database on your "
@@ -109,7 +109,7 @@ const WORDS = {
     lookupNote: "Fiyatına göre ağırlıklı token. Gerçek Claude Code ile üç denemenin ortancası.",
     more: ["Uzun işin kaç adımda bir özetleneceğini sen seçersin.", "Alınan kararları her yeni oturum görür.", "Eski adımlarda arama yapılabilir.",
       "Bir işte aynı anda tek oturum çalışır.", "Riskli adımlar bir insanın onayını bekleyebilir.", "Panel her adımı canlı ve sonradan gösterir."],
-    price: "Bedeli: Hiç kesilmeyen iş %16 pahalılaştı, çünkü kayıt tutmak da token harcar. Tek seferde biten kısa işte YediCan’a gerek yok.",
+    price: "Bedeli: Hiç kesilmeyen iş %13 pahalılaştı, çünkü kayıt tutmak da token harcar. Tek seferde biten kısa işte YediCan’a gerek yok.",
     measured: "Nasıl ölçüldü, bütün sonuçlar (İngilizce)",
     data: "Verin nereye gidiyor?",
     dataText: "YediCan’ın sunucusu ve üyeliği yok. Hedefi, adımları ve sonuçları senin bilgisayarındaki bir veritabanında tutar, "
@@ -235,7 +235,7 @@ export function Landing({ lang }: { lang: Lang }) {
           {LOOKUPS.map(([n, md, us]) => (
             <div key={n} className="lookup">
               <h4>{w.steps_(n)}</h4>
-              <Bars rows={[["YediCan", us, true], [w.md, md, false]]} text={number} longest={58.5} />
+              <Bars rows={[["YediCan", us, true], [w.md, md, false]]} text={number} longest={58.4} />
             </div>
           ))}
           <p className="small quiet">{w.lookupNote}</p>

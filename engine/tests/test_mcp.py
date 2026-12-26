@@ -206,6 +206,15 @@ def test_wrong_calls_are_explained(conn, session, tool, arguments):
         session().call(tool, arguments)
 
 
+def test_a_guessed_field_is_refused_instead_of_ignored(conn, session):
+    a = session()
+    start(a, "one", "two")
+    with pytest.raises(Problem, match="finish_step has no step. It takes result, decision, summary, summary_every"):
+        a.call("finish_step", {"step": 1, "result": "done"})
+    assert step_rows(conn, run_id(conn))[0]["status"] == "running"
+    assert a.call("finish_step", {"result": "done", "summary_every": 50}) == "Recorded. Now step 2 of 2: two"
+
+
 def test_closing_many_sessions_does_not_fail_the_job(conn, session):
     start(session(), "one")
     for _ in range(8):

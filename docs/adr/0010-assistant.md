@@ -20,7 +20,11 @@ workers. If a lease ran out while the computer slept and nobody else finished th
 **Every word is paid for.** There are four tools, and a result has at most 1,000 characters. The first version made
 Claude wait for the answer to each `finish_step`, which doubled the number of requests: work without an interruption
 cost 45% more than without records. Now Claude is told to send it together with the first tool call of the next step,
-and it is 16%.
+and it is 13%.
+
+**Guessed fields.** Haiku sometimes calls a tool without reading its description and guesses the fields. A wrong one was
+ignored, and with it what the user had asked for: a new interval for summaries was recorded in 1 of 3 tries. Now a wrong
+field is refused, with the right ones, and the first instructions name the fields of `finish_step`. After that it was 8 of 9.
 
 **Long jobs.** At first a new session got only the last five results. In a job of hundreds of steps, a decision from the
 beginning was lost, and even in short ones Claude did the work of the hidden steps again to be sure. Now it gets:

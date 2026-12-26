@@ -40,7 +40,8 @@ VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 
 INSTRUCTIONS = """YediCan keeps long work across sessions. When the user asks to continue, call next_step before \
 reading files. For new work with several steps, call start_job. Record every step with finish_step before you go on, \
-but do not wait for its answer: send it in the same message as the first tool call of the next step."""
+but do not wait for its answer: send it in the same message as the first tool call of the next step. It takes result, \
+and if needed decision, summary, summary_every and add_steps."""
 
 TEXT = {"type": "string"}
 TOOLS = [
@@ -69,6 +70,7 @@ TOOLS = [
     {"name": "cancel_job", "description": "Drop the unfinished job. Only if the user wants that.",
      "inputSchema": {"type": "object", "properties": {}}},
 ]
+FIELDS = {t["name"]: t["inputSchema"]["properties"] for t in TOOLS}
 
 
 class Problem(Exception):
@@ -122,6 +124,10 @@ class Session:
         threading.Thread(target=self._heartbeat, daemon=True).start()
 
     def call(self, tool: str, a: dict) -> str:
+        # A small model may guess the fields. Ignoring a wrong one would lose what the user asked for, without a word.
+        if unknown := sorted(set(a) - set(FIELDS.get(tool, a))):
+            raise Problem(f"Nothing was done: {tool} has no {', '.join(unknown)}. It takes "
+                          f"{', '.join(FIELDS[tool]) or 'nothing'}. Send it again, with all that the user asked for.")
         if self.conn is None or self.conn.closed:
             self.conn = store.connect(self.dsn)
             store.create_schema(self.conn)
