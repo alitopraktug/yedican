@@ -117,6 +117,45 @@ tokens too. An unfinished step is done again. A summary leaves things out, and C
 `--resume` is the better choice right after a crash if the work is short. The [method](docs/adr/0010-assistant.md) and
 [all runs](docs/examples/assistant-cost.json) are here.
 
+### Get the most out of it
+
+**When does it pay off?** The longer the job and the more often it is cut off, the more it saves:
+
+| Your work | Use | Why |
+|---|---|---|
+| Short, done in one session | nothing | Records cost 16% more and are never read |
+| Short, cut off a minute ago | `claude --resume` | It cost about the same as YediCan in the test with 12 files, and needs no records |
+| About 10 steps over a few sessions | either | A Markdown file and YediCan cost about the same |
+| 50 steps or more | YediCan | Finding the place costs 41% less after 50 steps, 61% after 200 and 75% after 400 |
+| Several sessions open, or risky steps | YediCan | One session holds the job, and a person can approve steps |
+
+In the test with 12 files, records cost 28 thousand tokens when nothing went wrong, and saved 96 thousand after a cut. So
+they pay off if about one job in four is cut off. That is calculated from one kind of task, so take it as a rough guide.
+
+**How to plan a job.** Tell Claude what a step is, for example:
+
+```
+Plan this in YediCan: move the 60 modules in src/ to the new date type. One module per step, with its tests.
+The last step is a run of all tests. Let me approve the step that changes the database.
+```
+
+Claude then asks how often to summarise. The step that changes the database waits until you approve it in the panel.
+
+- **Make each step useful alone.** A step that is cut off is done again from its beginning. So a step should be small
+  enough to repeat, but not so small that there is more to record than to do: one file, one module, one question.
+- **Keep results short.** Later sessions read them again. One or two sentences are enough: what was done, where it is,
+  what is still open. The limit is 1,000 characters.
+- **Record decisions as decisions.** "Amounts are whole numbers of kuruş" belongs there, because every new session sees
+  the last 30. "Module 12 is done" does not.
+- **Choose how often to summarise.** 20 steps per summary keep more detail, 50 cost fewer tokens. Take 20 if later steps
+  depend on earlier ones, and 50 if they are alike. You can change it at any time: "summarise every 50 steps from now on".
+- **Ask for old steps instead of repeating them.** "Look up steps 21-40 in YediCan" or "what did we do about the login?"
+  reads only the steps that fit. This works until the job is finished.
+- **Close a session between two steps**, not in the middle of one. Then nothing is done again, and the next session can
+  go on at once. After a crash it waits up to 15 seconds.
+- **Keep `CLAUDE.md` for rules.** It says how to work in the project, YediCan says how far the job is. They work
+  together, and progress notes no longer make `CLAUDE.md` longer.
+
 **Where does the data go?** YediCan has no server and no account. It stores the goal, the steps and their results in a
 database in its own folder and opens no connection except to that database, on your computer. But Claude Code sends what
 it works on to Anthropic, with or without YediCan. If nothing may leave the computer, use the [built-in
